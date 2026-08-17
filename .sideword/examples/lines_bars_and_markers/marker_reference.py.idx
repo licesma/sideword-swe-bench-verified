@@ -1,0 +1,8 @@
+sideword/1  examples/lines_bars_and_markers/marker_reference.py  7 records  ~370 tok
+<module>                                                  doc    11L
+points#arg:3                                              trail  1L
+<module>#assign:fig, axes~1                               lead   5L
+unfilled_markers                                          lead   1L
+<module>#assign:fig, axes~2                               lead   2L
+<module>#assign:fig, ax                                   lead   8L
+<module>#for:y, marker in enumerate(markers)/call:ax.text lead   1L

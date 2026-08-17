@@ -1,0 +1,22 @@
+sideword/1  tools/boilerplate.py  21 records  ~730 tok
+<module>                                                  doc     10L
+<module>#import:inspect~1                                 lead    3L
+<module>#import:numpy                                     lead    1L
+PYPLOT_MAGIC_HEADER                                       lead    2L
+CMAP_TEMPLATE                                             lead    1L
+boilerplate_gen                                           doc     1L
+boilerplate_gen#assign:_commands                          lead    1L
+boilerplate_gen#assign:_commands/item:'sci:_sci'          lead    1L
+boilerplate_gen.value_formatter                           doc     5L
+boilerplate_gen#for:spec in _commands/if:func in cmappable lead    1L
+boilerplate_gen#for:spec in _commands/assign:sig~1        lead    1L
+boilerplate_gen#for:spec in _commands/assign:params       lead    1L
+boilerplate_gen#for:spec in _commands/if:len('def ' + func + sig) >= 80/assign:sig lead    1L
+boilerplate_gen#for:spec in _commands/assign:call         lead~1  1L
+boilerplate_gen#for:spec in _commands/assign:call         lead~2  2L
+boilerplate_gen#for:spec in _commands/assign:call         lead~3  2L
+boilerplate_gen#for:spec in _commands/assign:call         lead~4  1L
+boilerplate_gen#for:spec in _commands/assign:MAX_CALL_PREFIX trail   1L
+boilerplate_gen#for:spec in _commands/for:reserved in ('gca', 'gci', '__ret') lead    1L
+boilerplate_gen#for:name in cmaps                         lead    1L
+<module>#if:__name__ == '__main__'/call:build_pyplot      lead    1L

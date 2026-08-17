@@ -1,10 +1,3 @@
-"""
-===================
-Pyplot Two Subplots
-===================
-
-Create a figure with two subplots with `pyplot.subplot`.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -25,15 +18,6 @@ plt.subplot(212)
 plt.plot(t2, np.cos(2*np.pi*t2), color='tab:orange', linestyle='--')
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.pyplot.figure

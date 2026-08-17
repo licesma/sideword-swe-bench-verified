@@ -1,0 +1,5 @@
+sideword/1  examples/axisartist/simple_axisline2.py  4 records  ~110 tok
+<module>                                      doc   6L
+ax                                            lead  2L
+<module>#call:ax.axis["xzero"].set_visible    lead  1L
+<module>#for:n in ["bottom", "top", "right"]  lead  1L

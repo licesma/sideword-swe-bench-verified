@@ -1,0 +1,7 @@
+sideword/1  examples/axisartist/demo_floating_axis.py  6 records  ~190 tok
+<module>                                  doc     11L
+curvelinear_test2                         doc     2L
+curvelinear_test2#assign:tr               lead    1L
+curvelinear_test2#assign:ax1.axis["lat"]  lead~1  1L
+curvelinear_test2#assign:ax1.axis["lat"]  lead~2  1L
+curvelinear_test2#assign:ax1.axis["lon"]  lead    1L

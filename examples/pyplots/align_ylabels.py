@@ -1,12 +1,3 @@
-"""
-==============
-Align y-labels
-==============
-
-Two methods are shown here, one using a short call to `.Figure.align_ylabels`
-and the second a manual way to align the labels.
-
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -14,7 +5,6 @@ import matplotlib.pyplot as plt
 def make_plot(axs):
     box = dict(facecolor='yellow', pad=5, alpha=0.2)
 
-    # Fixing random state for reproducibility
     np.random.seed(19680801)
     ax1 = axs[0, 0]
     ax1.plot(2000*np.random.rand(10))
@@ -37,48 +27,26 @@ def make_plot(axs):
     ax4.set_ylabel('aligned 2', bbox=box)
 
 
-# Plot 1:
 fig, axs = plt.subplots(2, 2)
 fig.subplots_adjust(left=0.2, wspace=0.6)
 make_plot(axs)
 
-# just align the last column of axes:
 fig.align_ylabels(axs[:, 1])
 plt.show()
 
-#############################################################################
-#
-# .. seealso::
-#     `.Figure.align_ylabels` and `.Figure.align_labels` for a direct method
-#     of doing the same thing.
-#     Also :doc:`/gallery/subplots_axes_and_figures/align_labels_demo`
-#
-#
-# Or we can manually align the axis labels between subplots manually using the
-# `set_label_coords` method of the y-axis object.  Note this requires we know
-# a good offset value which is hardcoded.
 
 fig, axs = plt.subplots(2, 2)
 fig.subplots_adjust(left=0.2, wspace=0.6)
 
 make_plot(axs)
 
-labelx = -0.3  # axes coords
+labelx = -0.3
 
 for j in range(2):
     axs[j, 1].yaxis.set_label_coords(labelx, 0.5)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.figure.Figure.align_ylabels

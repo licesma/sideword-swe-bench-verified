@@ -1,0 +1,7 @@
+sideword/1  examples/mplot3d/pathpatch3d.py  6 records  ~230 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+text3d                                doc   9L
+p                                     lead  1L
+<module>#call:text3d~1                lead  1L
+<module>#call:text3d~4                lead  1L

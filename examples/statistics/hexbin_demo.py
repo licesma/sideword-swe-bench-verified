@@ -1,20 +1,7 @@
-"""
-===========
-Hexbin Demo
-===========
-
-Plotting hexbins with Matplotlib.
-
-Hexbin is an axes method or pyplot function that is essentially
-a pcolor of a 2-D histogram with hexagonal cells.  It can be
-much more informative than a scatter plot. In the first plot
-below, try substituting 'scatter' for 'hexbin'.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 n = 100000

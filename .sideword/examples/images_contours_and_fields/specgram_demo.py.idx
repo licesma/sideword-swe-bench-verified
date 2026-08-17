@@ -1,0 +1,10 @@
+sideword/1  examples/images_contours_and_fields/specgram_demo.py  9 records  ~240 tok
+<module>                      doc    7L
+<module>#call:np.random.seed  lead   1L
+<module>#assign:s2[t <= 10]   lead   1L
+nse                           lead   1L
+x                             trail  1L
+NFFT                          trail  1L
+Fs#arg:1.0 / dt               trail  1L
+<module>#call:plt.show        lead   5L
+<module>#import:matplotlib    lead   9L

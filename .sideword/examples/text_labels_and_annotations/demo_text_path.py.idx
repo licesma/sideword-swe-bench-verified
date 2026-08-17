@@ -1,0 +1,14 @@
+sideword/1  examples/text_labels_and_annotations/demo_text_path.py  13 records  ~320 tok
+<module>                                                  doc     9L
+PathClippedImagePatch                                     doc     6L
+PathClippedImagePatch.set_facecolor                       doc     1L
+PathClippedImagePatch.draw#call:self.bbox_image.set_clip_path lead    1L
+ax                                                        lead    1L
+offsetbox                                                 lead~1  1L
+offsetbox                                                 lead~2  1L
+ao                                                        lead    1L
+<module>#if:__name__ == "__main__"/import:matplotlib.patches lead    1L
+<module>#if:__name__ == "__main__"/assign:ax~2            lead    1L
+<module>#if:__name__ == "__main__"/assign:offsetbox~2     lead    1L
+<module>#if:__name__ == "__main__"/assign:ab~2            lead    1L
+<module>#if:__name__ == "__main__"/assign:ab~2            post    1L

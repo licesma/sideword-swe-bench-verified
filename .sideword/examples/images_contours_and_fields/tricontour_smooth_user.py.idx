@@ -1,0 +1,9 @@
+sideword/1  examples/images_contours_and_fields/tricontour_smooth_user.py  8 records  ~400 tok
+<module>                       doc   8L
+function_z                     lead  3L
+n_angles                       lead  4L
+triang                         lead  3L
+<module>#call:triang.set_mask  lead  1L
+refiner                        lead  3L
+<module>#assign:fig, ax        lead  3L
+<module>#import:matplotlib     lead  9L

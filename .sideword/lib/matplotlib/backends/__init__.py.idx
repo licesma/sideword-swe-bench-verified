@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/backends/__init__.py  6 records  ~450 tok
+_get_running_interactive_framework  lead  2L
+_get_running_interactive_framework  doc   10L
+pylab_setup                         doc   26L
+pylab_setup#if:name is None         lead  1L
+pylab_setup#assign:Backend          lead  3L
+pylab_setup#global:backend          lead  2L

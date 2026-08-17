@@ -1,0 +1,17 @@
+sideword/1  lib/matplotlib/style/core.py  16 records  ~1020 tok
+<module>                                                  doc   12L
+USER_LIBRARY_PATHS                                        lead  1L
+STYLE_BLACKLIST                                           lead  1L
+is_style_file                                             doc   1L
+use                                                       doc   23L
+use#if:isinstance(style, str) or hasattr(style, 'keys')/assign:styles lead  1L
+use#for:style in styles/if:not isinstance(style, str)/elif:style == 'default'/with:cbook._suppress_matplotlib_deprecation_warning() lead  2L
+context                                                   doc   22L
+load_base_library                                         doc   1L
+update_user_library                                       doc   1L
+iter_style_files                                          doc   1L
+read_style_directory                                      doc   1L
+update_nested_dict                                        doc   6L
+update_nested_dict#for:name, rc_dict in new_dict.items()  lead  1L
+_base_library                                             lead  2L
+reload_library                                            doc   1L

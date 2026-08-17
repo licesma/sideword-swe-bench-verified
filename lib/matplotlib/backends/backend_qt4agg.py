@@ -1,6 +1,3 @@
-"""
-Render to qt from agg
-"""
 
 from .backend_qt5agg import (
     _BackendQT5Agg, FigureCanvasQTAgg, FigureManagerQT, NavigationToolbar2QT)

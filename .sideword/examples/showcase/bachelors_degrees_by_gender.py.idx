@@ -1,0 +1,17 @@
+sideword/1  examples/showcase/bachelors_degrees_by_gender.py  16 records  ~690 tok
+<module>                                    doc     11L
+<module>#assign:fig, ax                     lead    3L
+<module>#call:ax.set_prop_cycle             lead    1L
+<module>#call:ax.spines['top'].set_visible  lead    1L
+<module>#call:ax.get_xaxis().tick_bottom    lead    2L
+<module>#call:ax.set_xlim                   lead    2L
+<module>#call:ax.set_xticks                 lead    1L
+<module>#call:ax.grid                       lead    3L
+<module>#call:ax.tick_params                lead    3L
+majors                                      lead    2L
+column_rec_name                             lead    1L
+y_pos                                       lead    2L
+<module>#for:column in majors/call:ax.text  lead    2L
+<module>#call:fig.suptitle                  lead~1  2L
+<module>#call:fig.suptitle                  lead~2  2L
+<module>#call:plt.show                      lead    4L

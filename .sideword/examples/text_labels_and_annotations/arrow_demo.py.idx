@@ -1,0 +1,15 @@
+sideword/1  examples/text_labels_and_annotations/arrow_demo.py  14 records  ~510 tok
+<module>                                                  doc    15L
+make_arrow_plot                                           doc    15L
+make_arrow_plot#assign:arrow_h_offset                     trail  1L
+make_arrow_plot#assign:sf                                 trail  1L
+make_arrow_plot#assign:d                                  trail  1L
+make_arrow_plot#assign:r2v                                trail  1L
+make_arrow_plot#assign:positions                          lead   1L
+make_arrow_plot#if:normalize_data/assign:max_val          lead   1L
+make_arrow_plot#if:normalize_data/for:k, v in data.items() lead   1L
+make_arrow_plot.draw_arrow#if:display == 'length'         lead   1L
+make_arrow_plot.draw_arrow#if:display == 'alpha'          lead   1L
+make_arrow_plot.draw_arrow#if:display == 'width'          lead   1L
+make_arrow_plot.draw_arrow#assign:sx, cx                  lead   5L
+all_on_max                                                lead   1L

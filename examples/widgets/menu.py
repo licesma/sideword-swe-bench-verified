@@ -1,9 +1,3 @@
-"""
-====
-Menu
-====
-
-"""
 import numpy as np
 import matplotlib.colors as colors
 import matplotlib.patches as patches
@@ -64,7 +58,6 @@ class MenuItem(artist.Artist):
         self.label = image.FigureImage(fig, origin='upper')
         self.label.set_array(self.labelArray)
 
-        # we'll update these later
         self.rect = patches.Rectangle((0, 0), 1, 1)
 
         self.set_hover_props(False)
@@ -109,7 +102,6 @@ class MenuItem(artist.Artist):
         self.rect.set(facecolor=props.bgcolor, alpha=props.alpha)
 
     def set_hover(self, event):
-        'check the hover status of event and return true if status is changed'
         b, junk = self.rect.contains(event)
 
         changed = (b != self.hover)

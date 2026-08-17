@@ -1,13 +1,3 @@
-"""
-===========
-Path Editor
-===========
-
-Sharing events across GUIs.
-
-This example demonstrates a cross-GUI application using Matplotlib event
-handling to interact with and modify objects on the canvas.
-"""
 import numpy as np
 import matplotlib.path as mpath
 import matplotlib.patches as mpatches
@@ -36,19 +26,9 @@ ax.add_patch(patch)
 
 
 class PathInteractor(object):
-    """
-    An path editor.
-
-    Key-bindings
-
-      't' toggle vertex markers on and off.  When vertex markers are on,
-          you can move them, delete them
-
-
-    """
 
     showverts = True
-    epsilon = 5  # max pixel distance to count as a vertex hit
+    epsilon = 5
 
     def __init__(self, pathpatch):
 
@@ -61,7 +41,7 @@ class PathInteractor(object):
 
         self.line, = ax.plot(x, y, marker='o', markerfacecolor='r', animated=True)
 
-        self._ind = None  # the active vert
+        self._ind = None
 
         canvas.mpl_connect('draw_event', self.draw_callback)
         canvas.mpl_connect('button_press_event', self.button_press_callback)
@@ -77,16 +57,12 @@ class PathInteractor(object):
         self.canvas.blit(self.ax.bbox)
 
     def pathpatch_changed(self, pathpatch):
-        'this method is called whenever the pathpatchgon object is called'
-        # only copy the artist props to the line (except visibility)
         vis = self.line.get_visible()
         plt.Artist.update_from(self.line, pathpatch)
-        self.line.set_visible(vis)  # don't use the pathpatch visibility state
+        self.line.set_visible(vis)
 
     def get_ind_under_point(self, event):
-        'get the index of the vertex under point if within epsilon tolerance'
 
-        # display coords
         xy = np.asarray(self.pathpatch.get_path().vertices)
         xyt = self.pathpatch.get_transform().transform(xy)
         xt, yt = xyt[:, 0], xyt[:, 1]
@@ -99,7 +75,6 @@ class PathInteractor(object):
         return ind
 
     def button_press_callback(self, event):
-        'whenever a mouse button is pressed'
         if not self.showverts:
             return
         if event.inaxes is None:
@@ -109,7 +84,6 @@ class PathInteractor(object):
         self._ind = self.get_ind_under_point(event)
 
     def button_release_callback(self, event):
-        'whenever a mouse button is released'
         if not self.showverts:
             return
         if event.button != 1:
@@ -117,7 +91,6 @@ class PathInteractor(object):
         self._ind = None
 
     def key_press_callback(self, event):
-        'whenever a key is pressed'
         if not event.inaxes:
             return
         if event.key == 't':
@@ -129,7 +102,6 @@ class PathInteractor(object):
         self.canvas.draw()
 
     def motion_notify_callback(self, event):
-        'on mouse movement'
         if not self.showverts:
             return
         if self._ind is None:

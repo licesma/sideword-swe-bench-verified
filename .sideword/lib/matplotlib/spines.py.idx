@@ -1,0 +1,57 @@
+sideword/1  lib/matplotlib/spines.py  56 records  ~2300 tok
+Spine                                                     doc     19L
+Spine.__init__                                            doc     8L
+Spine.__init__#call:self.set_transform/arg:self.axes.transData trail   1L
+Spine._bounds                                             trail   1L
+Spine._position                                           lead    3L
+Spine._patch_type                                         lead    6L
+Spine._patch_transform                                    lead    2L
+Spine.set_smart_bounds                                    doc     1L
+Spine.set_smart_bounds#if:self.spine_type in ('left', 'right') lead    1L
+Spine.get_smart_bounds                                    doc     1L
+Spine.set_patch_arc                                       doc     1L
+Spine.set_patch_arc#call:self.set_transform               lead    1L
+Spine.set_patch_circle                                    doc     1L
+Spine.set_patch_circle#call:self.set_transform            lead    1L
+Spine.set_patch_line                                      doc     1L
+Spine._recompute_transform                                lead    1L
+Spine._recompute_transform                                doc     5L
+Spine.get_window_extent                                   doc     10L
+Spine.get_window_extent#call:self._adjust_location        lead    2L
+Spine.get_window_extent#if:len(self.axis.minorTicks) > 1/call:tickstocheck.append lead    2L
+Spine._ensure_position_is_set#if:self._position is None/assign:self._position lead    1L
+Spine._ensure_position_is_set#if:self._position is None/assign:self._position/item:'outward' trail   1L
+Spine.register_axis                                       doc     6L
+Spine.cla                                                 doc     1L
+Spine.cla#assign:self._position                           trail   1L
+Spine.is_frame_like                                       doc     5L
+Spine._adjust_location                                    doc     1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/assign:viewlim_low, viewlim_high lead~1  1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/assign:viewlim_low, viewlim_high lead~2  1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/assign:ticks lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_low < viewlim_low/assign:low lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_low < viewlim_low/else/assign:cond lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_low < viewlim_low/else/if:len(tickvals)/assign:low lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_low < viewlim_low/else/if:len(tickvals)/else/assign:low lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_high > viewlim_high/assign:high lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_high > viewlim_high/else/assign:cond lead    1L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_high > viewlim_high/else/if:len(tickvals)/assign:high lead    2L
+Spine._adjust_location#if:self._bounds is None/if:self._smart_bounds/if:datalim_high > viewlim_high/else/if:len(tickvals)/else/assign:high lead    1L
+Spine._calc_offset_transform                              doc     1L
+Spine._spine_transform                                    lead    1L
+Spine._calc_offset_transform#if:position_type == 'outward'/if:amount == 0/elif:self.spine_type in ['left', 'right', 'top', 'bottom']/assign:offset_x lead    1L
+Spine._calc_offset_transform#if:position_type == 'outward'/elif:position_type == 'axes'/if:self.spine_type in ('left', 'right')/assign:self._spine_transform/item:mtransforms.Affine2D.from_values( 0, 0, 0, 1, amount, 0)/arg:1 lead    2L
+Spine._calc_offset_transform#if:position_type == 'outward'/elif:position_type == 'axes'/if:self.spine_type in ('left', 'right')/elif:self.spine_type in ('bottom', 'top')/assign:self._spine_transform/item:mtransforms.Affine2D.from_values( 1, 0, 0, 0, 0, amount)/arg:1 lead    2L
+Spine._calc_offset_transform#if:position_type == 'outward'/elif:position_type == 'data'/if:self.spine_type in ('right', 'top')/assign:amount lead    3L
+Spine.set_position                                        doc     20L
+Spine.set_position#if:position in ('center', 'zero')/pass lead    1L
+Spine.get_position                                        doc     1L
+Spine.get_spine_transform                                 doc     1L
+Spine.get_spine_transform#if:what == 'data'/assign:data_xform lead    1L
+Spine.set_bounds                                          doc     1L
+Spine.get_bounds                                          doc     1L
+Spine.linear_spine                                        doc     3L
+Spine.linear_spine#if:spine_type == 'left'                lead    1L
+Spine.arc_spine                                           doc     3L
+Spine.circular_spine                                      doc     3L
+Spine.set_color                                           doc     13L

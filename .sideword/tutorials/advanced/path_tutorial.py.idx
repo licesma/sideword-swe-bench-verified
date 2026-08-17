@@ -1,0 +1,16 @@
+sideword/1  tutorials/advanced/path_tutorial.py  15 records  ~1540 tok
+<module>                                         doc    15L
+verts#item:(0., 0.)~1/item:0.~1                  trail  1L
+verts#item:(0., 1.)/item:0.                      trail  1L
+verts#item:(1., 1.)/item:1.~1                    trail  1L
+verts#item:(1., 0.)/item:1.                      trail  1L
+verts#item:(0., 0.)~2/item:0.~1                  trail  1L
+<module>#assign:verts~2                          lead   29L
+<module>#assign:verts~2/item:(0., 0.)/item:0.~1  trail  1L
+<module>#assign:verts~2/item:(0.2, 1.)/item:0.2  trail  1L
+<module>#assign:verts~2/item:(1., 0.8)/item:1.   trail  1L
+<module>#assign:verts~2/item:(0.8, 0.)/item:0.8  trail  1L
+<module>#import:numpy                            lead   69L
+<module>#call:np.random.seed                     lead   1L
+data                                             lead   1L
+left                                             lead   1L

@@ -1,10 +1,3 @@
-"""
-=========
-Spy Demos
-=========
-
-Plot the sparsity pattern of arrays.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,15 +20,6 @@ ax4.spy(x, precision=0.1)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods and classes is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.spy

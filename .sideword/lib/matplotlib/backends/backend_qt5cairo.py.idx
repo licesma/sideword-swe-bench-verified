@@ -1,0 +1,4 @@
+sideword/1  lib/matplotlib/backends/backend_qt5cairo.py  3 records  ~110 tok
+FigureCanvasQTCairo.__init__#call:self._renderer.set_width_height/arg:-1~1 trail  1L
+FigureCanvasQTCairo.paintEvent#if:QT_API == 'PySide'      lead   2L
+FigureCanvasQTCairo.paintEvent#if:hasattr(qimage, 'setDevicePixelRatio')/call:qimage.setDevicePixelRatio lead   1L

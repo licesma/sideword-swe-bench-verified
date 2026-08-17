@@ -1,0 +1,177 @@
+sideword/1  lib/matplotlib/animation.py  176 records  ~9930 tok
+<module>                                                  lead    17L
+<module>#if:platform.system() == 'Windows'                lead    3L
+subprocess_creation_flags                                 lead    1L
+adjusted_figsize                                          lead~1  4L
+adjusted_figsize                                          lead~2  2L
+adjusted_figsize                                          doc     18L
+adjusted_figsize.correct_roundoff                         lead    2L
+MovieWriterRegistry                                       lead    1L
+MovieWriterRegistry                                       doc     1L
+MovieWriterRegistry.set_dirty                             doc     1L
+MovieWriterRegistry.register                              doc     8L
+MovieWriterRegistry.ensure_not_dirty                      doc     1L
+MovieWriterRegistry.reset_available_writers               doc     1L
+MovieWriterRegistry.list                                  doc     1L
+MovieWriterRegistry.is_available                          doc     10L
+AbstractMovieWriter                                       doc     19L
+AbstractMovieWriter.setup                                 doc     13L
+AbstractMovieWriter.grab_frame                            doc     6L
+AbstractMovieWriter.finish                                doc     1L
+AbstractMovieWriter.saving                                doc     5L
+AbstractMovieWriter.saving#call:self.setup                lead    1L
+MovieWriter                                               doc     15L
+MovieWriter.__init__                                      doc     24L
+MovieWriter.__init__#if:self.__class__ is MovieWriter/raise:TypeError lead    4L
+MovieWriter.frame_size                                    doc     1L
+MovieWriter.setup                                         doc     13L
+MovieWriter.setup#call:self._run                          lead    2L
+MovieWriter._run#assign:command                           lead    3L
+MovieWriter.finish                                        doc     1L
+MovieWriter.grab_frame                                    doc     6L
+MovieWriter.grab_frame#call:self.fig.set_size_inches      lead    3L
+MovieWriter.grab_frame#call:self.fig.savefig              lead    2L
+MovieWriter._frame_sink                                   doc     1L
+MovieWriter._args                                         doc     1L
+MovieWriter.cleanup                                       doc     1L
+MovieWriter.cleanup#assign:out                            lead    1L
+MovieWriter.bin_path                                      doc     5L
+MovieWriter.isAvailable                                   doc     3L
+FileMovieWriter                                           doc     4L
+FileMovieWriter.setup                                     doc     21L
+FileMovieWriter._frame_counter                            trail   1L
+FileMovieWriter.frame_format~1                            doc     4L
+FileMovieWriter._base_temp_name#return                    lead    2L
+FileMovieWriter._frame_sink#assign:fname                  lead    2L
+FileMovieWriter._frame_sink#call:self._temp_names.append  lead    1L
+FileMovieWriter._frame_sink#assign:self._frame_counter    trail   1L
+FileMovieWriter._frame_sink#return                        lead    2L
+FileMovieWriter.grab_frame                                doc     5L
+FileMovieWriter.grab_frame#call:_log.debug                lead    1L
+FileMovieWriter.grab_frame#with:self._frame_sink()        lead    2L
+FileMovieWriter.finish#call:self._run                     lead    2L
+FileMovieWriter.finish#call:MovieWriter.finish/arg:self   trail   1L
+FileMovieWriter.cleanup#if:self.clear_temp                lead    1L
+PillowWriter.grab_frame#call:self._frames.append          lead    2L
+FFMpegBase                                                lead    2L
+FFMpegBase                                                doc     5L
+FFMpegBase.output_args#if:self.codec == 'h264' and '-pix_fmt' not in self.extra_args lead    4L
+FFMpegBase.output_args#if:self.bitrate > 0                lead    2L
+FFMpegBase.isAvailable#return                             lead    2L
+FFMpegWriter#decorator:writers.register                   lead    1L
+FFMpegWriter                                              doc     5L
+FFMpegWriter._args#assign:args~1                          lead    2L
+FFMpegWriter._args#if:_log.getEffectiveLevel() > logging.DEBUG lead    3L
+FFMpegFileWriter#decorator:writers.register               lead    1L
+FFMpegFileWriter                                          doc     6L
+FFMpegFileWriter._args#return                             lead    2L
+AVConvBase                                                lead    1L
+AVConvBase                                                doc     5L
+AVConvBase.isAvailable                                    lead    1L
+AVConvWriter#decorator:writers.register                   lead    1L
+AVConvWriter                                              doc     5L
+AVConvFileWriter#decorator:writers.register               lead    1L
+AVConvFileWriter                                          doc     5L
+ImageMagickBase                                           lead    1L
+ImageMagickBase                                           doc     5L
+ImageMagickBase.isAvailable#try/except:FileNotFoundError  trail   1L
+ImageMagickWriter#decorator:writers.register              lead    1L
+ImageMagickWriter                                         doc     6L
+ImageMagickFileWriter#decorator:writers.register          lead    1L
+ImageMagickFileWriter                                     doc     6L
+_included_frames                                          lead    2L
+_included_frames                                          doc     1L
+_embedded_frames                                          doc     1L
+HTMLWriter.__init__#if:embed_limit is None                lead    1L
+HTMLWriter.__init__#assign:self._bytes_limit              lead    1L
+HTMLWriter.grab_frame#if:self.embed_frames/if:self._hit_limit lead    1L
+HTMLWriter.finish#if:self.embed_frames                    lead    1L
+HTMLWriter.finish#if:self.embed_frames/else/assign:fill_frames lead    1L
+Animation                                                 doc     29L
+Animation._blit                                           lead    3L
+Animation.frame_seq                                       lead    4L
+Animation._first_draw_id                                  lead    2L
+Animation._close_id                                       lead    2L
+Animation._start                                          doc     4L
+Animation._start#call:self._fig.canvas.mpl_disconnect     lead    1L
+Animation._start#assign:self._first_draw_id               trail   1L
+Animation._start#call:self._init_draw                     lead    1L
+Animation._start#call:self.event_source.add_callback      lead    2L
+Animation._stop#if:self._blit                             lead    1L
+Animation.save                                            doc     79L
+Animation.save#if:writer is None                          lead    2L
+Animation.save#if:self._first_draw_id is not None         lead    2L
+Animation.save#if:fps is None and hasattr(self, '_interval')/assign:fps lead    1L
+Animation.save#if:dpi is None                             lead    1L
+Animation.save#if:isinstance(writer, str)                 lead    2L
+Animation.save#with:rc_context()                          lead    6L
+Animation.save#with:rc_context()/with:writer.saving(self._fig, filename, dpi)/for:anim in all_anim/call:anim._init_draw lead    1L
+Animation.save#with:rc_context()/with:writer.saving(self._fig, filename, dpi)/assign:save_count_list lead    2L
+Animation.save#with:rc_context()/with:writer.saving(self._fig, filename, dpi)/for:data in zip(*[a.new_saved_frame_seq() for a in all_anim])/for:anim, d in zip(all_anim, data)/call:anim._draw_next_frame lead    1L
+Animation.save#if:reconnect_first_draw                    lead    1L
+Animation._step                                           doc     4L
+Animation._step#try                                       lead    3L
+Animation.new_frame_seq                                   doc     1L
+Animation.new_frame_seq#return                            lead    1L
+Animation.new_saved_frame_seq                             doc     1L
+Animation.new_saved_frame_seq#return                      lead    1L
+Animation._draw_next_frame#call:self._pre_draw            lead    2L
+Animation._init_draw#pass                                 lead    2L
+Animation._pre_draw#if:blit                               lead    2L
+Animation._draw_frame#raise:NotImplementedError           lead    1L
+Animation._post_draw#if:blit and self._drawn_artists      lead    3L
+Animation._blit_draw                                      lead    1L
+Animation._blit_draw#assign:updated_ax                    lead    2L
+Animation._blit_draw#for:a in artists/if:a.axes not in bg_cache lead    3L
+Animation._blit_draw#for:ax in set(updated_ax)            lead    1L
+Animation._blit_clear#assign:axes                         lead    3L
+Animation._blit_cache                                     lead    2L
+Animation._handle_resize#call:self._fig.canvas.mpl_disconnect lead    4L
+Animation._end_redraw#call:self._post_draw                lead    2L
+Animation.to_html5_video                                  doc     24L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video') lead    1L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video')/if:embed_limit is None lead    1L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video')/assign:embed_limit lead    1L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video')/with:TemporaryDirectory() lead    2L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video')/with:TemporaryDirectory()/assign:Writer lead    2L
+Animation.to_html5_video#if:not hasattr(self, '_base64_video')/with:TemporaryDirectory()/assign:vid64 lead    1L
+Animation.to_html5_video#if:hasattr(self, '_base64_video') lead    1L
+Animation.to_html5_video#if:hasattr(self, '_base64_video')/assign:options lead    1L
+Animation.to_html5_video#if:hasattr(self, '_base64_video')/if:hasattr(self, 'repeat') and self.repeat lead    1L
+Animation.to_jshtml                                       doc     1L
+Animation.to_jshtml#if:fps is None and hasattr(self, '_interval')/assign:fps lead    1L
+Animation.to_jshtml#if:default_mode is None               lead    2L
+Animation.to_jshtml#if:not hasattr(self, "_html_representation")/with:TemporaryDirectory() lead    2L
+Animation._repr_html_                                     doc     1L
+TimedAnimation                                            doc     26L
+TimedAnimation._interval                                  lead    1L
+TimedAnimation.__init__#if:event_source is None           lead    2L
+TimedAnimation._step                                      doc     3L
+TimedAnimation._step#assign:still_going                   lead    6L
+TimedAnimation._stop#call:self.event_source.remove_callback lead    3L
+TimedAnimation._loop_delay#call:self.event_source.remove_callback lead    1L
+ArtistAnimation                                           doc     32L
+ArtistAnimation._drawn_artists                            lead    1L
+ArtistAnimation._framedata                                lead    2L
+ArtistAnimation._init_draw#assign:figs                    lead    1L
+ArtistAnimation._init_draw#for:f in self.new_frame_seq()/for:artist in f/if:artist.get_figure() not in figs lead    1L
+ArtistAnimation._init_draw#for:fig in figs                lead    1L
+ArtistAnimation._pre_draw                                 doc     3L
+ArtistAnimation._pre_draw#if:blit/call:self._blit_clear   lead    1L
+ArtistAnimation._pre_draw#if:blit/else/for:artist in self._drawn_artists lead    1L
+ArtistAnimation._draw_frame#assign:self._drawn_artists    lead    2L
+ArtistAnimation._draw_frame#for:artist in artists         lead    1L
+FuncAnimation                                             doc     84L
+FuncAnimation.save_count                                  lead    3L
+FuncAnimation.__init__#if:frames is None                  lead    5L
+FuncAnimation.__init__#if:self.save_count is None/assign:self.save_count lead    1L
+FuncAnimation.__init__#if:self.save_count is None/else/assign:self.save_count lead    3L
+FuncAnimation._save_seq                                   lead    1L
+FuncAnimation.__init__#assign:self._save_seq~2            lead    2L
+FuncAnimation.new_frame_seq#return                        lead    1L
+FuncAnimation.new_saved_frame_seq#if:self._save_seq       lead    3L
+FuncAnimation._old_saved_seq                              lead    2L
+FuncAnimation._init_draw#if:self._init_func is None       lead    4L
+FuncAnimation._draw_frame#if:self._cache_frame_data/call:self._save_seq.append lead    1L
+FuncAnimation._draw_frame#assign:self._save_seq           lead    2L
+FuncAnimation._draw_frame#assign:self._drawn_artists      lead    2L

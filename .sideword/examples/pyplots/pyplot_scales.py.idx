@@ -1,0 +1,13 @@
+sideword/1  examples/pyplots/pyplot_scales.py  12 records  ~340 tok
+<module>                                              doc    9L
+<module>#import:matplotlib.ticker/item:NullFormatter  trail  1L
+<module>#call:np.random.seed                          lead   1L
+y                                                     lead   1L
+<module>#call:plt.figure                              lead   1L
+<module>#call:plt.subplot~1                           lead   1L
+<module>#call:plt.subplot~2                           lead   1L
+<module>#call:plt.subplot~3                           lead   1L
+<module>#call:plt.subplot~4                           lead   1L
+<module>#call:plt.gca().yaxis.set_minor_formatter     lead   2L
+<module>#call:plt.subplots_adjust                     lead   2L
+<module>#import:matplotlib                            lead   9L

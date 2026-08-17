@@ -1,0 +1,7 @@
+sideword/1  examples/subplots_axes_and_figures/two_scales.py  6 records  ~280 tok
+<module>                                doc    15L
+t                                       lead   1L
+ax2                                     trail  1L
+<module>#call:ax2.set_ylabel/arg:'sin'  trail  1L
+<module>#call:fig.tight_layout          trail  1L
+<module>#import:matplotlib              lead   9L

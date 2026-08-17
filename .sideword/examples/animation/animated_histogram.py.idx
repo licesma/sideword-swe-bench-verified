@@ -1,0 +1,9 @@
+sideword/1  examples/animation/animated_histogram.py  8 records  ~470 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+data                          lead  1L
+left                          lead  1L
+nverts                        lead  16L
+patch                         lead  5L
+animate#assign:data           lead  1L
+<module>#assign:fig, ax       lead  4L

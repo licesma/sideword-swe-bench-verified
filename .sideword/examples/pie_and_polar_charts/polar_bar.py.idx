@@ -1,0 +1,5 @@
+sideword/1  examples/pie_and_polar_charts/polar_bar.py  4 records  ~130 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+N                             lead  1L
+<module>#import:matplotlib    lead  9L

@@ -1,19 +1,8 @@
-"""
-==============
-Tripcolor Demo
-==============
-
-Pseudocolor plots of unstructured triangular grids.
-"""
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 import numpy as np
 
-###############################################################################
-# Creating a Triangulation without specifying the triangles results in the
-# Delaunay triangulation of the points.
 
-# First create the x and y coordinates of the points.
 n_angles = 36
 n_radii = 8
 min_radius = 0.25
@@ -27,16 +16,12 @@ x = (radii * np.cos(angles)).flatten()
 y = (radii * np.sin(angles)).flatten()
 z = (np.cos(radii) * np.cos(3 * angles)).flatten()
 
-# Create the Triangulation; no triangles so Delaunay triangulation created.
 triang = tri.Triangulation(x, y)
 
-# Mask off unwanted triangles.
 triang.set_mask(np.hypot(x[triang.triangles].mean(axis=1),
                          y[triang.triangles].mean(axis=1))
                 < min_radius)
 
-###############################################################################
-# tripcolor plot.
 
 fig1, ax1 = plt.subplots()
 ax1.set_aspect('equal')
@@ -44,8 +29,6 @@ tpc = ax1.tripcolor(triang, z, shading='flat')
 fig1.colorbar(tpc)
 ax1.set_title('tripcolor of Delaunay triangulation, flat shading')
 
-###############################################################################
-# Illustrate Gouraud shading.
 
 fig2, ax2 = plt.subplots()
 ax2.set_aspect('equal')
@@ -54,11 +37,6 @@ fig2.colorbar(tpc)
 ax2.set_title('tripcolor of Delaunay triangulation, gouraud shading')
 
 
-###############################################################################
-# You can specify your own triangulation rather than perform a Delaunay
-# triangulation of the points, where each triangle is given by the indices of
-# the three points that make up the triangle, ordered in either a clockwise or
-# anticlockwise manner.
 
 xy = np.asarray([
     [-0.101, 0.872], [-0.080, 0.883], [-0.069, 0.888], [-0.054, 0.890],
@@ -107,13 +85,6 @@ y0 = 52
 zfaces = np.exp(-0.01 * ((xmid - x0) * (xmid - x0) +
                          (ymid - y0) * (ymid - y0)))
 
-###############################################################################
-# Rather than create a Triangulation object, can simply pass x, y and triangles
-# arrays to tripcolor directly.  It would be better to use a Triangulation
-# object if the same triangulation was to be used more than once to save
-# duplicated calculations.
-# Can specify one color value per face rather than one per point by using the
-# facecolors kwarg.
 
 fig3, ax3 = plt.subplots()
 ax3.set_aspect('equal')
@@ -125,15 +96,6 @@ ax3.set_ylabel('Latitude (degrees)')
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.tripcolor

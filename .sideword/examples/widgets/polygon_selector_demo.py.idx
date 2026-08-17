@@ -1,0 +1,5 @@
+sideword/1  examples/widgets/polygon_selector_demo.py  4 records  ~310 tok
+<module>                                         doc   8L
+SelectFromCollection                             doc   22L
+SelectFromCollection.fc                          lead  1L
+<module>#if:__name__ == '__main__'/call:print~5  lead  1L

@@ -1,0 +1,4 @@
+sideword/1  examples/pyplots/fig_axes_labels_simple.py  3 records  ~110 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+<module>#import:matplotlib    lead  9L

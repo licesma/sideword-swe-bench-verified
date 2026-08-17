@@ -1,0 +1,165 @@
+sideword/1  lib/matplotlib/dates.py  164 records  ~8900 tok
+<module>                                                  doc     137L
+_get_rc_timezone                                          doc     1L
+JULIAN_OFFSET                                             trail   1L
+_to_ordinalf                                              doc     5L
+_to_ordinalf#assign:tzi                                   lead    1L
+_to_ordinalf#assign:cdate                                 lead    1L
+_to_ordinalf#if:cdate is not None/assign:midnight_time    lead    1L
+_to_ordinalf#if:cdate is not None/assign:base             lead    1L
+_to_ordinalf_np_vectorized                                lead    1L
+_dt64_to_ordinalf                                         doc     7L
+_dt64_to_ordinalf#assign:extra                            lead    2L
+_from_ordinalf                                            doc     9L
+_from_ordinalf#assign:musec_prec                          lead    4L
+_from_ordinalf#if:x < 30 * 365                            lead    2L
+_from_ordinalf#assign:dt~2                                lead    1L
+_from_ordinalf_np_vectorized                              lead    1L
+strpdate2num                                              doc     4L
+strpdate2num.__init__                                     doc     1L
+strpdate2num.__call__                                     doc     3L
+bytespdate2num                                            doc     5L
+bytespdate2num.__init__                                   doc     5L
+bytespdate2num.__call__                                   doc     6L
+_dateutil_parser_parse_np_vectorized                      lead    1L
+datestr2num                                               doc     11L
+date2num                                                  doc     19L
+date2num#if:hasattr(d, "values")/assign:d                 lead    1L
+julian2num                                                doc     13L
+num2julian                                                doc     13L
+num2date                                                  doc     25L
+num2timedelta                                             doc     16L
+drange                                                    doc     19L
+drange#assign:num                                         lead    1L
+drange#assign:dinterval_end                               lead    1L
+drange#if:dinterval_end >= dend                           lead    1L
+drange#if:dinterval_end >= dend/assign:dinterval_end      lead    1L
+drange#assign:f2~2/arg:dinterval_end                      trail   1L
+DateFormatter                                             lead    1L
+DateFormatter                                             doc     3L
+DateFormatter.__init__                                    doc     7L
+DateFormatter._replace_common_substr                      doc     6L
+DateFormatter._replace_common_substr#assign:i             lead    3L
+DateFormatter.strftime_pre_1900                           doc     10L
+DateFormatter.strftime_pre_1900#assign:fmt                lead    7L
+DateFormatter.strftime_pre_1900#assign:delta              lead    2L
+DateFormatter.strftime_pre_1900#assign:year1              lead    1L
+DateFormatter.strftime_pre_1900#assign:s1                 lead    1L
+DateFormatter.strftime_pre_1900#assign:s1, s2~1           lead    8L
+DateFormatter.strftime                                    doc     10L
+DateFormatter.strftime#if:dt.year >= 1900/return          lead    2L
+IndexDateFormatter                                        doc     4L
+IndexDateFormatter.__init__                               doc     4L
+IndexDateFormatter.__call__                               doc     1L
+ConciseDateFormatter.__init__                             doc     4L
+ConciseDateFormatter.__init__#if:formats                  lead    3L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%Y' trail   1L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%b' trail   1L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%d' trail   1L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%H:%M'~1 trail   1L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%H:%M'~2 trail   1L
+ConciseDateFormatter.__init__#if:formats/else/assign:self.formats/item:'%S.%f' trail   1L
+ConciseDateFormatter.__init__#if:zero_formats             lead    4L
+ConciseDateFormatter.__init__#if:zero_formats/elif:formats/assign:self.zero_formats lead    1L
+ConciseDateFormatter.__init__#if:zero_formats/else/assign:self.zero_formats lead    1L
+ConciseDateFormatter.format_ticks#assign:fmts             lead    6L
+ConciseDateFormatter.format_ticks#assign:zerofmts         lead    1L
+ConciseDateFormatter.format_ticks#assign:offsetfmts       lead    2L
+ConciseDateFormatter.format_ticks#for:level in range(5, -1, -1) lead    3L
+ConciseDateFormatter.format_ticks#assign:zerovals         lead    2L
+ConciseDateFormatter.format_ticks#for:nn in range(len(tickdate))/if:level < 5/else/if:tickdatetime[nn].second == tickdatetime[nn].microsecond == 0 lead    1L
+ConciseDateFormatter.format_ticks#if:level >= 5           lead    5L
+ConciseDateFormatter.format_ticks#if:self.show_offset/assign:self.offset_string lead    1L
+AutoDateFormatter.__init__                                lead~1  2L
+AutoDateFormatter.__init__                                lead~2  4L
+AutoDateFormatter.__init__                                lead~3  2L
+AutoDateFormatter.__init__                                doc     5L
+AutoDateFormatter.__call__#assign:fmt                     lead    1L
+rrulewrapper._update_rrule#if:'dtstart' in kwargs         lead    3L
+rrulewrapper._attach_tzinfo#if:hasattr(tzinfo, 'localize') lead    1L
+rrulewrapper._aware_return_wrapper                        doc     1L
+rrulewrapper._aware_return_wrapper#if:self._tzinfo is None lead    1L
+rrulewrapper._aware_return_wrapper.normalize_arg          lead    2L
+rrulewrapper._aware_return_wrapper#if:not returns_list    lead    2L
+DateLocator                                               doc     6L
+DateLocator.__init__                                      doc     3L
+DateLocator.set_tzinfo                                    doc     3L
+DateLocator.datalim_to_dt                                 doc     3L
+DateLocator.viewlim_to_dt                                 doc     3L
+DateLocator._get_unit                                     doc     4L
+DateLocator._get_interval                                 doc     3L
+DateLocator.nonsingular                                   doc     5L
+RRuleLocator.__init__                                     lead    1L
+RRuleLocator.__call__#try                                 lead    1L
+RRuleLocator.tick_values#try~1                            lead    1L
+RRuleLocator.tick_values#try~2/except:(ValueError, OverflowError)/assign:stop lead    1L
+RRuleLocator._get_unit                                    doc     4L
+RRuleLocator.get_unit_generic#if:freq == YEARLY/else/return lead    1L
+RRuleLocator.get_unit_generic#if:freq == YEARLY/else/return trail   1L
+RRuleLocator.autoscale                                    doc     3L
+RRuleLocator.autoscale#try~1                              lead    1L
+RRuleLocator.autoscale#try~2/except:ValueError/assign:stop lead    1L
+AutoDateLocator                                           doc     5L
+AutoDateLocator.__init__                                  doc     46L
+AutoDateLocator.__init__#if:maxticks is not None/try/except:TypeError/assign:self.maxticks lead    3L
+AutoDateLocator.__init__#if:interval_multiples/assign:self.intervald[DAILY] lead    3L
+AutoDateLocator.__call__                                  doc     1L
+AutoDateLocator.nonsingular#if:vmin == vmax               lead    2L
+AutoDateLocator.refresh                                   doc     1L
+AutoDateLocator.autoscale                                 doc     1L
+AutoDateLocator.get_locator                               doc     1L
+AutoDateLocator.get_locator#if:dmin > dmax                lead    1L
+AutoDateLocator.get_locator#assign:numYears               lead    4L
+AutoDateLocator.get_locator#assign:numDays                trail   1L
+AutoDateLocator.get_locator#assign:byranges               lead    3L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums)) lead    5L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/if:num < self.minticks lead    1L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/if:num < self.minticks/assign:byranges[i] lead    3L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/for:interval in self.intervald[freq] lead    2L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/for:interval in self.intervald[freq]/else/call:cbook._warn_external lead    2L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/assign:self._freq lead    1L
+AutoDateLocator.get_locator#for:i, (freq, num) in enumerate(zip(self._freqs, nums))/if:self._byranges[i] and self.interval_multiples/if:i in (DAILY, WEEKLY)/if:interval == 14/assign:byranges[i] lead    1L
+YearLocator                                               doc     11L
+YearLocator.__init__                                      doc     4L
+YearLocator.__init__#if:not hasattr(tz, 'localize')/assign:self.replaced['tzinfo'] lead    2L
+YearLocator.__call__#try                                  lead    1L
+YearLocator.tick_values#if:hasattr(self.tz, 'localize')/if:not vmin.tzinfo lead    1L
+YearLocator.tick_values#while:True/if:hasattr(self.tz, 'localize')/if:not dt.tzinfo lead    1L
+YearLocator.autoscale                                     doc     3L
+MonthLocator                                              doc     3L
+MonthLocator.__init__                                     doc     7L
+MonthLocator.__init__#if:bymonth is None/elif:isinstance(bymonth, np.ndarray)/assign:bymonth lead    3L
+WeekdayLocator                                            doc     3L
+WeekdayLocator.__init__                                   doc     11L
+WeekdayLocator.__init__#if:isinstance(byweekday, np.ndarray)/expr:[x.item() for x in byweekday.astype(int)] lead    3L
+DayLocator                                                doc     4L
+DayLocator.__init__                                       doc     6L
+DayLocator.__init__#if:bymonthday is None/elif:isinstance(bymonthday, np.ndarray)/assign:bymonthday lead    3L
+HourLocator                                               doc     3L
+HourLocator.__init__                                      doc     7L
+MinuteLocator                                             doc     3L
+MinuteLocator.__init__                                    doc     7L
+SecondLocator                                             doc     3L
+SecondLocator.__init__                                    doc     8L
+MicrosecondLocator                                        doc     18L
+MicrosecondLocator.__init__                               doc     5L
+MicrosecondLocator.__call__#try                           lead    1L
+MicrosecondLocator._get_unit                              doc     4L
+MicrosecondLocator._get_interval                          doc     3L
+epoch2num                                                 doc     4L
+num2epoch                                                 doc     3L
+mx2num                                                    doc     4L
+date_ticker_factory                                       doc     4L
+date_ticker_factory#assign:months                         trail   1L
+date_ticker_factory#assign:years                          trail   1L
+date_ticker_factory#if:years > numticks/assign:locator/arg:int(years / numticks)/arg:years / numticks trail   1L
+seconds                                                   doc     3L
+minutes                                                   doc     3L
+hours                                                     doc     3L
+weeks                                                     doc     3L
+DateConverter                                             doc     7L
+DateConverter.axisinfo                                    doc     6L
+DateConverter.convert                                     doc     6L
+DateConverter.default_units                               doc     3L
+ConciseDateConverter                                      doc     7L
+ConciseDateConverter.axisinfo                             doc     6L

@@ -1,0 +1,20 @@
+sideword/1  lib/matplotlib/tight_layout.py  19 records  ~1450 tok
+<module>                                                  doc    10L
+auto_adjust_subplotpars                                   doc    26L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/call:hspaces[row1 * (cols + 1) + col1].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/call:hspaces[row1 * (cols + 1) + (col1 + 1)].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/call:vspaces[row1 * cols + col1].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/call:vspaces[(row1 + 1) * cols + col1].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/else/for:row_i in range(row1, row2 + 1)/call:hspaces[row_i * (cols + 1) + col1].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/else/for:row_i in range(row1, row2 + 1)/call:hspaces[row_i * (cols + 1) + (col2 + 1)].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/else/for:col_i in range(col1, col2 + 1)/call:vspaces[row1 * cols + col_i].append lead   1L
+auto_adjust_subplotpars#for:subplots, ax_bbox, (num1, num2) in zip(subplot_list, ax_bbox_list, num1num2_list)/if:num2 is None/else/for:col_i in range(col1, col2 + 1)/call:vspaces[(row2 + 1) * cols + col_i].append lead   1L
+auto_adjust_subplotpars#if:not margin_left                lead   2L
+auto_adjust_subplotpars#if:cols > 1/assign:h_axes         lead   1L
+get_renderer#if:fig._cachedRenderer/else/if:canvas and hasattr(canvas, "get_renderer")/else/call:cbook._warn_external lead   1L
+get_subplotspec_list                                      doc    8L
+get_tight_layout_figure                                   doc    28L
+get_tight_layout_figure#assign:subplot_dict               trail  1L
+get_tight_layout_figure#assign:subplot_dict               post   1L
+get_tight_layout_figure#if:rect is not None and kwargs is not None lead   1L
+get_tight_layout_figure#if:rect is not None and kwargs is not None/assign:left, bottom, right, top lead   7L

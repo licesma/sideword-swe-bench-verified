@@ -1,0 +1,6 @@
+sideword/1  examples/lines_bars_and_markers/markevery_prop_cycle.py  5 records  ~220 tok
+<module>                                         doc   14L
+cases                                            lead  1L
+<module>#assign:mpl.rcParams['axes.prop_cycle']  lead  1L
+x                                                lead  1L
+fig                                              lead  1L

@@ -1,0 +1,41 @@
+sideword/1  lib/matplotlib/cm.py  40 records  ~2020 tok
+<module>                                                  doc    19L
+_reverser                                                 lead   2L
+_reverser                                                 doc    1L
+_reverser#if:x is None/return                             lead   1L
+revcmap                                                   doc    1L
+revcmap#for:key, val in data.items()/if:callable(val)/assign:valnew/arg:val post   4L
+revcmap#for:key, val in data.items()/if:callable(val)/else/assign:valnew lead   1L
+_reverse_cmap_spec                                        doc    2L
+_reverse_cmap_spec#if:'red' in spec/else/if:len(revspec[0]) == 2 trail  1L
+_generate_cmap                                            doc    2L
+_generate_cmap#if:'red' in spec                           lead   1L
+<module>#call:datad.update                                lead   2L
+<module>#for:cmapname in datad                            lead   2L
+register_cmap                                             lead   1L
+register_cmap                                             doc    18L
+register_cmap#if:lut is None                              lead   1L
+get_cmap                                                  doc    13L
+ScalarMappable                                            doc    6L
+ScalarMappable.__init__                                   doc    12L
+ScalarMappable.norm                                       lead   1L
+ScalarMappable.cmap                                       lead   1L
+ScalarMappable.colorbar                                   lead   1L
+ScalarMappable.to_rgba                                    doc    29L
+ScalarMappable.to_rgba#try                                lead   1L
+ScalarMappable.to_rgba#try/except:AttributeError/pass     lead   1L
+ScalarMappable.to_rgba#assign:x                           lead   1L
+ScalarMappable.set_array                                  doc    6L
+ScalarMappable.get_array                                  doc    1L
+ScalarMappable.get_cmap                                   doc    1L
+ScalarMappable.get_clim                                   doc    1L
+ScalarMappable.set_clim                                   doc    8L
+ScalarMappable.get_alpha                                  doc    6L
+ScalarMappable.get_alpha#return                           lead   1L
+ScalarMappable.set_cmap                                   doc    7L
+ScalarMappable.set_norm                                   doc    13L
+ScalarMappable.autoscale                                  doc    4L
+ScalarMappable.autoscale_None                             doc    4L
+ScalarMappable.add_checker                                doc    4L
+ScalarMappable.check_update                               doc    4L
+ScalarMappable.changed                                    doc    4L

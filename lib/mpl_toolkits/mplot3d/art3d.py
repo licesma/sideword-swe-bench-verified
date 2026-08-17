@@ -1,11 +1,4 @@
-# art3d.py, original mplot3d version by John Porter
-# Parts rewritten by Reinier Heeres <reinier@heeres.eu>
-# Minor additions by Ben Axelrod <baxelrod@coroware.com>
 
-"""
-Module containing 3D artist code and functions to convert 2D
-artists into 3D versions which can be added to an Axes3D.
-"""
 
 import math
 
@@ -21,7 +14,6 @@ from . import proj3d
 
 
 def _norm_angle(a):
-    """Return the given angle normalized to -180 < *a* <= 180 degrees."""
     a = (a + 360) % 360
     if a > 180:
         a = a - 360
@@ -30,12 +22,10 @@ def _norm_angle(a):
 
 @cbook.deprecated("3.1")
 def norm_angle(a):
-    """Return the given angle normalized to -180 < *a* <= 180 degrees."""
     return _norm_angle(a)
 
 
 def _norm_text_angle(a):
-    """Return the given angle normalized to -90 < *a* <= 90 degrees."""
     a = (a + 180) % 180
     if a > 90:
         a = a - 180
@@ -44,31 +34,10 @@ def _norm_text_angle(a):
 
 @cbook.deprecated("3.1")
 def norm_text_angle(a):
-    """Return the given angle normalized to -90 < *a* <= 90 degrees."""
     return _norm_text_angle(a)
 
 
 def get_dir_vector(zdir):
-    """
-    Return a direction vector.
-
-    Parameters
-    ----------
-    zdir : {'x', 'y', 'z', None, 3-tuple}
-        The direction. Possible values are:
-        - 'x': equivalent to (1, 0, 0)
-        - 'y': equivalent to (0, 1, 0)
-        - 'z': equivalent to (0, 0, 1)
-        - *None*: equivalent to (0, 0, 0)
-        - an iterable (x, y, z) is returned unchanged.
-
-    Returns
-    -------
-    x, y, z : array-like
-        The direction vector. This is either a numpy.array or *zdir* itself if
-        *zdir* is already a length-3 iterable.
-
-    """
     if zdir == 'x':
         return np.array((1, 0, 0))
     elif zdir == 'y':
@@ -84,24 +53,6 @@ def get_dir_vector(zdir):
 
 
 class Text3D(mtext.Text):
-    """
-    Text object with 3D position and direction.
-
-    Parameters
-    ----------
-    x, y, z
-        The position of the text.
-    text : str
-        The text string to display.
-    zdir : {'x', 'y', 'z', None, 3-tuple}
-        The direction of the text. See `.get_dir_vector` for a description of
-        the values.
-
-    Other Parameters
-    ----------------
-    **kwargs
-         All other parameters are passed on to `~matplotlib.text.Text`.
-   """
 
     def __init__(self, x=0, y=0, z=0, text='', zdir='z', **kwargs):
         mtext.Text.__init__(self, x, y, text, **kwargs)
@@ -126,26 +77,17 @@ class Text3D(mtext.Text):
         self.stale = False
 
     def get_tightbbox(self, renderer):
-        # Overwriting the 2d Text behavior which is not valid for 3d.
-        # For now, just return None to exclude from layout calculation.
         return None
 
 
 def text_2d_to_3d(obj, z=0, zdir='z'):
-    """Convert a Text to a Text3D object."""
     obj.__class__ = Text3D
     obj.set_3d_properties(z, zdir)
 
 
 class Line3D(lines.Line2D):
-    """
-    3D line object.
-    """
 
     def __init__(self, xs, ys, zs, *args, **kwargs):
-        """
-        Keyword arguments are passed onto :func:`~matplotlib.lines.Line2D`.
-        """
         lines.Line2D.__init__(self, [], [], *args, **kwargs)
         self._verts3d = xs, ys, zs
 
@@ -154,8 +96,6 @@ class Line3D(lines.Line2D):
         ys = self.get_ydata()
 
         try:
-            # If *zs* is a list or array, then this will fail and
-            # just proceed to juggle_axes().
             zs = np.full_like(xs, fill_value=float(zs))
         except TypeError:
             pass
@@ -163,22 +103,6 @@ class Line3D(lines.Line2D):
         self.stale = True
 
     def set_data_3d(self, *args):
-        """
-        Set the x, y and z data
-
-        Parameters
-        ----------
-        x : array_like
-            The x-data to be plotted
-        y : array_like
-            The y-data to be plotted
-        z : array_like
-            The z-data to be plotted
-
-        Notes
-        -----
-        Accepts x, y, z arguments or a single array_like (x, y, z)
-        """
         if len(args) == 1:
             self._verts3d = args[0]
         else:
@@ -186,14 +110,6 @@ class Line3D(lines.Line2D):
         self.stale = True
 
     def get_data_3d(self):
-        """
-        Get the current data
-
-        Returns
-        -------
-        verts3d : length-3 tuple or array_likes
-            The current data as a tuple or array_likes
-        """
         return self._verts3d
 
     @artist.allow_rasterization
@@ -206,14 +122,12 @@ class Line3D(lines.Line2D):
 
 
 def line_2d_to_3d(line, zs=0, zdir='z'):
-    """Convert a 2D line to 3D."""
 
     line.__class__ = Line3D
     line.set_3d_properties(zs, zdir)
 
 
 def _path_to_3d_segment(path, zs=0, zdir='z'):
-    """Convert a path to a 3D segment."""
 
     zs = np.broadcast_to(zs, len(path))
     pathsegs = path.iter_segments(simplify=False, curves=False)
@@ -224,12 +138,10 @@ def _path_to_3d_segment(path, zs=0, zdir='z'):
 
 @cbook.deprecated("3.1")
 def path_to_3d_segment(path, zs=0, zdir='z'):
-    """Convert a path to a 3D segment."""
     return _path_to_3d_segment(path, zs=zs, zdir=zdir)
 
 
 def _paths_to_3d_segments(paths, zs=0, zdir='z'):
-    """Convert paths from a collection object to 3D segments."""
 
     zs = np.broadcast_to(zs, len(paths))
     segs = [_path_to_3d_segment(path, pathz, zdir)
@@ -239,12 +151,10 @@ def _paths_to_3d_segments(paths, zs=0, zdir='z'):
 
 @cbook.deprecated("3.1")
 def paths_to_3d_segments(paths, zs=0, zdir='z'):
-    """Convert paths from a collection object to 3D segments."""
     return _paths_to_3d_segments(paths, zs=zs, zdir=zdir)
 
 
 def _path_to_3d_segment_with_codes(path, zs=0, zdir='z'):
-    """Convert a path to a 3D segment with path codes."""
 
     zs = np.broadcast_to(zs, len(path))
     pathsegs = path.iter_segments(simplify=False, curves=False)
@@ -260,14 +170,10 @@ def _path_to_3d_segment_with_codes(path, zs=0, zdir='z'):
 
 @cbook.deprecated("3.1")
 def path_to_3d_segment_with_codes(path, zs=0, zdir='z'):
-    """Convert a path to a 3D segment with path codes."""
     return _path_to_3d_segment_with_codes(path, zs=zs, zdir=zdir)
 
 
 def _paths_to_3d_segments_with_codes(paths, zs=0, zdir='z'):
-    """
-    Convert paths from a collection object to 3D segments with path codes.
-    """
 
     zs = np.broadcast_to(zs, len(paths))
     segments_codes = [_path_to_3d_segment_with_codes(path, pathz, zdir)
@@ -281,40 +187,26 @@ def _paths_to_3d_segments_with_codes(paths, zs=0, zdir='z'):
 
 @cbook.deprecated("3.1")
 def paths_to_3d_segments_with_codes(paths, zs=0, zdir='z'):
-    """
-    Convert paths from a collection object to 3D segments with path codes.
-    """
     return _paths_to_3d_segments_with_codes(paths, zs=zs, zdir=zdir)
 
 
 class Line3DCollection(LineCollection):
-    """
-    A collection of 3D lines.
-    """
 
     def set_sort_zpos(self, val):
-        """Set the position to use for z-sorting."""
         self._sort_zpos = val
         self.stale = True
 
     def set_segments(self, segments):
-        """
-        Set 3D segments.
-        """
         self._segments3d = np.asanyarray(segments)
         LineCollection.set_segments(self, [])
 
     def do_3d_projection(self, renderer):
-        """
-        Project the points according to renderer matrix.
-        """
         xyslist = [
             proj3d.proj_trans_points(points, renderer.M) for points in
             self._segments3d]
         segments_2d = [np.column_stack([xs, ys]) for xs, ys, zs in xyslist]
         LineCollection.set_segments(self, segments_2d)
 
-        # FIXME
         minz = 1e9
         for xs, ys, zs in xyslist:
             minz = min(minz, min(zs))
@@ -328,16 +220,12 @@ class Line3DCollection(LineCollection):
 
 
 def line_collection_2d_to_3d(col, zs=0, zdir='z'):
-    """Convert a LineCollection to a Line3DCollection object."""
     segments3d = _paths_to_3d_segments(col.get_paths(), zs, zdir)
     col.__class__ = Line3DCollection
     col.set_segments(segments3d)
 
 
 class Patch3D(Patch):
-    """
-    3D patch object.
-    """
 
     def __init__(self, *args, zs=(), zdir='z', **kwargs):
         Patch.__init__(self, *args, **kwargs)
@@ -360,15 +248,11 @@ class Patch3D(Patch):
         xs, ys, zs = zip(*s)
         vxs, vys, vzs, vis = proj3d.proj_transform_clip(xs, ys, zs, renderer.M)
         self._path2d = mpath.Path(np.column_stack([vxs, vys]))
-        # FIXME: coloring
         self._facecolor2d = self._facecolor3d
         return min(vzs)
 
 
 class PathPatch3D(Patch3D):
-    """
-    3D PathPatch object.
-    """
 
     def __init__(self, path, *, zs=(), zdir='z', **kwargs):
         Patch.__init__(self, **kwargs)
@@ -383,13 +267,11 @@ class PathPatch3D(Patch3D):
         xs, ys, zs = zip(*s)
         vxs, vys, vzs, vis = proj3d.proj_transform_clip(xs, ys, zs, renderer.M)
         self._path2d = mpath.Path(np.column_stack([vxs, vys]), self._code3d)
-        # FIXME: coloring
         self._facecolor2d = self._facecolor3d
         return min(vzs)
 
 
 def _get_patch_verts(patch):
-    """Return a list of vertices for the path of a patch."""
     trans = patch.get_patch_transform()
     path = patch.get_path()
     polygons = path.to_polygons(trans)
@@ -401,19 +283,16 @@ def _get_patch_verts(patch):
 
 @cbook.deprecated("3.1")
 def get_patch_verts(patch):
-    """Return a list of vertices for the path of a patch."""
     return _get_patch_verts(patch)
 
 
 def patch_2d_to_3d(patch, z=0, zdir='z'):
-    """Convert a Patch to a Patch3D object."""
     verts = _get_patch_verts(patch)
     patch.__class__ = Patch3D
     patch.set_3d_properties(verts, z, zdir)
 
 
 def pathpatch_2d_to_3d(pathpatch, z=0, zdir='z'):
-    """Convert a PathPatch to a PathPatch3D object."""
     path = pathpatch.get_path()
     trans = pathpatch.get_patch_transform()
 
@@ -423,38 +302,17 @@ def pathpatch_2d_to_3d(pathpatch, z=0, zdir='z'):
 
 
 class Patch3DCollection(PatchCollection):
-    """
-    A collection of 3D patches.
-    """
 
     def __init__(self, *args, zs=0, zdir='z', depthshade=True, **kwargs):
-        """
-        Create a collection of flat 3D patches with its normal vector
-        pointed in *zdir* direction, and located at *zs* on the *zdir*
-        axis. 'zs' can be a scalar or an array-like of the same length as
-        the number of patches in the collection.
-
-        Constructor arguments are the same as for
-        :class:`~matplotlib.collections.PatchCollection`. In addition,
-        keywords *zs=0* and *zdir='z'* are available.
-
-        Also, the keyword argument "depthshade" is available to
-        indicate whether or not to shade the patches in order to
-        give the appearance of depth (default is *True*).
-        This is typically desired in scatter plots.
-        """
         self._depthshade = depthshade
         super().__init__(*args, **kwargs)
         self.set_3d_properties(zs, zdir)
 
     def set_sort_zpos(self, val):
-        """Set the position to use for z-sorting."""
         self._sort_zpos = val
         self.stale = True
 
     def set_3d_properties(self, zs, zdir):
-        # Force the collection to initialize the face and edgecolors
-        # just in case it is a scalarmappable with a colormap.
         self.update_scalarmappable()
         offsets = self.get_offsets()
         if len(offsets) > 0:
@@ -489,38 +347,17 @@ class Patch3DCollection(PatchCollection):
 
 
 class Path3DCollection(PathCollection):
-    """
-    A collection of 3D paths.
-    """
 
     def __init__(self, *args, zs=0, zdir='z', depthshade=True, **kwargs):
-        """
-        Create a collection of flat 3D paths with its normal vector
-        pointed in *zdir* direction, and located at *zs* on the *zdir*
-        axis. 'zs' can be a scalar or an array-like of the same length as
-        the number of paths in the collection.
-
-        Constructor arguments are the same as for
-        :class:`~matplotlib.collections.PathCollection`. In addition,
-        keywords *zs=0* and *zdir='z'* are available.
-
-        Also, the keyword argument "depthshade" is available to
-        indicate whether or not to shade the patches in order to
-        give the appearance of depth (default is *True*).
-        This is typically desired in scatter plots.
-        """
         self._depthshade = depthshade
         super().__init__(*args, **kwargs)
         self.set_3d_properties(zs, zdir)
 
     def set_sort_zpos(self, val):
-        """Set the position to use for z-sorting."""
         self._sort_zpos = val
         self.stale = True
 
     def set_3d_properties(self, zs, zdir):
-        # Force the collection to initialize the face and edgecolors
-        # just in case it is a scalarmappable with a colormap.
         self.update_scalarmappable()
         offsets = self.get_offsets()
         if len(offsets) > 0:
@@ -552,23 +389,6 @@ class Path3DCollection(PathCollection):
 
 
 def patch_collection_2d_to_3d(col, zs=0, zdir='z', depthshade=True):
-    """
-    Convert a :class:`~matplotlib.collections.PatchCollection` into a
-    :class:`Patch3DCollection` object
-    (or a :class:`~matplotlib.collections.PathCollection` into a
-    :class:`Path3DCollection` object).
-
-    Parameters
-    ----------
-    za
-        The location or locations to place the patches in the collection along
-        the *zdir* axis. Default: 0.
-    zdir
-        The axis in which to place the patches. Default: "z".
-    depthshade
-        Whether to shade the patches to give a sense of depth. Default: *True*.
-
-    """
     if isinstance(col, PathCollection):
         col.__class__ = Path3DCollection
     elif isinstance(col, PatchCollection):
@@ -578,22 +398,8 @@ def patch_collection_2d_to_3d(col, zs=0, zdir='z', depthshade=True):
 
 
 class Poly3DCollection(PolyCollection):
-    """
-    A collection of 3D polygons.
-    """
 
     def __init__(self, verts, *args, zsort='average', **kwargs):
-        """
-        Create a Poly3DCollection.
-
-        *verts* should contain 3D coordinates.
-
-        Keyword arguments:
-        zsort, see set_zsort for options.
-
-        Note that this class does a bit of magic with the _facecolors
-        and _edgecolors properties.
-        """
         super().__init__(verts, *args, **kwargs)
         self.set_zsort(zsort)
         self._codes3d = None
@@ -605,16 +411,6 @@ class Poly3DCollection(PolyCollection):
     }
 
     def set_zsort(self, zsort):
-        """
-        Sets the calculation method for the z-order.
-
-        Parameters
-        ----------
-        zsort : {'average', 'min', 'max'}
-            The function applied on the z-coordinates of the vertices in the
-            viewer's coordinate system, to determine the z-order.  *True* is
-            deprecated and equivalent to 'average'.
-        """
         if zsort is True:
             cbook.warn_deprecated(
                 "3.1", message="Passing True to mean 'average' for set_zsort "
@@ -626,7 +422,6 @@ class Poly3DCollection(PolyCollection):
         self.stale = True
 
     def get_vector(self, segments3d):
-        """Optimize points for projection."""
         si = 0
         ei = 0
         segis = []
@@ -640,7 +435,6 @@ class Poly3DCollection(PolyCollection):
         if len(segments3d):
             xs, ys, zs = zip(*points)
         else:
-            # We need this so that we can skip the bad unpacking from zip()
             xs, ys, zs = [], [], []
 
         ones = np.ones(len(xs))
@@ -648,23 +442,15 @@ class Poly3DCollection(PolyCollection):
         self._segis = segis
 
     def set_verts(self, verts, closed=True):
-        """Set 3D vertices."""
         self.get_vector(verts)
-        # 2D verts will be updated at draw time
         PolyCollection.set_verts(self, [], False)
         self._closed = closed
 
     def set_verts_and_codes(self, verts, codes):
-        """Sets 3D vertices with path codes."""
-        # set vertices with closed=False to prevent PolyCollection from
-        # setting path codes
         self.set_verts(verts, closed=False)
-        # and set our own codes instead.
         self._codes3d = codes
 
     def set_3d_properties(self):
-        # Force the collection to initialize the face and edgecolors
-        # just in case it is a scalarmappable with a colormap.
         self.update_scalarmappable()
         self._sort_zpos = None
         self.set_zsort('average')
@@ -674,15 +460,10 @@ class Poly3DCollection(PolyCollection):
         self.stale = True
 
     def set_sort_zpos(self, val):
-        """Set the position to use for z-sorting."""
         self._sort_zpos = val
         self.stale = True
 
     def do_3d_projection(self, renderer):
-        """
-        Perform the 3D projection for this object.
-        """
-        # FIXME: This may no longer be needed?
         if self._A is not None:
             self.update_scalarmappable()
             self._facecolors3d = self._facecolors
@@ -691,7 +472,6 @@ class Poly3DCollection(PolyCollection):
         xyzlist = [(txs[si:ei], tys[si:ei], tzs[si:ei])
                    for si, ei in self._segis]
 
-        # This extra fuss is to re-order face / edge colors
         cface = self._facecolors3d
         cedge = self._edgecolors3d
         if len(cface) != len(xyzlist):
@@ -702,7 +482,6 @@ class Poly3DCollection(PolyCollection):
             else:
                 cedge = cedge.repeat(len(xyzlist), axis=0)
 
-        # sort by depth (furthest drawn first)
         z_segments_2d = sorted(
             ((self._zsortfunc(zs), np.column_stack([xs, ys]), fc, ec, idx)
              for idx, ((xs, ys, zs), fc, ec)
@@ -722,15 +501,11 @@ class Poly3DCollection(PolyCollection):
         else:
             self._edgecolors2d = self._edgecolors3d
 
-        # Return zorder value
         if self._sort_zpos is not None:
             zvec = np.array([[0], [0], [self._sort_zpos], [1]])
             ztrans = proj3d._proj_transform_vec(zvec, renderer.M)
             return ztrans[2][0]
         elif tzs.size > 0:
-            # FIXME: Some results still don't look quite right.
-            #        In particular, examine contourf3d_demo2.py
-            #        with az = -54 and elev = -45.
             return np.min(tzs)
         else:
             return np.nan
@@ -744,13 +519,6 @@ class Poly3DCollection(PolyCollection):
         self._edgecolors3d = PolyCollection.get_edgecolor(self)
 
     def set_alpha(self, alpha):
-        """
-        Set the alpha transparencies of the collection.
-
-        Parameters
-        ----------
-        alpha : float or None
-        """
         if alpha is not None:
             try:
                 float(alpha)
@@ -777,7 +545,6 @@ class Poly3DCollection(PolyCollection):
 
 
 def poly_collection_2d_to_3d(col, zs=0, zdir='z'):
-    """Convert a PolyCollection to a Poly3DCollection object."""
     segments_3d, codes = _paths_to_3d_segments_with_codes(
             col.get_paths(), zs, zdir)
     col.__class__ = Poly3DCollection
@@ -786,11 +553,6 @@ def poly_collection_2d_to_3d(col, zs=0, zdir='z'):
 
 
 def juggle_axes(xs, ys, zs, zdir):
-    """
-    Reorder coordinates so that 2D xs, ys can be plotted in the plane
-    orthogonal to zdir. zdir is normally x, y or z. However, if zdir
-    starts with a '-' it is interpreted as a compensation for rotate_axes.
-    """
     if zdir == 'x':
         return zs, xs, ys
     elif zdir == 'y':
@@ -802,11 +564,6 @@ def juggle_axes(xs, ys, zs, zdir):
 
 
 def rotate_axes(xs, ys, zs, zdir):
-    """
-    Reorder coordinates so that the axes are rotated with zdir along
-    the original z axis. Prepending the axis with a '-' does the
-    inverse transform, so zdir can be x, -x, y, -y, z or -z
-    """
     if zdir == 'x':
         return ys, zs, xs
     elif zdir == '-x':
@@ -822,7 +579,6 @@ def rotate_axes(xs, ys, zs, zdir):
 
 
 def _get_colors(c, num):
-    """Stretch the color argument to provide the required number *num*."""
     return np.broadcast_to(
         mcolors.to_rgba_array(c) if len(c) else [0, 0, 0, 0],
         (num, 4))
@@ -830,16 +586,10 @@ def _get_colors(c, num):
 
 @cbook.deprecated("3.1")
 def get_colors(c, num):
-    """Stretch the color argument to provide the required number *num*."""
     return _get_colors(c, num)
 
 
 def _zalpha(colors, zs):
-    """Modify the alphas of the color list according to depth."""
-    # FIXME: This only works well if the points for *zs* are well-spaced
-    #        in all three dimensions. Otherwise, at certain orientations,
-    #        the min and max zs are very close together.
-    #        Should really normalize against the viewing depth.
     if len(zs) == 0:
         return np.zeros((0, 4))
     norm = Normalize(min(zs), max(zs))
@@ -850,5 +600,4 @@ def _zalpha(colors, zs):
 
 @cbook.deprecated("3.1")
 def zalpha(colors, zs):
-    """Modify the alphas of the color list according to depth."""
     return _zalpha(colors, zs)

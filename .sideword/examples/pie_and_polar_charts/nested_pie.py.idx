@@ -1,0 +1,7 @@
+sideword/1  examples/pie_and_polar_charts/nested_pie.py  6 records  ~410 tok
+<module>                    doc   9L
+<module>#assign:fig, ax~1   lead  12L
+<module>#assign:fig, ax~2   lead  8L
+valsnorm                    lead  1L
+valsleft                    lead  1L
+<module>#import:matplotlib  lead  9L

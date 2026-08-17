@@ -1,0 +1,6 @@
+sideword/1  examples/images_contours_and_fields/quadmesh_demo.py  5 records  ~190 tok
+<module>                         doc   10L
+Zm                               lead  1L
+cmap                             lead  2L
+<module>#call:axs[2].pcolormesh  lead  1L
+<module>#import:matplotlib~2     lead  8L

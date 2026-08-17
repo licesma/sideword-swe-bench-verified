@@ -1,4 +1,3 @@
-"""Functions for Github API requests."""
 
 import getpass
 import json
@@ -15,12 +14,9 @@ except ImportError:
 else:
     requests_cache.install_cache("gh_api", expire_after=3600)
 
-# Keyring stores passwords by a 'username', but we're not storing a username and
-# password
 fake_username = 'ipython_tools'
 
 class Obj(dict):
-    """Dictionary with attribute access to names."""
     def __getattr__(self, name):
         try:
             return self[name]
@@ -79,7 +75,6 @@ def post_issue_comment(project, num, body):
     requests.post(url, data=payload, headers=make_auth_header())
 
 def post_gist(content, description='', filename='file', auth=False):
-    """Post some text to a Gist, and return the URL."""
     post_data = json.dumps({
       "description": description,
       "public": True,
@@ -97,8 +92,6 @@ def post_gist(content, description='', filename='file', auth=False):
     return response_data['html_url']
 
 def get_pull_request(project, num, auth=False):
-    """get pull request info  by number
-    """
     url = "https://api.github.com/repos/{project}/pulls/{num}".format(project=project, num=num)
     if auth:
         header = make_auth_header()
@@ -110,7 +103,6 @@ def get_pull_request(project, num, auth=False):
     return json.loads(response.text, object_hook=Obj)
 
 def get_pull_request_files(project, num, auth=False):
-    """get list of files in a pull request"""
     url = "https://api.github.com/repos/{project}/pulls/{num}/files".format(project=project, num=num)
     if auth:
         header = make_auth_header()
@@ -122,7 +114,6 @@ element_pat = re.compile(r'<(.+?)>')
 rel_pat = re.compile(r'rel=[\'"](\w+)[\'"]')
 
 def get_paged_request(url, headers=None, **params):
-    """get a full list, handling APIv3's paging"""
     results = []
     params.setdefault("per_page", 100)
     while True:
@@ -141,7 +132,6 @@ def get_paged_request(url, headers=None, **params):
     return results
 
 def get_pulls_list(project, auth=False, **params):
-    """get pull request list"""
     params.setdefault("state", "closed")
     url = "https://api.github.com/repos/{project}/pulls".format(project=project)
     if auth:
@@ -152,7 +142,6 @@ def get_pulls_list(project, auth=False, **params):
     return pages
 
 def get_issues_list(project, auth=False, **params):
-    """get issues list"""
     params.setdefault("state", "closed")
     url = "https://api.github.com/repos/{project}/issues".format(project=project)
     if auth:
@@ -180,7 +169,6 @@ def get_milestone_id(project, milestone, auth=False, **params):
     raise ValueError("milestone %s not found" % milestone)
 
 def is_pull_request(issue):
-    """Return True if the given issue is a pull request."""
     return bool(issue.get('pull_request', {}).get('html_url', None))
 
 def get_authors(pr):
@@ -195,8 +183,6 @@ def get_authors(pr):
         authors.append("%s <%s>" % (author['name'], author['email']))
     return authors
 
-# encode_multipart_formdata is from urllib3.filepost
-# The only change is to iter_fields, to enforce S3's required key ordering
 
 def iter_fields(fields):
     fields = fields.copy()
@@ -207,22 +193,6 @@ def iter_fields(fields):
     yield from fields.items()
 
 def encode_multipart_formdata(fields, boundary=None):
-    """
-    Encode a dictionary of ``fields`` using the multipart/form-data mime format.
-
-    :param fields:
-        Dictionary of fields or list of (key, value) field tuples.  The key is
-        treated as the field name, and the value as the body of the form-data
-        bytes. If the value is a tuple of two elements, then the first element
-        is treated as the filename of the form-data section.
-
-        Field names and filenames must be unicode.
-
-    :param boundary:
-        If not specified, then a random boundary will be generated using
-        :func:`mimetools.choose_boundary`.
-    """
-    # copy requests imports in here:
     from io import BytesIO
     from requests.packages.urllib3.filepost import (
         choose_boundary, writer, b, get_content_type
@@ -247,7 +217,7 @@ def encode_multipart_formdata(fields, boundary=None):
             body.write(b'Content-Type: text/plain\r\n\r\n')
 
         if isinstance(data, int):
-            data = str(data)  # Backwards compatibility
+            data = str(data)
         if isinstance(data, str):
             writer(body).write(data)
         else:
@@ -263,7 +233,6 @@ def encode_multipart_formdata(fields, boundary=None):
 
 
 def post_download(project, filename, name=None, description=""):
-    """Upload a file to the GitHub downloads area"""
     if name is None:
         name = os.path.basename(filename)
     with open(filename, 'rb') as f:

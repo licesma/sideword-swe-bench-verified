@@ -1,0 +1,52 @@
+sideword/1  lib/matplotlib/scale.py  51 records  ~2610 tok
+ScaleBase                                                 doc    14L
+ScaleBase.__init__                                        doc    12L
+ScaleBase.get_transform                                   doc    4L
+ScaleBase.set_default_locators_and_formatters             doc    5L
+ScaleBase.limit_range_for_scale                           doc    7L
+LinearScale                                               doc    3L
+LinearScale.__init__#call:super().__init__                lead   3L
+LinearScale.__init__                                      doc    2L
+LinearScale.set_default_locators_and_formatters           doc    4L
+LinearScale.set_default_locators_and_formatters#if:axis.axis_name == 'x' and rcParams['xtick.minor.visible'] or axis.axis_name == 'y' and rcParams['ytick.minor.visible'] lead   1L
+LinearScale.get_transform                                 doc    4L
+FuncTransform                                             doc    4L
+FuncTransform.__init__                                    doc    14L
+FuncScale                                                 doc    3L
+FuncScale.__init__                                        doc    14L
+FuncScale.get_transform                                   doc    3L
+FuncScale.set_default_locators_and_formatters             doc    4L
+FuncScale.set_default_locators_and_formatters#if:axis.axis_name == 'x' and rcParams['xtick.minor.visible'] or axis.axis_name == 'y' and rcParams['ytick.minor.visible'] lead   1L
+LogTransform.transform_non_affine#with:np.errstate(divide="ignore", invalid="ignore") lead   1L
+LogTransform.transform_non_affine#with:np.errstate(divide="ignore", invalid="ignore")/if:log trail  1L
+LogTransform.transform_non_affine#with:np.errstate(divide="ignore", invalid="ignore")/if:self._clip/assign:out[a <= 0] lead   9L
+LogScale                                                  doc    3L
+LogScale.LogTransformBase                                 lead   1L
+LogScale.__init__                                         doc    16L
+LogScale.set_default_locators_and_formatters              doc    4L
+LogScale.get_transform                                    doc    4L
+LogScale.limit_range_for_scale                            doc    3L
+LogScale.limit_range_for_scale#if:not np.isfinite(minpos)/assign:minpos trail  1L
+LogScale.limit_range_for_scale#if:not np.isfinite(minpos)/assign:minpos post   1L
+FuncScaleLog                                              doc    4L
+FuncScaleLog.__init__                                     doc    18L
+FuncScaleLog.base#return                                  trail  1L
+FuncScaleLog.get_transform                                doc    3L
+SymmetricalLogScale                                       doc    31L
+SymmetricalLogScale.SymmetricalLogTransform               lead   1L
+SymmetricalLogScale.set_default_locators_and_formatters   doc    4L
+SymmetricalLogScale.get_transform                         doc    3L
+LogitTransform.transform_non_affine                       doc    1L
+LogitTransform.transform_non_affine#if:self._clip         trail  1L
+LogisticTransform.transform_non_affine                    doc    1L
+LogitScale                                                doc    6L
+LogitScale.__init__                                       doc    5L
+LogitScale.get_transform                                  doc    3L
+LogitScale.set_default_locators_and_formatters#call:axis.set_major_locator lead   1L
+LogitScale.limit_range_for_scale                          doc    3L
+LogitScale.limit_range_for_scale#if:not np.isfinite(minpos)/assign:minpos trail  1L
+LogitScale.limit_range_for_scale#if:not np.isfinite(minpos)/assign:minpos post   1L
+scale_factory                                             doc    8L
+register_scale                                            doc    5L
+get_scale_docs                                            doc    3L
+_get_scale_docs                                           doc    3L

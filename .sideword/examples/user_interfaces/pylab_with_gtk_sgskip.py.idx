@@ -1,0 +1,7 @@
+sideword/1  examples/user_interfaces/pylab_with_gtk_sgskip.py  6 records  ~130 tok
+<module>                                    doc    8L
+<module>#call:matplotlib.use/arg:'GTK3Agg'  trail  1L
+toolbar                                     lead   1L
+button                                      lead   1L
+pos                                         trail  1L
+label                                       lead   1L

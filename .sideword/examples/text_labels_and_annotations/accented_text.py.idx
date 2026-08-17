@@ -1,0 +1,5 @@
+sideword/1  examples/text_labels_and_annotations/accented_text.py  4 records  ~180 tok
+<module>                       doc   14L
+<module>#assign:fig, ax~1      lead  1L
+<module>#call:ax.set_xlabel~1  lead  1L
+<module>#assign:fig, ax~2      lead  1L

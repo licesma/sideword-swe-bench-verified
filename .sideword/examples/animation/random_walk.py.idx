@@ -1,0 +1,11 @@
+sideword/1  examples/animation/random_walk.py  10 records  ~260 tok
+<module>                                                  doc   6L
+<module>#call:np.random.seed                              lead  1L
+Gen_RandLine                                              doc   6L
+Gen_RandLine#for:index in range(1, length)/assign:step    lead  4L
+update_lines#for:line, data in zip(lines, dataLines)/call:line.set_data lead  1L
+fig                                                       lead  1L
+data                                                      lead  1L
+lines                                                     lead  2L
+<module>#call:ax.set_xlim3d                               lead  1L
+line_ani                                                  lead  1L

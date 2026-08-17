@@ -1,0 +1,18 @@
+sideword/1  tools/github_stats.py  17 records  ~560 tok
+<module>                                          doc   6L
+<module>                                          lead  3L
+<module>#import:gh_api                            post  3L
+round_hour                                        lead  3L
+_parse_datetime                                   doc   1L
+issues2dict                                       doc   1L
+split_pulls                                       doc   1L
+issues_closed_since                               doc   4L
+issues_closed_since#if:pulls/assign:filtered~2    lead  1L
+sorted_by_field                                   doc   1L
+report                                            doc   1L
+<module>#if:__name__ == "__main__"                lead  3L
+show_urls                                         lead  1L
+<module>#if:__name__ == "__main__"/if:opts.days   lead  1L
+<module>#if:__name__ == "__main__"/assign:issues  lead  1L
+<module>#if:__name__ == "__main__"/call:print~2   lead  1L
+since_tag                                         lead  1L

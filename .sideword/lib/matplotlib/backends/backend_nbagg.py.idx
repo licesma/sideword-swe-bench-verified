@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/backends/backend_nbagg.py  21 records  ~750 tok
+<module>                                                  doc   1L
+<module>                                                  lead  3L
+<module>#try/import:ipykernel.comm                        lead  1L
+<module>#try/except:ImportError/import:IPython.kernel.comm lead  1L
+connection_info                                           doc   5L
+_FONT_AWESOME_CLASSES                                     lead  5L
+NavigationIPy.toolitems                                   lead  1L
+FigureManagerNbAgg.display_js#call:display                lead  3L
+FigureManagerNbAgg.reshow                                 doc   4L
+FigureManagerNbAgg.destroy#for:comm in list(self.web_sockets) lead  1L
+FigureManagerNbAgg.clearup_closed                         doc   1L
+FigureCanvasNbAgg.new_timer#return                        lead  1L
+CommSocket                                                doc   9L
+CommSocket.__init__#call:display                          lead  2L
+CommSocket.on_close#if:self.is_open()                     lead  2L
+CommSocket.on_close#if:self.is_open()/try/except:KeyError/pass lead  1L
+CommSocket.send_binary#assign:data                        lead  2L
+CommSocket.on_message#param:self                          post  3L
+CommSocket.on_message#assign:message                      lead  1L
+_BackendNbAgg.show#import:matplotlib._pylab_helpers       lead  1L
+_BackendNbAgg.show#for:manager in managers/if:hasattr(manager, '_cidgcf') lead  4L

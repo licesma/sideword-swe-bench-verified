@@ -1,11 +1,3 @@
-"""
-=================
-Embedding in GTK3
-=================
-
-Demonstrate adding a FigureCanvasGTK3Agg widget to a Gtk.ScrolledWindow using
-GTK3 accessed via pygobject.
-"""
 
 import gi
 gi.require_version('Gtk', '3.0')
@@ -29,10 +21,9 @@ a.plot(t, s)
 
 sw = Gtk.ScrolledWindow()
 win.add(sw)
-# A scrolled window border goes outside the scrollbars and viewport
 sw.set_border_width(10)
 
-canvas = FigureCanvas(f)  # a Gtk.DrawingArea
+canvas = FigureCanvas(f)
 canvas.set_size_request(800, 600)
 sw.add_with_viewport(canvas)
 

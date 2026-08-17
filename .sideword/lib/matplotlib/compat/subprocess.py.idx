@@ -1,0 +1,5 @@
+sideword/1  lib/matplotlib/compat/subprocess.py  4 records  ~210 tok
+<module>                                                  doc   11L
+PIPE                                                      lead  1L
+Popen                                                     lead  2L
+<module>#if:hasattr(subprocess, 'Popen')/else/assign:CalledProcessError lead  2L

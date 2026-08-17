@@ -1,0 +1,6 @@
+sideword/1  examples/pyplots/whats_new_1_subplot3d.py  5 records  ~200 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#import:matplotlib.pyplot     lead  1L
+<module>#call:fig.colorbar            lead  2L
+<module>#import:matplotlib~2          lead  9L

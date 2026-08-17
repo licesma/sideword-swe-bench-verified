@@ -1,0 +1,28 @@
+sideword/1  lib/matplotlib/axes/_secondary_axes.py  27 records  ~1760 tok
+_make_secondary_locator                                   doc   14L
+_make_secondary_locator.secondary_locator#assign:bb~1     lead  2L
+SecondaryAxis                                             doc   3L
+SecondaryAxis.__init__                                    doc   5L
+SecondaryAxis._layoutbox                                  lead  1L
+SecondaryAxis.__init__#if:self._orientation == 'x'~2      lead  1L
+SecondaryAxis.__init__#if:self._pos < 0.5/assign:self._locstrings lead  1L
+SecondaryAxis.set_alignment                               doc   11L
+SecondaryAxis.set_alignment#if:align in self._locstrings/if:align == self._locstrings[1]/assign:self._locstrings lead  1L
+SecondaryAxis.set_location                                doc   13L
+SecondaryAxis.set_location#if:isinstance(location, str)   lead  1L
+SecondaryAxis.set_location#call:self.set_axes_locator     lead  4L
+SecondaryAxis.set_ticks                                   doc   12L
+SecondaryAxis.set_functions                               doc   17L
+SecondaryAxis.set_functions#if:parent_scale == 'log'      lead  3L
+SecondaryAxis.set_functions#if:isinstance(functions, tuple) and len(functions) == 2 and callable(functions[0]) and callable(functions[1])/assign:self._functions lead  2L
+SecondaryAxis.draw                                        doc   9L
+SecondaryAxis.draw#call:self._set_scale                   lead  1L
+SecondaryAxis._set_scale                                  doc   3L
+SecondaryAxis._set_scale#if:self._ticks_set~2             lead  2L
+SecondaryAxis._set_lims                                   doc   4L
+SecondaryAxis._set_lims#if:neworder != order/assign:lims  lead  1L
+SecondaryAxis.get_tightbbox                               doc   10L
+SecondaryAxis.set_aspect                                  doc   4L
+SecondaryAxis.set_xlabel                                  doc   20L
+SecondaryAxis.set_ylabel                                  doc   20L
+SecondaryAxis.set_color                                   doc   6L

@@ -1,0 +1,146 @@
+sideword/1  lib/matplotlib/colors.py  145 records  ~10710 tok
+<module>                                                  doc    60L
+<module>#call:_colors_full_map.update~1                   lead   1L
+get_named_colors_mapping                                  doc    1L
+_is_nth_color                                             doc    1L
+is_color_like                                             doc    1L
+is_color_like#if:_is_nth_color(c)                         lead   1L
+same_color                                                doc    12L
+to_rgba                                                   doc    16L
+to_rgba#if:_is_nth_color(c)                               lead   1L
+to_rgba#try/except:(KeyError, TypeError)                  trail  1L
+to_rgba#if:rgba is None                                   trail  1L
+_to_rgba_no_colorcycle                                    doc    5L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~1/try        lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~1/try/assign:c lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~1 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/assign:match~2 lead   1L
+_to_rgba_no_colorcycle#if:isinstance(c, str)~2/try        lead   1L
+_to_rgba_no_colorcycle#assign:c~1                         lead   1L
+_to_rgba_no_colorcycle#if:not np.can_cast(c.dtype, float, "same_kind") or c.ndim != 1/raise:ValueError lead   3L
+_to_rgba_no_colorcycle#assign:c~2                         lead   1L
+to_rgba_array                                             doc    7L
+to_rgba_array#if:isinstance(c, np.ndarray) and c.dtype.kind in "if" and c.ndim == 2 and c.shape[1] in [3, 4] lead   3L
+to_rgba_array#if:cbook._str_lower_equal(c, "none")        lead   4L
+to_rgba_array#assign:result                               lead   1L
+to_rgb                                                    doc    1L
+to_hex                                                    doc    5L
+cnames                                                    lead   1L
+ColorConverter                                            doc    5L
+makeMappingArray                                          lead   1L
+makeMappingArray                                          doc    55L
+makeMappingArray#if:N == 1                                lead   1L
+makeMappingArray#if:N == 1/assign:lut                     lead   1L
+makeMappingArray#return                                   lead   1L
+Colormap                                                  doc    11L
+Colormap.__init__                                         doc    9L
+Colormap.N#arg:N                                          trail  1L
+Colormap._rgba_bad#item:0.0~1                             trail  1L
+Colormap.colorbar_extend                                  lead   4L
+Colormap.__call__                                         doc    22L
+Colormap.__call__#if:not self._isinit                     lead   1L
+Colormap.__call__#if:not np.iterable(X)/else/assign:xma/arg:X trail  1L
+Colormap.__call__#if:not np.iterable(X)/else/assign:mask_bad trail  1L
+Colormap.__call__#if:not np.iterable(X)/else/assign:xa    trail  1L
+Colormap.__call__#if:not xa.dtype.isnative                lead   3L
+Colormap.__call__#if:xa.dtype.kind == "f"/assign:xa[xa < 0] lead   2L
+Colormap.__call__#if:xa.dtype.kind == "f"/assign:xa[xa == self.N] lead   1L
+Colormap.__call__#if:xa.dtype.kind == "f"/call:np.clip    lead   1L
+Colormap.__call__#assign:xa[xa > self.N - 1]              lead   2L
+Colormap.__call__#if:bytes/else/assign:lut                trail  1L
+Colormap.__call__#if:alpha is not None/if:(lut[-1] == 0).all()/assign:lut[:-1, -1] post   3L
+Colormap.__call__#if:alpha is not None/if:(lut[-1] == 0).all()/else/assign:lut[:, -1] post   2L
+Colormap.__copy__                                         doc    2L
+Colormap.set_bad                                          doc    2L
+Colormap.set_under                                        doc    3L
+Colormap.set_over                                         doc    3L
+Colormap._init                                            doc    1L
+Colormap._resample                                        doc    3L
+Colormap.reversed                                         doc    16L
+LinearSegmentedColormap                                   doc    7L
+LinearSegmentedColormap.__init__                          doc    46L
+LinearSegmentedColormap.monochrome                        lead   1L
+LinearSegmentedColormap.set_gamma                         doc    3L
+LinearSegmentedColormap.from_list                         doc    8L
+LinearSegmentedColormap.from_list#if:isinstance(colors[0], Sized) and len(colors[0]) == 2 and not isinstance(colors[0], str)/assign:vals, colors lead   1L
+LinearSegmentedColormap._resample                         doc    3L
+LinearSegmentedColormap.reversed                          doc    14L
+LinearSegmentedColormap.reversed.factory                  lead   1L
+ListedColormap                                            doc    27L
+ListedColormap.monochrome                                 trail  1L
+ListedColormap.monochrome                                 post   1L
+ListedColormap._resample                                  doc    3L
+ListedColormap.reversed                                   doc    14L
+Normalize                                                 doc    5L
+Normalize.__init__                                        doc    17L
+Normalize.process_value                                   doc    15L
+Normalize.process_value#if:np.issubdtype(dtype, np.integer) or dtype.type is np.bool_/assign:dtype lead   1L
+Normalize.process_value#assign:mask                       lead   2L
+Normalize.__call__                                        doc    7L
+Normalize.__call__#assign:(vmin,), _                      lead   1L
+Normalize.__call__#if:vmin == vmax/call:result.fill/arg:0 trail  1L
+Normalize.__call__#if:vmin == vmax/else/assign:resdat~1   lead   1L
+Normalize.autoscale                                       doc    1L
+Normalize.autoscale_None                                  doc    1L
+Normalize.scaled                                          doc    1L
+DivergingNorm.autoscale_None                              doc    3L
+DivergingNorm.__call__                                    doc    3L
+DivergingNorm.__call__#call:self.autoscale_None/arg:result trail  1L
+LogNorm                                                   doc    1L
+LogNorm.__call__#if:vmin > vmax/else/assign:resdat~1      lead   1L
+LogNorm.autoscale#call:super().autoscale                  lead   1L
+LogNorm.autoscale_None#call:super().autoscale_None        lead   1L
+SymLogNorm                                                doc    9L
+SymLogNorm.__init__                                       doc    14L
+SymLogNorm.__call__#if:vmin > vmax/else/assign:resdat~1   lead   1L
+SymLogNorm._transform                                     doc    1L
+SymLogNorm._inv_transform                                 doc    1L
+SymLogNorm._transform_vmin_vmax                           doc    1L
+SymLogNorm.autoscale#call:super().autoscale               lead   1L
+SymLogNorm.autoscale_None#call:super().autoscale_None     lead   1L
+PowerNorm                                                 doc    4L
+BoundaryNorm                                              doc    10L
+BoundaryNorm.__init__                                     doc    25L
+BoundaryNorm.__call__#if:is_scalar/assign:ret/arg:ret[0]  trail  1L
+BoundaryNorm.inverse                                      doc    7L
+NoNorm                                                    doc    4L
+rgb_to_hsv                                                doc    14L
+rgb_to_hsv#if:arr.shape[-1] != 3                          lead   1L
+rgb_to_hsv#assign:arr~2/arg:dtype/arg:arr.dtype           trail  1L
+rgb_to_hsv#assign:arr~2/arg:ndmin                         trail  1L
+rgb_to_hsv#assign:idx~1                                   lead   1L
+rgb_to_hsv#assign:idx~2                                   lead   1L
+rgb_to_hsv#assign:idx~3                                   lead   1L
+hsv_to_rgb                                                doc    13L
+hsv_to_rgb#if:hsv.shape[-1] != 3                          lead   1L
+hsv_to_rgb#assign:hsv~2/arg:dtype/arg:hsv.dtype           trail  1L
+hsv_to_rgb#assign:hsv~2/arg:ndmin                         trail  1L
+_vector_magnitude#param:arr                               post   6L
+LightSource                                               doc    10L
+LightSource.__init__                                      doc    22L
+LightSource.direction                                     doc    1L
+LightSource.direction#assign:az                           lead   2L
+LightSource.hillshade                                     doc    34L
+LightSource.hillshade#assign:dy                           lead   3L
+LightSource.hillshade#assign:e_dy, e_dx                   lead   1L
+LightSource.hillshade#assign:normal~1                     lead   1L
+LightSource.shade_normals                                 doc    24L
+LightSource.shade_normals#assign:imin, imax               lead   1L
+LightSource.shade_normals#if:(imax - imin) > 1e-6         lead   3L
+LightSource.shade_normals#if:(imax - imin) > 1e-6/assign:intensity~1 lead   4L
+LightSource.shade                                         doc    59L
+LightSource.shade#assign:rgb0[..., :3]                    lead   1L
+LightSource.shade_rgb                                     doc    43L
+LightSource.shade_rgb#assign:intensity~1                  lead   1L
+LightSource.shade_rgb#assign:lookup                       lead   1L
+LightSource.shade_rgb#if:hasattr(intensity, 'mask')       lead   1L
+LightSource.blend_hsv                                     doc    37L
+LightSource.blend_hsv#if:hsv_max_sat is None              lead   1L
+LightSource.blend_hsv#assign:intensity~1                  lead   1L
+LightSource.blend_hsv#assign:hsv                          lead   1L
+LightSource.blend_hsv#call:np.putmask~1                   lead   1L
+LightSource.blend_hsv#call:np.putmask~1/arg:hsv[:, :, 1]/item::~1 trail  1L
+LightSource.blend_hsv#return                              lead   1L
+LightSource.blend_soft_light                              doc    16L
+LightSource.blend_overlay                                 doc    15L
+from_levels_and_colors                                    doc    22L

@@ -1,0 +1,10 @@
+sideword/1  examples/user_interfaces/mathtext_wx_sgskip.py  9 records  ~240 tok
+<module>                                              doc    8L
+<module>#import:matplotlib.mathtext                   lead   2L
+mathtext_to_wxbitmap                                  post   1L
+CanvasFrame.__init__#call:self.add_toolbar            trail  1L
+CanvasFrame.__init__#assign:menu                      lead   1L
+CanvasFrame.__init__#if:IS_GTK or IS_WIN/assign:menu  lead   1L
+CanvasFrame.add_toolbar                               doc    1L
+CanvasFrame.add_toolbar#call:self.sizer.Add           lead   2L
+CanvasFrame.add_toolbar#call:self.toolbar.update      lead   1L

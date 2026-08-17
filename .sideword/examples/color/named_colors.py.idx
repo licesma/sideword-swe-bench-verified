@@ -1,0 +1,5 @@
+sideword/1  examples/color/named_colors.py  4 records  ~250 tok
+<module>                                doc   15L
+plot_colortable#if:sort_colors is True  lead  1L
+<module>#call:plt.show                  lead  3L
+<module>#import:matplotlib              lead  9L

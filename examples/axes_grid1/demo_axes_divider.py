@@ -1,11 +1,3 @@
-"""
-=================
-Demo Axes Divider
-=================
-
-Axes divider to calculate location of axes and
-create a divider for them using existing axes instances.
-"""
 import matplotlib.pyplot as plt
 
 
@@ -14,7 +6,6 @@ def get_demo_image():
     from matplotlib.cbook import get_sample_data
     f = get_sample_data("axes_grid/bivariate_normal.npy", asfileobj=False)
     z = np.load(f)
-    # z is a numpy array of 15x15
     return z, (-3, 4, -4, 3)
 
 
@@ -33,15 +24,13 @@ def demo_locatable_axes_hard(fig):
 
     divider = SubplotDivider(fig, 2, 2, 2, aspect=True)
 
-    # axes for image
     ax = Axes(fig, divider.get_position())
 
-    # axes for colorbar
     ax_cb = Axes(fig, divider.get_position())
 
-    h = [Size.AxesX(ax),  # main axes
-         Size.Fixed(0.05),  # padding, 0.1 inch
-         Size.Fixed(0.2),  # colorbar, 0.3 inch
+    h = [Size.AxesX(ax),
+         Size.Fixed(0.05),
+         Size.Fixed(0.2),
          ]
 
     v = [Size.AxesY(ax)]
@@ -101,26 +90,16 @@ def demo():
 
     fig = plt.figure(figsize=(6, 6))
 
-    # PLOT 1
-    # simple image & colorbar
     ax = fig.add_subplot(2, 2, 1)
     demo_simple_image(ax)
 
-    # PLOT 2
-    # image and colorbar whose location is adjusted in the drawing time.
-    # a hard way
 
     demo_locatable_axes_hard(fig)
 
-    # PLOT 3
-    # image and colorbar whose location is adjusted in the drawing time.
-    # a easy way
 
     ax = fig.add_subplot(2, 2, 3)
     demo_locatable_axes_easy(ax)
 
-    # PLOT 4
-    # two images side by side with fixed padding.
 
     ax = fig.add_subplot(2, 2, 4)
     demo_images_side_by_side(ax)

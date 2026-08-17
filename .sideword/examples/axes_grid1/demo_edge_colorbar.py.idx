@@ -1,0 +1,9 @@
+sideword/1  examples/axes_grid1/demo_edge_colorbar.py  8 records  ~200 tok
+<module>                                        doc    8L
+get_demo_image#return                           lead   1L
+demo_bottom_cbar                                doc    3L
+demo_bottom_cbar#assign:grid/arg:fig            trail  1L
+demo_bottom_cbar#call:grid.axes_llc.set_xticks  lead   1L
+demo_right_cbar                                 doc    3L
+demo_right_cbar#assign:grid/arg:fig             trail  1L
+demo_right_cbar#call:grid.axes_llc.set_xticks   lead   1L

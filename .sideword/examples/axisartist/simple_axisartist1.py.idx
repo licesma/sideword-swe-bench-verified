@@ -1,0 +1,4 @@
+sideword/1  examples/axisartist/simple_axisartist1.py  3 records  ~80 tok
+<module>                                                  doc   6L
+<module>#call:ax.axis["bottom", "top", "right"].set_visible lead  1L
+<module>#assign:ax.axis["y=0"]                            lead  2L

@@ -1,0 +1,31 @@
+sideword/1  lib/mpl_toolkits/axisartist/grid_helper_curvelinear.py  30 records  ~1000 tok
+<module>                                                  doc     3L
+FixedAxisArtistHelper                                     doc     3L
+FixedAxisArtistHelper.__init__                            doc     4L
+FixedAxisArtistHelper.get_tick_iterators                  doc     1L
+FloatingAxisArtistHelper.__init__                         doc     4L
+FloatingAxisArtistHelper._get_line_path                   trail   1L
+FloatingAxisArtistHelper._line_num_points                 trail   1L
+FloatingAxisArtistHelper.update_lim#assign:e1, e2         trail   1L
+FloatingAxisArtistHelper.get_axislabel_transform#return   trail   1L
+FloatingAxisArtistHelper.get_tick_transform#return        trail   1L
+FloatingAxisArtistHelper.get_tick_iterators               doc     1L
+FloatingAxisArtistHelper.get_tick_iterators#if:self.nth_coord == 0~1/assign:yy0 lead    1L
+FloatingAxisArtistHelper.get_tick_iterators#if:self.nth_coord == 0~1/elif:self.nth_coord == 1/assign:xx0 lead    1L
+FloatingAxisArtistHelper.get_tick_iterators#if:self.nth_coord == 0~2 lead    1L
+FloatingAxisArtistHelper.get_tick_iterators.f1#assign:dd/arg:yy1b-yy1a trail   1L
+FloatingAxisArtistHelper.get_tick_iterators.f1#assign:dd2/arg:yy2b-yy2a trail   1L
+FloatingAxisArtistHelper.get_tick_iterators.f1#assign:mm  trail   1L
+GridHelperCurveLinear.__init__                            doc     10L
+GridHelperCurveLinear._aux_trans                          lead    1L
+GridHelperCurveLinear._update                             doc     1L
+GridHelperCurveLinear._update#param:self                  post    1L
+GridHelperCurveLinear.new_fixed_axis#assign:_helper/arg:nth_coord_ticks lead    1L
+GridHelperCurveLinear.new_floating_axis#call:axisline.line.set_clip_on lead~1  4L
+GridHelperCurveLinear.new_floating_axis#call:axisline.line.set_clip_on lead~2  2L
+GridHelperCurveLinear.new_floating_axis#call:axisline.line.set_clip_box/arg:axisline.axes.bbox post    2L
+GridHelperCurveLinear.new_floating_axis#return            lead    2L
+GridHelperCurveLinear.get_tick_iterator#assign:angle_tangent lead    1L
+GridHelperCurveLinear.get_tick_iterator#assign:lon_or_lat lead    1L
+GridHelperCurveLinear.get_tick_iterator#if:not minor      trail   1L
+GridHelperCurveLinear.get_tick_iterator#if:not minor/else/for:(xy, a), l in zip(self.grid_info[lon_or_lat]["tick_locs"][axis_side], self.grid_info[lon_or_lat]["tick_labels"][axis_side]) post    2L

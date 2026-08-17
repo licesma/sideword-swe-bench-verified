@@ -1,0 +1,24 @@
+sideword/1  examples/statistics/barchart_demo.py  23 records  ~840 tok
+<module>                                                  doc    16L
+testNames                                                 lead   1L
+attach_ordinal                                            doc    5L
+attach_ordinal#if:v in {'11', '12', '13'}                 lead   1L
+format_score                                              doc    8L
+plot_student_results#assign:fig, ax1                      lead   1L
+plot_student_results#call:ax1.axvline                     lead   1L
+plot_student_results#assign:ax2                           lead   1L
+plot_student_results#call:ax2.set_yticks                  lead   1L
+plot_student_results#call:ax2.set_ylim                    lead   2L
+plot_student_results#call:ax2.set_yticklabels             lead   1L
+plot_student_results#for:rect in rects                    lead   1L
+plot_student_results#for:rect in rects/assign:width       lead   3L
+plot_student_results#for:rect in rects/if:width < 40      lead   1L
+plot_student_results#for:rect in rects/if:width < 40/assign:xloc lead   1L
+plot_student_results#for:rect in rects/if:width < 40/assign:clr lead   1L
+plot_student_results#for:rect in rects/if:width < 40/else/assign:xloc lead   1L
+plot_student_results#for:rect in rects/if:width < 40/else/assign:clr lead   1L
+plot_student_results#for:rect in rects/assign:yloc        lead   1L
+plot_student_results#assign:ax2.fmt_ydata                 lead   1L
+plot_student_results#return                               lead   1L
+cohort_size                                               trail  1L
+<module>#expr:matplotlib.axes.Axes.bar                    lead   9L

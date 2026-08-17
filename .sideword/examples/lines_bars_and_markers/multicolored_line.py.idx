@@ -1,0 +1,7 @@
+sideword/1  examples/lines_bars_and_markers/multicolored_line.py  6 records  ~190 tok
+<module>                         doc    8L
+dydx#arg:0.5 * (x[:-1] + x[1:])  trail  1L
+points                           lead   4L
+norm                             lead   1L
+<module>#call:lc.set_array~1     lead   1L
+cmap                             lead   1L

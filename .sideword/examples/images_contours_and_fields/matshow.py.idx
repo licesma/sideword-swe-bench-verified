@@ -1,0 +1,5 @@
+sideword/1  examples/images_contours_and_fields/matshow.py  4 records  ~120 tok
+<module>                    doc   7L
+samplemat                   doc   1L
+<module>#call:plt.matshow   lead  1L
+<module>#import:matplotlib  lead  9L

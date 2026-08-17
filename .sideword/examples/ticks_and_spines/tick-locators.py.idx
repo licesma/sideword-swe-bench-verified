@@ -1,0 +1,12 @@
+sideword/1  examples/ticks_and_spines/tick-locators.py  11 records  ~170 tok
+<module>                           doc   7L
+setup                              lead  1L
+ax                                 lead  1L
+<module>#assign:ax~2               lead  1L
+<module>#assign:ax~3               lead  1L
+<module>#assign:ax~4               lead  1L
+<module>#assign:ax~5               lead  1L
+<module>#assign:ax~6               lead  1L
+<module>#assign:ax~7               lead  1L
+<module>#assign:ax~8               lead  1L
+<module>#call:plt.subplots_adjust  lead  2L

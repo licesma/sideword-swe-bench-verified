@@ -1,16 +1,4 @@
-"""
-===============
-Image Thumbnail
-===============
 
-You can use matplotlib to generate thumbnails from existing images.
-matplotlib natively supports PNG files on the input side, and other
-image types transparently if your have PIL installed
-
-
-"""
-
-# build thumbnails of all images in a directory
 import sys
 import os
 import glob

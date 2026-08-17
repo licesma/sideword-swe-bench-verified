@@ -1,0 +1,32 @@
+sideword/1  lib/matplotlib/textpath.py  31 records  ~1710 tok
+TextToPath                                                doc    1L
+TextToPath._get_font                                      doc    3L
+TextToPath._get_char_id                                   doc    3L
+TextToPath._get_char_id_ps                                doc    3L
+TextToPath.glyph_to_path                                  doc    1L
+TextToPath.get_text_width_height_descent#assign:w         trail  1L
+TextToPath.get_text_path                                  doc    42L
+TextToPath.get_glyphs_with_font                           doc    3L
+TextToPath.get_glyphs_with_font#assign:lastgind           lead   1L
+TextToPath.get_glyphs_with_font#for:c in s                lead   1L
+TextToPath.get_glyphs_mathtext                            doc    3L
+TextToPath.get_texmanager                                 doc    1L
+TextToPath.get_glyphs_tex                                 doc    1L
+TextToPath.get_glyphs_tex#param:return_new_glyphs_only    post   1L
+TextToPath.get_glyphs_tex#for:x1, y1, dvifont, glyph, width in page.text lead   2L
+TextToPath.get_glyphs_tex#for:x1, y1, dvifont, glyph, width in page.text/if:char_id not in glyph_map/if:enc is not None lead   1L
+TextToPath._get_ps_font_and_encoding#if:font_bunch.encoding/assign:enc lead   7L
+TextToPath._get_ps_font_and_encoding#if:font_bunch.encoding/else/for:charmap_name, charmap_code in [ ("ADOBE_CUSTOM", 1094992451), ("ADOBE_STANDARD", 1094995778), ] lead   5L
+TextPath                                                  doc    3L
+TextPath.__init__                                         doc    44L
+TextPath.__init__#import:matplotlib.text                  lead   1L
+TextPath.set_size                                         doc    1L
+TextPath.get_size                                         doc    1L
+TextPath.vertices                                         doc    3L
+TextPath.codes                                            doc    3L
+TextPath._revalidate_path                                 doc    6L
+TextPath.is_math_text                                     doc    3L
+TextPath.is_math_text#param:self                          post   1L
+TextPath.is_math_text#assign:dollar_count                 lead   2L
+TextPath.text_get_vertices_codes                          doc    4L
+TextPath.text_get_vertices_codes#if:usetex                lead   1L

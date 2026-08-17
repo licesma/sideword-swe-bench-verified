@@ -1,16 +1,8 @@
-"""
-=================
-Mathtext Examples
-=================
-
-Selected features of Matplotlib's math rendering engine.
-"""
 import matplotlib.pyplot as plt
 import subprocess
 import sys
 import re
 
-# Selection of features following "Writing mathematical expressions" tutorial
 mathtext_titles = {
     0: "Header demo",
     1: "Subscripts and superscripts",
@@ -22,7 +14,6 @@ mathtext_titles = {
     7: "Delimiters, functions and Symbols"}
 n_lines = len(mathtext_titles)
 
-# Randomly picked examples
 mathext_demos = {
     0: r"$W^{3\beta}_{\delta_1 \rho_1 \sigma_2} = "
     r"U^{3\beta}_{\delta_1 \rho_1} + \frac{1}{8 \pi 2} "
@@ -56,12 +47,10 @@ mathext_demos = {
 
 
 def doall():
-    # Colors used in mpl online documentation.
     mpl_blue_rvb = (191. / 255., 209. / 256., 212. / 255.)
     mpl_orange_rvb = (202. / 255., 121. / 256., 0. / 255.)
     mpl_grey_rvb = (51. / 255., 51. / 255., 51. / 255.)
 
-    # Creating figure and axis.
     plt.figure(figsize=(6, 7))
     plt.axes([0.01, 0.01, 0.98, 0.90], facecolor="white", frameon=True)
     plt.gca().set_xlim(0., 1.)
@@ -71,16 +60,13 @@ def doall():
     plt.gca().set_xticklabels("", visible=False)
     plt.gca().set_yticklabels("", visible=False)
 
-    # Gap between lines in axes coords
     line_axesfrac = (1. / (n_lines))
 
-    # Plotting header demonstration formula
     full_demo = mathext_demos[0]
     plt.annotate(full_demo,
                  xy=(0.5, 1. - 0.59 * line_axesfrac),
                  color=mpl_orange_rvb, ha='center', fontsize=20)
 
-    # Plotting features demonstration formulae
     for i_line in range(1, n_lines):
         baseline = 1 - (i_line) * line_axesfrac
         baseline_next = baseline - line_axesfrac
@@ -104,8 +90,6 @@ def doall():
 
 
 if '--latex' in sys.argv:
-    # Run: python mathtext_examples.py --latex
-    # Need amsmath and amssymb packages.
     fd = open("mathtext_examples.ltx", "w")
     fd.write("\\documentclass{article}\n")
     fd.write("\\usepackage{amsmath, amssymb}\n")

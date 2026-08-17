@@ -1,0 +1,5 @@
+sideword/1  examples/animation/simple_anim.py  4 records  ~130 tok
+<module>                                                  doc    6L
+init                                                      trail  1L
+animate#call:line.set_ydata/arg:np.sin(x + i / 100)/arg:x + i / 100 trail  1L
+<module>#call:plt.show                                    lead   9L

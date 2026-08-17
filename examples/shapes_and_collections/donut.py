@@ -1,11 +1,3 @@
-r"""
-=============
-Mmh Donuts!!!
-=============
-
-Draw donuts (miam!) using `~.path.Path`\s and `~.patches.PathPatch`\es.
-This example shows the effect of the path's orientations in a compound path.
-"""
 
 import numpy as np
 import matplotlib.path as mpath
@@ -38,18 +30,11 @@ codes = np.ones(
 codes[0] = mpath.Path.MOVETO
 
 for i, (inside, outside) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-    # Concatenate the inside and outside subpaths together, changing their
-    # order as needed
     vertices = np.concatenate((outside_vertices[::outside],
                                inside_vertices[::inside]))
-    # Shift the path
     vertices[:, 0] += i * 2.5
-    # The codes will be all "LINETO" commands, except for "MOVETO"s at the
-    # beginning of each subpath
     all_codes = np.concatenate((codes, codes))
-    # Create the Path object
     path = mpath.Path(vertices, all_codes)
-    # Add plot it
     patch = mpatches.PathPatch(path, facecolor='#885500', edgecolor='black')
     ax.add_patch(patch)
 
@@ -62,15 +47,6 @@ ax.set_title('Mmm, donuts!')
 ax.set_aspect(1.0)
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.path

@@ -1,0 +1,13 @@
+sideword/1  examples/images_contours_and_fields/contour_label_demo.py  12 records  ~400 tok
+<module>                                    doc     11L
+delta                                       lead    2L
+nf                                          lead~1  3L
+nf                                          lead~2  2L
+<module>#assign:fig, ax                     lead    1L
+<module>#assign:CS.levels                   lead    1L
+<module>#if:plt.rcParams["text.usetex"]     lead    1L
+<module>#assign:fig1, ax1                   lead    2L
+CS1                                         lead    1L
+<module>#call:ax1.clabel                    lead    1L
+<module>#assign:fig2, ax2                   lead    2L
+<module>#expr:matplotlib.axes.Axes.contour  lead    9L

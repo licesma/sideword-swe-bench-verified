@@ -1,0 +1,13 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_size.py  12 records  ~400 tok
+<module>                                          doc    10L
+_Base                                             doc    1L
+_Base.__rmul__#call:float/arg:other               trail  1L
+Fixed                                             doc    3L
+Scaled                                            doc    4L
+_get_axes_aspect#if:aspect in ('normal', 'auto')  lead   1L
+AxesX                                             doc    4L
+AxesY                                             doc    4L
+MaxExtent                                         doc    4L
+MaxWidth                                          doc    4L
+MaxHeight                                         doc    4L
+Padded                                            doc    4L

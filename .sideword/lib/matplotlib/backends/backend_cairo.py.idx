@@ -1,0 +1,31 @@
+sideword/1  lib/matplotlib/backends/backend_cairo.py  30 records  ~960 tok
+<module>                                                  doc    7L
+<module>#try/if:cairo.version_info < (1, 11, 0)/raise:ImportError lead   1L
+_to_context~1                                             lead   1L
+_to_context~2                                             lead   1L
+ArrayWrapper                                              doc    4L
+RendererCairo.set_ctx_from_surface#assign:self.gc.ctx/arg:surface post   4L
+RendererCairo.draw_path#assign:ctx                        lead   1L
+RendererCairo.draw_path#assign:clip                       lead   1L
+RendererCairo.draw_markers#param:rgbFace                  post   1L
+RendererCairo.draw_markers#call:_append_path              lead   1L
+RendererCairo.draw_markers#assign:x1, y1, x2, y2          lead   1L
+RendererCairo.draw_markers#if:x1 == 0 and y1 == 0 and x2 == 0 and y2 == 0/assign:rgbFace lead   1L
+RendererCairo.draw_markers#for:i, (vertices, codes) in enumerate( path.iter_segments(transform, simplify=False))/if:len(vertices)/call:ctx.translate lead   1L
+RendererCairo.draw_markers#for:i, (vertices, codes) in enumerate( path.iter_segments(transform, simplify=False))/if:len(vertices)/if:filled or i % 1000 == 0 lead   4L
+RendererCairo.draw_markers#if:not filled                  lead   1L
+RendererCairo.draw_text#param:self                        post   1L
+RendererCairo.draw_text#if:ismath                         lead   2L
+RendererCairo.get_canvas_width_height#return              lead   1L
+RendererCairo.get_text_width_height_descent#param:self    post   1L
+RendererCairo.get_text_width_height_descent#assign:size   lead   2L
+RendererCairo.get_text_width_height_descent#call:ctx.set_font_size lead   3L
+RendererCairo.new_gc#call:self.gc.ctx.save                lead   1L
+RendererCairo.new_gc#assign:self.gc._forced_alpha         trail  1L
+RendererCairo.points_to_pixels#return                     lead   1L
+GraphicsContextCairo.set_capstyle                         lead   1L
+GraphicsContextCairo.set_alpha#if:self.get_forced_alpha()/else post   2L
+GraphicsContextCairo.set_dashes#if:dashes is None/call:self.ctx.set_dash/arg:[] trail  1L
+FigureCanvasCairo._save#assign:orientation                lead   1L
+FigureCanvasCairo._save#assign:renderer                   lead   1L
+FigureCanvasCairo._save#if:orientation == 'landscape'~2/call:ctx.translate/arg:0 post   1L

@@ -1,0 +1,8 @@
+sideword/1  examples/images_contours_and_fields/contourf_log.py  7 records  ~310 tok
+<module>                      doc   7L
+Z1                            lead  3L
+<module>#assign:z[:5, :5]     lead  1L
+<module>#assign:z~2           lead  2L
+<module>#assign:fig, ax       lead  2L
+cbar                          lead  6L
+<module>#import:matplotlib~2  lead  9L

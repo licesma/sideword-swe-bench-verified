@@ -1,10 +1,3 @@
-r"""
-================
-Nested GridSpecs
-================
-
-This example demonstrates the use of nested `GridSpec`\s.
-"""
 
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
@@ -19,7 +12,6 @@ def squiggle_xy(a, b, c, d):
 
 fig = plt.figure(figsize=(8, 8))
 
-# gridspec inside gridspec
 outer_grid = gridspec.GridSpec(4, 4, wspace=0.0, hspace=0.0)
 
 for i in range(16):
@@ -36,7 +28,6 @@ for i in range(16):
 
 all_axes = fig.get_axes()
 
-# show only the outside spines
 for ax in all_axes:
     for sp in ax.spines.values():
         sp.set_visible(False)

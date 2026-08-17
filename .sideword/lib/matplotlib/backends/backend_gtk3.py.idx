@@ -1,0 +1,54 @@
+sideword/1  lib/matplotlib/backends/backend_gtk3.py  53 records  ~1810 tok
+<module>#try~2/call:gi.require_version                    lead   2L
+<module>#try~2/except:ValueError/raise:ImportError        lead   2L
+PIXELS_PER_INCH                                           lead   2L
+<module>#try~3/except:TypeError/raise:ImportError         lead   2L
+TimerGTK3                                                 doc    16L
+TimerGTK3._timer_start#call:self._timer_stop              lead   2L
+TimerGTK3._timer_set_interval#if:self._timer is not None  lead   1L
+TimerGTK3._on_timer#if:self.callbacks and not self._single lead   2L
+FigureCanvasGTK3.event_mask                               lead   2L
+FigureCanvasGTK3.destroy#call:self.close_event            lead   1L
+FigureCanvasGTK3.scroll_event#assign:y                    lead   1L
+FigureCanvasGTK3.scroll_event#return                      trail  1L
+FigureCanvasGTK3.button_press_event#assign:y              lead   1L
+FigureCanvasGTK3.button_press_event#return                trail  1L
+FigureCanvasGTK3.button_release_event#assign:y            lead   1L
+FigureCanvasGTK3.button_release_event#return              trail  1L
+FigureCanvasGTK3.key_press_event#return                   trail  1L
+FigureCanvasGTK3.key_release_event#return                 trail  1L
+FigureCanvasGTK3.motion_notify_event#assign:y             lead   1L
+FigureCanvasGTK3.motion_notify_event#return               trail  1L
+FigureCanvasGTK3.enter_notify_event#assign:y              lead   1L
+FigureCanvasGTK3.configure_event#if:w < 3 or h < 3/return trail  1L
+FigureCanvasGTK3.configure_event#assign:dpi               lead   1L
+FigureCanvasGTK3.configure_event#return                   trail  1L
+FigureCanvasGTK3.on_draw_event#pass                       lead   1L
+FigureCanvasGTK3.draw#if:self.is_drawable()               lead   1L
+FigureCanvasGTK3.draw_idle#if:self._idle_draw_id != 0     lead   1L
+FigureCanvasGTK3.new_timer#return                         lead   1L
+FigureCanvasGTK3.flush_events#call:Gdk.threads_enter      lead   1L
+FigureManagerGTK3                                         doc    15L
+FigureManagerGTK3.__init__#try/except:Exception/call:_log.info lead   3L
+FigureManagerGTK3.__init__#assign:w                       lead   1L
+FigureManagerGTK3.show#call:self.window.show              lead   1L
+FigureManagerGTK3._get_toolbar#if:rcParams['toolbar'] == 'toolbar2' lead   2L
+FigureManagerGTK3._get_toolmanager#if:rcParams['toolbar'] == 'toolmanager' lead   1L
+FigureManagerGTK3.resize                                  doc    1L
+FigureManagerGTK3.resize#call:self.window.resize          lead   3L
+NavigationToolbar2GTK3.draw_rubberband                    doc    1L
+NavigationToolbar2GTK3.draw_rubberband#call:self.canvas.draw lead   2L
+NavigationToolbar2GTK3.save_figure#assign:ff              trail  1L
+NavigationToolbar2GTK3.save_figure#if:rcParams['savefig.directory'] lead   1L
+NavigationToolbar2GTK3.configure_subplots#try/except:Exception/pass lead   2L
+FileChooserDialog                                         doc    3L
+FileChooserDialog.__init__#call:self.set_current_folder   lead   1L
+FileChooserDialog.__init__.cb_cbox_changed                doc    1L
+ConfigureSubplotsGTK3.init_window#try/except:Exception/pass lead   2L
+HelpGTK3._normalize_shortcut                              doc    5L
+HelpGTK3._show_shortcuts_window#for:name, tool in sorted(self.toolmanager.tools.items())/assign:group lead   4L
+HelpGTK3._show_shortcuts_window#for:name, tool in sorted(self.toolmanager.tools.items())/call:group.forall lead   1L
+HelpGTK3._show_shortcuts_window#for:name, tool in sorted(self.toolmanager.tools.items())/assign:shortcut/arg:accelerator/arg:self._normalize_shortcut(key) for key in self.toolmanager.get_tool_keymap(name) if 'cmd+' not in key lead   1L
+HelpGTK3._show_shortcuts_window#call:section.show         trail  1L
+<module>#if:sys.platform == 'win32'                       lead   1L
+error_msg_gtk#if:parent is not None                       trail  1L

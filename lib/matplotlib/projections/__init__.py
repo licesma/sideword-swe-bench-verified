@@ -4,30 +4,18 @@ from .polar import PolarAxes
 
 
 class ProjectionRegistry:
-    """
-    Manages the set of projections available to the system.
-    """
     def __init__(self):
         self._all_projection_types = {}
 
     def register(self, *projections):
-        """
-        Register a new set of projections.
-        """
         for projection in projections:
             name = projection.name
             self._all_projection_types[name] = projection
 
     def get_projection_class(self, name):
-        """
-        Get a projection class from its *name*.
-        """
         return self._all_projection_types[name]
 
     def get_projection_names(self):
-        """
-        Get a list of the names of all projections currently registered.
-        """
         return sorted(self._all_projection_types)
 
 
@@ -46,11 +34,6 @@ def register_projection(cls):
 
 
 def get_projection_class(projection=None):
-    """
-    Get a projection class from its name.
-
-    If *projection* is None, a standard rectilinear projection is returned.
-    """
     if projection is None:
         projection = 'rectilinear'
 
@@ -66,7 +49,4 @@ def process_projection_requirements(figure, *args, **kwargs):
 
 
 def get_projection_names():
-    """
-    Get a list of acceptable projection names.
-    """
     return projection_registry.get_projection_names()

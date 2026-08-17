@@ -1,0 +1,5 @@
+sideword/1  examples/ticks_and_spines/scalarformatter.py  4 records  ~170 tok
+<module>             doc   13L
+x                    lead  2L
+<module>#assign:x~2  lead  2L
+<module>#assign:x~3  lead  2L

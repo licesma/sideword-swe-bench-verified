@@ -1,0 +1,8 @@
+sideword/1  examples/lines_bars_and_markers/scatter_hist.py  7 records  ~140 tok
+<module>                          doc   7L
+<module>#call:np.random.seed      lead  1L
+x                                 lead  1L
+<module>#assign:left, width       lead  1L
+<module>#call:plt.figure          lead  1L
+<module>#call:ax_scatter.scatter  lead  1L
+binwidth                          lead  1L

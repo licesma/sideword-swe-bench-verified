@@ -1,0 +1,9 @@
+sideword/1  examples/widgets/rectangle_selector.py  8 records  ~240 tok
+<module>                                              doc    12L
+line_select_callback                                  doc    1L
+<module>#assign:fig, current_ax                       trail  1L
+N                                                     trail  1L
+x#arg:0.0                                             trail  1L
+<module>#call:plt.plot~1/arg:x                        trail  1L
+<module>#assign:toggle_selector.RS                    lead   1L
+<module>#assign:toggle_selector.RS/arg:button/item:1  trail  1L

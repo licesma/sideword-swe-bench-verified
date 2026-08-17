@@ -1,0 +1,13 @@
+sideword/1  examples/scales/custom_scale.py  12 records  ~1140 tok
+<module>                                                  doc   14L
+<module>#assign:rcParams['axes.axisbelow']                lead  1L
+MercatorLatitudeScale                                     doc   17L
+MercatorLatitudeScale.name                                lead  3L
+MercatorLatitudeScale.__init__                            doc   6L
+MercatorLatitudeScale.get_transform                       doc   7L
+MercatorLatitudeScale.set_default_locators_and_formatters doc   12L
+MercatorLatitudeScale.limit_range_for_scale               doc   9L
+MercatorLatitudeScale.MercatorLatitudeTransform.input_dims lead  8L
+MercatorLatitudeScale.MercatorLatitudeTransform.transform_non_affine doc   11L
+MercatorLatitudeScale.MercatorLatitudeTransform.inverted  doc   4L
+<module>#call:mscale.register_scale                       lead  2L

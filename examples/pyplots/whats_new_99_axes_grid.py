@@ -1,17 +1,9 @@
-"""
-========================
-Whats New 0.99 Axes Grid
-========================
-
-Create RGB composite images.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1.axes_rgb import RGBAxes
 
 
 def get_demo_image():
-    # prepare image
     delta = 0.5
 
     extent = (-3, 4, -4, 3)
@@ -50,15 +42,6 @@ ax.RGB.set_ylim(0.9, 10.6)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import mpl_toolkits
 mpl_toolkits.axes_grid1.axes_rgb.RGBAxes

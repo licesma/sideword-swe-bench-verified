@@ -1,0 +1,6 @@
+sideword/1  examples/event_handling/data_browser.py  5 records  ~200 tok
+<module>                                                doc    11L
+PointBrowser                                            doc    5L
+PointBrowser.onpick#assign:x                            lead   1L
+<module>#if:__name__ == '__main__'/call:np.random.seed  lead   1L
+<module>#if:__name__ == '__main__'/assign:line,/arg:xs  trail  1L

@@ -1,0 +1,10 @@
+sideword/1  examples/specialty_plots/sankey_basics.py  9 records  ~700 tok
+<module>                                                  doc     7L
+<module>#call:Sankey(flows=[0.25, 0.15, 0.60, -0.20, -0.15, -0.05, -0.50, -0.10], labels=['', '', '', 'First', 'Second', 'Third', 'Fourth', 'Fifth'], orientations=[-1, 1, 0, 1, 1, 1, 0, -1]).finish lead    5L
+fig                                                       lead~1  8L
+fig                                                       lead~2  14L
+<module>#call:sankey.add~1/arg:patchlabel                 trail   1L
+<module>#assign:fig~2                                     lead~1  7L
+<module>#assign:fig~2                                     lead~2  8L
+<module>#call:plt.show                                    lead    4L
+<module>#import:matplotlib                                lead    9L

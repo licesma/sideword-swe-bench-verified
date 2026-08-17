@@ -1,0 +1,35 @@
+sideword/1  lib/matplotlib/backend_managers.py  34 records  ~1660 tok
+ToolEvent                                                 doc   1L
+ToolTriggerEvent                                          doc   1L
+ToolManagerMessageEvent                                   doc   5L
+ToolManager                                               doc   12L
+ToolManager.keypresslock                                  lead  1L
+ToolManager.canvas                                        doc   1L
+ToolManager.figure~1                                      doc   1L
+ToolManager.set_figure                                    doc   9L
+ToolManager.toolmanager_connect                           doc   23L
+ToolManager.toolmanager_disconnect                        doc   9L
+ToolManager.message_event                                 doc   1L
+ToolManager.active_toggle                                 doc   1L
+ToolManager.get_tool_keymap                               doc   12L
+ToolManager.update_keymap                                 doc   9L
+ToolManager.remove_tool                                   doc   8L
+ToolManager.remove_tool#if:getattr(tool, 'toggled', False) lead  1L
+ToolManager.add_tool                                      doc   22L
+ToolManager.add_tool#if:isinstance(tool_obj, tools.ToolToggleBase) lead  1L
+ToolManager.add_tool#if:isinstance(tool_obj, tools.ToolToggleBase)/if:tool_obj.radio_group is None lead  2L
+ToolManager.add_tool#if:isinstance(tool_obj, tools.ToolToggleBase)/if:tool_obj.toggled lead  1L
+ToolManager._handle_toggle                                doc   14L
+ToolManager._handle_toggle#if:radio_group is None         lead  2L
+ToolManager._handle_toggle#if:self._toggled[radio_group] == tool.name lead  1L
+ToolManager._handle_toggle#if:self._toggled[radio_group] == tool.name/elif:self._toggled[radio_group] is None lead  2L
+ToolManager._handle_toggle#if:self._toggled[radio_group] == tool.name/else lead  1L
+ToolManager._handle_toggle#if:self._toggled[radio_group] == tool.name/else/call:self.trigger_tool lead  1L
+ToolManager._handle_toggle#assign:self._toggled[radio_group] lead  1L
+ToolManager._get_cls_to_instantiate#if:isinstance(callback_class, str) lead  1L
+ToolManager._get_cls_to_instantiate#if:isinstance(callback_class, str)/if:callback_class in globals() lead  1L
+ToolManager.trigger_tool                                  doc   14L
+ToolManager._trigger_tool                                 doc   1L
+ToolManager._trigger_tool#call:tool.trigger               lead  2L
+ToolManager.tools                                         doc   1L
+ToolManager.get_tool                                      doc   10L

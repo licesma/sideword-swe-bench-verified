@@ -1,0 +1,7 @@
+sideword/1  examples/mplot3d/surface3d.py  6 records  ~160 tok
+<module>                              doc   11L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+X                                     lead  1L
+surf                                  lead  1L
+<module>#call:ax.set_zlim             lead  1L
+<module>#call:fig.colorbar            lead  1L

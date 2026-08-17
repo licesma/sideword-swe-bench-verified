@@ -1,18 +1,3 @@
-"""
-=========================
-Violin plot customization
-=========================
-
-This example demonstrates how to fully customize violin plots.
-The first plot shows the default style by providing only
-the data. The second plot first limits what matplotlib draws
-with additional kwargs. Then a simplified representation of
-a box plot is drawn on top. Lastly, the styles of the artists
-of the violins are modified.
-
-For more information on violin plots, the scikit-learn docs have a great
-section: http://scikit-learn.org/stable/modules/density.html
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -36,7 +21,6 @@ def set_axis_style(ax, labels):
     ax.set_xlabel('Sample name')
 
 
-# create test data
 np.random.seed(19680801)
 data = [sorted(np.random.normal(0, std, 100)) for std in range(1, 5)]
 
@@ -67,7 +51,6 @@ ax2.scatter(inds, medians, marker='o', color='white', s=30, zorder=3)
 ax2.vlines(inds, quartile1, quartile3, color='k', linestyle='-', lw=5)
 ax2.vlines(inds, whiskersMin, whiskersMax, color='k', linestyle='-', lw=1)
 
-# set style for the axes
 labels = ['A', 'B', 'C', 'D']
 for ax in [ax1, ax2]:
     set_axis_style(ax, labels)

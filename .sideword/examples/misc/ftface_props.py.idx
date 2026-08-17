@@ -1,0 +1,19 @@
+sideword/1  examples/misc/ftface_props.py  18 records  ~430 tok
+<module>                                                  doc    9L
+font#arg:os.path.join(matplotlib.get_data_path(), 'fonts/ttf/DejaVuSans-Oblique.ttf') lead   1L
+<module>#call:print~1/arg:'Num faces :'                   trail  1L
+<module>#call:print~2/arg:'Num glyphs :'                  trail  1L
+<module>#call:print~3/arg:'Family name :'                 trail  1L
+<module>#call:print~4/arg:'Style name :'                  trail  1L
+<module>#call:print~5/arg:'PS name :'                     trail  1L
+<module>#call:print~6/arg:'Num fixed :'                   trail  1L
+<module>#if:font.scalable                                 lead   1L
+<module>#if:font.scalable/call:print~1                    lead   1L
+<module>#if:font.scalable/call:print~2                    lead   1L
+<module>#if:font.scalable/call:print~3                    lead   1L
+<module>#if:font.scalable/call:print~4                    lead   1L
+<module>#if:font.scalable/call:print~5                    lead   1L
+<module>#if:font.scalable/call:print~6                    lead   1L
+<module>#if:font.scalable/call:print~7                    lead   1L
+<module>#if:font.scalable/call:print~8                    lead   1L
+<module>#if:font.scalable/call:print~9                    lead   1L

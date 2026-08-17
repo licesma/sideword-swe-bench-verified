@@ -1,0 +1,13 @@
+sideword/1  examples/lines_bars_and_markers/eventcollection_demo.py  12 records  ~210 tok
+<module>                           doc   8L
+<module>#call:np.random.seed       lead  1L
+xdata                              lead  1L
+xdata1                             lead  1L
+<module>#call:xdata1.sort          lead  1L
+ydata1                             lead  1L
+fig                                lead  1L
+xevents1                           lead  1L
+yevents1                           lead  1L
+<module>#call:ax.add_collection~1  lead  1L
+<module>#call:ax.set_xlim          lead  1L
+<module>#call:plt.show             lead  1L

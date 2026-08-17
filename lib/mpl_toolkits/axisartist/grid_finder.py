@@ -5,18 +5,11 @@ from matplotlib.transforms import Bbox, Transform
 from .clip_path import clip_line_to_rect
 
 
-# extremes finder
 class ExtremeFinderSimple(object):
     def __init__(self, nx, ny):
         self.nx, self.ny = nx, ny
 
     def __call__(self, transform_xy, x1, y1, x2, y2):
-        """
-        get extreme values.
-
-        x1, y1, x2, y2 in image coordinates (0-based)
-        nx, ny : number of division in each axis
-        """
         x_, y_ = np.linspace(x1, x2, self.nx), np.linspace(y1, y2, self.ny)
         x, y = np.meshgrid(x_, y_)
         lon, lat = transform_xy(np.ravel(x), np.ravel(y))
@@ -27,10 +20,6 @@ class ExtremeFinderSimple(object):
         return self._add_pad(lon_min, lon_max, lat_min, lat_max)
 
     def _add_pad(self, lon_min, lon_max, lat_min, lat_max):
-        """ a small amount of padding is added because the current
-        clipping algorithms seems to fail when the gridline ends at
-        the bbox boundary.
-        """
         dlon = (lon_max - lon_min) / self.nx
         dlat = (lat_max - lat_min) / self.ny
 
@@ -47,13 +36,6 @@ class GridFinderBase(object):
                  grid_locator2,
                  tick_formatter1=None,
                  tick_formatter2=None):
-        """
-        the transData of the axes to the world coordinate.
-        locator1, locator2 : grid locator for 1st and 2nd axis.
-
-        Derived must define "transform_xy, inv_transform_xy"
-        (may use update_transform)
-        """
         super().__init__()
 
         self.extreme_finder = extreme_finder
@@ -64,15 +46,9 @@ class GridFinderBase(object):
 
     def get_grid_info(self,
                       x1, y1, x2, y2):
-        """
-        lon_values, lat_values : list of grid values. if integer is given,
-                           rough number of grids in each direction.
-        """
 
         extremes = self.extreme_finder(self.inv_transform_xy, x1, y1, x2, y2)
 
-        # min & max rage of lat (or lon) for each grid line will be drawn.
-        # i.e., gridline of lon=0 will be drawn from lat_min to lat_max.
 
         lon_min, lon_max, lat_min, lat_max = extremes
         lon_levs, lon_n, lon_factor = \
@@ -131,7 +107,7 @@ class GridFinderBase(object):
                             lon_values, lat_values,
                             lon_min, lon_max, lat_min, lat_max):
 
-        lons_i = np.linspace(lon_min, lon_max, 100)  # for interpolation
+        lons_i = np.linspace(lon_min, lon_max, 100)
         lats_i = np.linspace(lat_min, lat_max, 100)
 
         lon_lines = [self.transform_xy(np.zeros_like(lats_i) + lon, lats_i)
@@ -208,14 +184,6 @@ class GridFinder(GridFinderBase):
                  grid_locator2=None,
                  tick_formatter1=None,
                  tick_formatter2=None):
-        """
-        transform : transform from the image coordinate (which will be
-        the transData of the axes to the world coordinate.
-
-        or transform = (transform_xy, inv_transform_xy)
-
-        locator1, locator2 : grid locator for 1st and 2nd axis.
-        """
         if extreme_finder is None:
             extreme_finder = ExtremeFinderSimple(20, 20)
         if grid_locator1 is None:
@@ -241,7 +209,6 @@ class MaxNLocator(mticker.MaxNLocator):
                  integer=False,
                  symmetric=False,
                  prune=None):
-        # trim argument has no effect. It has been left for API compatibility
         mticker.MaxNLocator.__init__(self, nbins, steps=steps,
                                      integer=integer,
                                      symmetric=symmetric, prune=prune)
@@ -279,7 +246,6 @@ class FixedLocator(object):
         self._factor = f
 
 
-# Tick Formatter
 
 class FormatterPrettyPrint(object):
     def __init__(self, useMathText=True):
@@ -298,18 +264,11 @@ class FormatterPrettyPrint(object):
 
 class DictFormatter(object):
     def __init__(self, format_dict, formatter=None):
-        """
-        format_dict : dictionary for format strings to be used.
-        formatter : fall-back formatter
-        """
         super().__init__()
         self._format_dict = format_dict
         self._fallback_formatter = formatter
 
     def __call__(self, direction, factor, values):
-        """
-        factor is ignored if value is found in the dictionary
-        """
 
         if self._fallback_formatter:
             fallback_strings = self._fallback_formatter(

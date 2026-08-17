@@ -1,0 +1,11 @@
+sideword/1  lib/matplotlib/docstring.py  10 records  ~660 tok
+Substitution              doc   26L
+Substitution.update       doc   3L
+Substitution.from_params  doc   6L
+Appender                  doc   18L
+dedent                    doc   1L
+copy                      doc   1L
+interpd                   lead  2L
+dedent_interpd            doc   1L
+copy_dedent               doc   2L
+copy_dedent#return        lead  4L

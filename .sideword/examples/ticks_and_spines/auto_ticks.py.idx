@@ -1,0 +1,5 @@
+sideword/1  examples/ticks_and_spines/auto_ticks.py  4 records  ~290 tok
+<module>                                                  doc   13L
+<module>#call:print                                       lead  4L
+<module>#with:plt.rc_context({'axes.autolimit_mode': 'round_numbers'}) lead  1L
+<module>#with:plt.rc_context({'axes.autolimit_mode': 'round_numbers', 'axes.xmargin': .8, 'axes.ymargin': .8}) lead  3L

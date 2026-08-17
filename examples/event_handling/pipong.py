@@ -1,12 +1,3 @@
-"""
-======
-Pipong
-======
-
-A Matplotlib based game of Pong illustrating one way to write interactive
-animation which are easily ported to multiple backends
-pipong.py was written by Paul Ivanov <http://pirsquared.org>
-"""
 
 
 import numpy as np
@@ -84,7 +75,6 @@ class Puck(object):
                 self.vx *= 1.2 * pad.signx
                 self.vy *= 1.2 * pad.signy
         fudge = .001
-        # probably cleaner with something like...
         if self.x < fudge:
             pads[1].score += 1
             self._reset(pads[0])
@@ -95,7 +85,6 @@ class Puck(object):
             return True
         if self.y < -1 + fudge or self.y > 1 - fudge:
             self.vy *= -1.0
-            # add some randomness, just to make it interesting
             self.vy -= (randn()/300.0 + 1/300.0) * np.sign(self.vy)
         self._speedlimit()
         return False
@@ -122,7 +111,6 @@ class Puck(object):
 
 class Game(object):
     def __init__(self, ax):
-        # create the initial line
         self.ax = ax
         ax.set_ylim([-1, 1])
         ax.set_xlim([0, 7])
@@ -131,7 +119,6 @@ class Game(object):
         padAy = padBy = .30
         padBx += 6.3
 
-        # pads
         pA, = self.ax.barh(padAy, .2,
                            height=.3, color='k', alpha=.5, edgecolor='b',
                            lw=2, label="Player B",
@@ -141,7 +128,6 @@ class Game(object):
                            edgecolor='r', lw=2, label="Player A",
                            animated=True)
 
-        # distractors
         self.x = np.arange(0, 2.22*np.pi, 0.01)
         self.line, = self.ax.plot(self.x, np.sin(self.x), "r",
                                   animated=True, lw=4)
@@ -152,11 +138,9 @@ class Game(object):
         self.line4, = self.ax.plot(self.x, np.cos(self.x), "r",
                                    animated=True, lw=4)
 
-        # center line
         self.centerline, = self.ax.plot([3.5, 3.5], [1, -1], 'k',
                                         alpha=.5, animated=True, lw=8)
 
-        # puck (s)
         self.puckdisp = self.ax.scatter([1], [1], label='_nolegend_',
                                         s=200, c='g',
                                         alpha=.9, animated=True)
@@ -167,7 +151,7 @@ class Game(object):
         self.distract = True
         self.res = 100.0
         self.on = False
-        self.inst = True    # show instructions from the beginning
+        self.inst = True
         self.background = None
         self.pads = []
         self.pads.append(Pad(pA, padAx, padAy))
@@ -187,10 +171,8 @@ class Game(object):
         if self.background is None:
             self.background = self.canvas.copy_from_bbox(self.ax.bbox)
 
-        # restore the clean slate background
         self.canvas.restore_region(self.background)
 
-        # show the distractors
         if self.distract:
             self.line.set_ydata(np.sin(self.x + self.cnt/self.res))
             self.line2.set_ydata(np.cos(self.x - self.cnt/self.res))
@@ -201,7 +183,6 @@ class Game(object):
             draw_artist(self.line3)
             draw_artist(self.line4)
 
-        # pucks and pads
         if self.on:
             self.ax.draw_artist(self.centerline)
             for pad in self.pads:
@@ -211,7 +192,6 @@ class Game(object):
 
             for puck in self.pucks:
                 if puck.update(self.pads):
-                    # we only get here if someone scored
                     self.pads[0].disp.set_label(
                         "   " + str(self.pads[0].score))
                     self.pads[1].disp.set_label(
@@ -227,11 +207,9 @@ class Game(object):
                 puck.disp.set_offsets([[puck.x, puck.y]])
                 self.ax.draw_artist(puck.disp)
 
-        # just redraw the axes rectangle
         self.canvas.blit(self.ax.bbox)
         self.canvas.flush_events()
         if self.cnt == 50000:
-            # just so we don't get carried away
             print("...and you've been playing for too long!!!")
             plt.close()
 

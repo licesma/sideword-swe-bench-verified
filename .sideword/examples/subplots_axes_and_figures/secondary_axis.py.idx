@@ -1,0 +1,9 @@
+sideword/1  examples/subplots_axes_and_figures/secondary_axis.py  8 records  ~470 tok
+<module>                    doc   12L
+<module>#assign:fig, ax~2   lead  8L
+<module>#assign:fig, ax~3   lead  5L
+xnew                        lead  2L
+dates                       lead  3L
+date2yday                   doc   3L
+yday2date                   doc   3L
+<module>#import:matplotlib  lead  8L

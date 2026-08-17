@@ -1,0 +1,4 @@
+sideword/1  examples/frontpage/membrane.py  3 records  ~90 tok
+<module>                                                doc    7L
+<module>#with:cbook.get_sample_data('membrane.dat')     post   1L
+<module>#call:fig.savefig/arg:"membrane_frontpage.png"  trail  1L

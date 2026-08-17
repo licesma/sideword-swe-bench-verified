@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/lorenz_attractor.py  7 records  ~300 tok
+<module>                              doc   15L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+lorenz                                doc   8L
+xs                                    lead  1L
+<module>#assign:xs[0], ys[0], zs[0]   lead  1L
+<module>#for:i in range(num_steps)    lead  2L
+fig                                   lead  1L

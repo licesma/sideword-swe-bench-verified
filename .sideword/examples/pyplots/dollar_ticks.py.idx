@@ -1,0 +1,4 @@
+sideword/1  examples/pyplots/dollar_ticks.py  3 records  ~120 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+<module>#import:matplotlib    lead  9L

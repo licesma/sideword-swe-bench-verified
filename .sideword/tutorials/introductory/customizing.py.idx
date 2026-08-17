@@ -1,0 +1,7 @@
+sideword/1  tutorials/introductory/customizing.py  6 records  ~1640 tok
+<module>                                            doc   19L
+<module>#call:print                                 lead  2L
+<module>#with:plt.style.context('dark_background')  lead  56L
+<module>#assign:mpl.rcParams['lines.linewidth']     lead  15L
+<module>#call:mpl.rc                                lead  4L
+<module>                                            post  65L

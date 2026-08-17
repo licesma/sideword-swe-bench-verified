@@ -1,0 +1,6 @@
+sideword/1  examples/axes_grid1/demo_fixed_size_axes.py  5 records  ~160 tok
+<module>                                                  doc   6L
+demo_fixed_size_axes#assign:h                             lead  2L
+demo_fixed_size_axes#assign:divider/arg:(0.0, 0.0, 1., 1.)/item:0.0~1 post  1L
+demo_fixed_pad_axes#assign:h                              lead  2L
+demo_fixed_pad_axes#assign:divider/arg:(0.0, 0.0, 1., 1.)/item:0.0~1 post  1L

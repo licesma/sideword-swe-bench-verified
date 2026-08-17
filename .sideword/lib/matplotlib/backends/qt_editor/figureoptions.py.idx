@@ -1,0 +1,25 @@
+sideword/1  lib/matplotlib/backends/qt_editor/figureoptions.py  24 records  ~650 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+figure_edit                                               doc    1L
+figure_edit#assign:sep/item:None~1                        trail  1L
+figure_edit#assign:xmin, xmax                             lead   2L
+figure_edit#assign:xconverter                             lead   1L
+figure_edit.cmp_key                                       lead   1L
+figure_edit#assign:linedict                               lead   1L
+figure_edit.prepare_data                                  doc    11L
+figure_edit.prepare_data#assign:name2short                lead   2L
+figure_edit.prepare_data#assign:short2name                lead   1L
+figure_edit.prepare_data#assign:canonical_init            lead   1L
+figure_edit.prepare_data#return                           lead   1L
+figure_edit#assign:has_curve                              lead   1L
+figure_edit#assign:mappabledict                           lead   1L
+figure_edit#for:label in mappablelabels/if:hasattr(mappable, "get_interpolation") trail  1L
+figure_edit#assign:has_sm                                 lead   1L
+figure_edit.apply_callback                                doc    1L
+figure_edit.apply_callback#assign:(title, xmin, xmax, xlabel, xscale, ymin, ymax, ylabel, yscale, generate_legend) lead   1L
+figure_edit.apply_callback#assign:axes.xaxis.converter    lead   1L
+figure_edit.apply_callback#for:index, curve in enumerate(curves) lead   1L
+figure_edit.apply_callback#for:index, mappable_settings in enumerate(mappables) lead   1L
+figure_edit.apply_callback#if:generate_legend             lead   1L
+figure_edit.apply_callback#assign:figure                  lead   1L

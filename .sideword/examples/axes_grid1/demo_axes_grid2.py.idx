@@ -1,0 +1,10 @@
+sideword/1  examples/axes_grid1/demo_axes_grid2.py  9 records  ~200 tok
+<module>                                                  doc    7L
+get_demo_image#return                                     lead   1L
+<module>#assign:Z, extent                                 lead   1L
+grid                                                      lead   1L
+grid#arg:fig                                              trail  1L
+<module>#for:ax, z in zip(grid, ZS)~2/call:ax.cax.toggle_label/arg:True post   4L
+<module>#call:grid[1].cax.set_xticks                      lead   1L
+grid2                                                     lead   1L
+<module>#call:ax.cax.colorbar                             lead   1L

@@ -1,0 +1,4 @@
+sideword/1  examples/event_handling/figure_axes_enter_leave.py  3 records  ~120 tok
+<module>                         doc   8L
+<module>#assign:fig1, (ax, ax2)  lead  1L
+<module>#assign:fig2, (ax, ax2)  lead  1L

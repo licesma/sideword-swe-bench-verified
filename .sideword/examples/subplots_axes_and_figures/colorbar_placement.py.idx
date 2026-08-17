@@ -1,0 +1,4 @@
+sideword/1  examples/subplots_axes_and_figures/colorbar_placement.py  3 records  ~210 tok
+<module>                    doc   10L
+<module>#assign:fig, axs~2  lead  4L
+<module>#assign:fig, axs~3  lead  4L

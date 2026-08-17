@@ -1,11 +1,3 @@
-"""
-==============
-Load converter
-==============
-
-This example demonstrates passing a custom converter to `numpy.genfromtxt` to
-extract dates from a CSV file.
-"""
 
 import dateutil.parser
 from matplotlib import cbook, dates

@@ -1,16 +1,6 @@
-"""
-===================
-Precise text layout
-===================
-
-You can precisely layout text in data or axes (0,1) coordinates.  This
-example shows you some of the alignment and rotation specifications for text
-layout.
-"""
 
 import matplotlib.pyplot as plt
 
-# Build a rectangle in axes coords
 left, width = .25, .5
 bottom, height = .25, .5
 right = left + width

@@ -1,0 +1,17 @@
+sideword/1  lib/matplotlib/units.py  16 records  ~1120 tok
+<module>                                                  doc    43L
+AxisInfo                                                  doc    6L
+AxisInfo.__init__                                         doc    18L
+ConversionInterface                                       doc    4L
+ConversionInterface.axisinfo                              doc    3L
+ConversionInterface.default_units                         doc    3L
+ConversionInterface.convert                               doc    6L
+ConversionInterface.is_numlike                            doc    6L
+Registry                                                  doc    1L
+Registry.get_converter                                    doc    1L
+Registry.get_converter#if:hasattr(x, "values")/assign:x   trail  1L
+Registry.get_converter#if:isinstance(x, np.ndarray)/assign:x lead   3L
+Registry.get_converter#if:isinstance(x, np.ndarray)/if:not x.size lead   1L
+Registry.get_converter#try                                trail  1L
+Registry.get_converter#try/except:KeyError/try            trail  1L
+Registry.get_converter#try/except:KeyError/try/else/if:type(first) is not type(x) lead   2L

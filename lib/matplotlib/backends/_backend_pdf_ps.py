@@ -1,6 +1,3 @@
-"""
-Common functionality between the PDF and PS backends.
-"""
 
 import functools
 
@@ -17,29 +14,20 @@ def _cached_get_afm_from_fname(fname):
 
 
 class RendererPDFPSBase(RendererBase):
-    # The following attributes must be defined by the subclasses:
-    # - _afm_font_dir
-    # - _use_afm_rc_name
 
     def flipy(self):
-        # docstring inherited
-        return False  # y increases from bottom to top.
+        return False
 
     def option_scale_image(self):
-        # docstring inherited
-        return True  # PDF and PS support arbitrary image scaling.
+        return True
 
     def option_image_nocomposite(self):
-        # docstring inherited
-        # Decide whether to composite image based on rcParam value.
         return not mpl.rcParams["image.composite_image"]
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.width * 72.0, self.height * 72.0
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
         if mpl.rcParams["text.usetex"]:
             texmanager = self.get_texmanager()
             fontsize = prop.get_size_in_points()

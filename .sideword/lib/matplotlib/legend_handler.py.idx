@@ -1,0 +1,30 @@
+sideword/1  lib/matplotlib/legend_handler.py  29 records  ~1880 tok
+<module>                                                  doc   25L
+HandlerBase                                               doc   15L
+HandlerBase.legend_artist                                 doc   19L
+HandlerBase.legend_artist#for:a in artists                lead  1L
+HandlerBase.legend_artist#return                          lead  1L
+HandlerNpoints                                            doc   3L
+HandlerNpoints.__init__                                   doc   13L
+HandlerNpoints.get_xdata#if:numpoints > 1/assign:pad      lead  1L
+HandlerNpointsYoffsets                                    doc   4L
+HandlerNpointsYoffsets.__init__                           doc   14L
+HandlerLine2D                                             doc   3L
+HandlerLine2D.__init__                                    doc   13L
+HandlerLine2D.create_artists#assign:legline._legmarker    lead  3L
+HandlerPatch                                              doc   3L
+HandlerPatch.__init__                                     doc   18L
+HandlerLineCollection                                     doc   3L
+HandlerRegularPolyCollection                              doc   3L
+HandlerRegularPolyCollection.update_prop#call:legend_handle.set_clip_box lead  1L
+HandlerPathCollection                                     doc   3L
+HandlerCircleCollection                                   doc   3L
+HandlerErrorbar                                           doc   3L
+HandlerErrorbar.create_artists#if:plotlines is None       lead  2L
+HandlerStem                                               doc   3L
+HandlerStem.__init__                                      doc   19L
+HandlerStem.create_artists#assign:using_linecoll          lead  3L
+HandlerStem.create_artists#if:using_linecoll~1/assign:orig_update_func lead  2L
+HandlerStem._copy_collection_props                        doc   4L
+HandlerTuple                                              doc   16L
+HandlerPolyCollection                                     doc   4L

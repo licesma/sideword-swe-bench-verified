@@ -1,0 +1,8 @@
+sideword/1  examples/ticks_and_spines/spines.py  7 records  ~210 tok
+<module>                                       doc   10L
+<module>#call:ax1.spines['right'].set_visible  lead  1L
+<module>#call:ax1.yaxis.set_ticks_position     lead  1L
+<module>#call:ax2.spines['left'].set_bounds    lead  1L
+<module>#call:ax2.spines['right'].set_visible  lead  1L
+<module>#call:ax2.yaxis.set_ticks_position     lead  1L
+<module>#call:plt.subplots_adjust              lead  1L

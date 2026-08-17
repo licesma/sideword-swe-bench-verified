@@ -1,0 +1,2 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/mpl_axes.py  1 record  ~50 tok
+Axes.AxisDict.__getitem__#if:isinstance(k, tuple)/assign:r/arg:[super(Axes.AxisDict, self).__getitem__(k1) for k1 in k] post  1L

@@ -1,0 +1,116 @@
+sideword/1  lib/matplotlib/artist.py  115 records  ~7070 tok
+allow_rasterization                                       doc    7L
+allow_rasterization.draw_wrapper#decorator:wraps          lead   1L
+Artist                                                    doc    5L
+Artist._prop_order                                        lead   3L
+Artist.eventson                                           trail  1L
+Artist._oid                                               trail  1L
+Artist._propobservers                                     trail  1L
+Artist.__init__#try/except:AttributeError/pass            lead   1L
+Artist.__getstate__#assign:d['stale_callback']            lead   2L
+Artist.remove                                             doc    12L
+Artist.remove#if:self._remove_method is not None          lead   4L
+Artist.remove#if:self._remove_method is not None/assign:self.stale_callback lead   1L
+Artist.remove#if:self._remove_method is not None/if:hasattr(self, 'axes') and self.axes/call:self.axes._mouseover_set.discard lead   1L
+Artist.remove#if:self._remove_method is not None/if:hasattr(self, 'axes') and self.axes/assign:self.axes.stale lead   1L
+Artist.remove#if:self._remove_method is not None/if:hasattr(self, 'axes') and self.axes/assign:self.axes lead   1L
+Artist.remove#if:self._remove_method is not None/else     post   5L
+Artist.have_units                                         doc    1L
+Artist.convert_xunits                                     doc    6L
+Artist.convert_yunits                                     doc    6L
+Artist.axes~1                                             doc    1L
+Artist.stale~1                                            doc    4L
+Artist.stale~2#if:self.get_animated()                     lead   3L
+Artist.get_window_extent                                  doc    17L
+Artist._get_clipping_extent_bbox                          doc    5L
+Artist.get_tightbbox                                      doc    14L
+Artist.add_callback                                       doc    24L
+Artist.remove_callback                                    doc    7L
+Artist.pchanged                                           doc    10L
+Artist.is_transform_set                                   doc    5L
+Artist.set_transform                                      doc    7L
+Artist.get_transform                                      doc    1L
+Artist.get_children                                       doc    1L
+Artist.contains                                           doc    19L
+Artist.set_contains                                       doc    22L
+Artist.get_contains                                       doc    7L
+Artist.pickable                                           doc    7L
+Artist.pick                                               doc    10L
+Artist.pick#if:self.pickable()                            lead   1L
+Artist.pick#for:a in self.get_children()                  lead   1L
+Artist.pick#for:a in self.get_children()/assign:ax        lead   1L
+Artist.pick#for:a in self.get_children()/if:mouseevent.inaxes is None or ax is None or mouseevent.inaxes == ax/call:a.pick lead   6L
+Artist.set_picker                                         doc    33L
+Artist.get_picker                                         doc    9L
+Artist.get_url                                            doc    1L
+Artist.set_url                                            doc    7L
+Artist.get_gid                                            doc    1L
+Artist.set_gid                                            doc    7L
+Artist.get_snap                                           doc    5L
+Artist.set_snap                                           doc    24L
+Artist.get_sketch_params                                  doc    17L
+Artist.set_sketch_params                                  doc    21L
+Artist.set_path_effects                                   doc    6L
+Artist.get_figure                                         doc    1L
+Artist.set_figure                                         doc    7L
+Artist.set_figure#if:self.figure is fig                   lead   1L
+Artist.set_figure#if:self.figure is not None              lead   5L
+Artist.set_clip_box                                       doc    7L
+Artist.set_clip_path                                      doc    16L
+Artist.set_clip_path#call:self.pchanged                   lead   2L
+Artist.get_alpha                                          doc    4L
+Artist.get_visible                                        doc    1L
+Artist.get_animated                                       doc    1L
+Artist.get_in_layout                                      doc    8L
+Artist.get_clip_on                                        doc    1L
+Artist.get_clip_box                                       doc    1L
+Artist.get_clip_path                                      doc    1L
+Artist.get_transformed_clip_path_and_affine               doc    5L
+Artist.set_clip_on                                        doc    10L
+Artist.set_clip_on#call:self.pchanged                     lead   2L
+Artist._set_gc_clip                                       doc    1L
+Artist.get_rasterized                                     doc    1L
+Artist.set_rasterized                                     doc    9L
+Artist.get_agg_filter                                     doc    1L
+Artist.set_agg_filter                                     doc    11L
+Artist.draw                                               doc    11L
+Artist.set_alpha                                          doc    7L
+Artist.set_visible                                        doc    7L
+Artist.set_animated                                       doc    7L
+Artist.set_in_layout                                      doc    10L
+Artist.update                                             doc    3L
+Artist.update._update_property                            doc    14L
+Artist.update._update_property#if:k in {'axes'}           lead   2L
+Artist.get_label                                          doc    1L
+Artist.set_label                                          doc    8L
+Artist.get_zorder                                         doc    1L
+Artist.set_zorder                                         doc    8L
+Artist.update_from                                        doc    1L
+Artist.properties                                         doc    1L
+Artist.set                                                doc    1L
+Artist.findobj                                            doc    25L
+Artist.findobj#if:match is None                           trail  1L
+Artist.get_cursor_data                                    doc    28L
+Artist.format_cursor_data                                 doc    15L
+ArtistInspector                                           doc    4L
+ArtistInspector.__init__                                  doc    6L
+ArtistInspector.get_aliases                               doc    10L
+ArtistInspector.get_aliases#for:name in names/assign:propname/arg:"`({}.*)`".format(name[:4])/arg:name[:4] trail  1L
+ArtistInspector.get_valid_values                          doc    7L
+ArtistInspector.get_valid_values#assign:param_name        lead   2L
+ArtistInspector.get_valid_values#assign:match~2           lead   2L
+ArtistInspector._get_setters_and_targets                  doc    4L
+ArtistInspector._replace_path                             doc    4L
+ArtistInspector.get_setters                               doc    4L
+ArtistInspector.is_alias                                  doc    1L
+ArtistInspector.aliased_name                              doc    7L
+ArtistInspector.aliased_name_rest                         doc    8L
+ArtistInspector.pprint_setters                            doc    8L
+ArtistInspector.pprint_setters_rest                       doc    8L
+ArtistInspector.properties                                doc    1L
+ArtistInspector.pprint_getters                            doc    1L
+getp                                                      doc    27L
+get                                                       lead   1L
+setp#assign:printArgs                                     lead   1L
+setp#assign:funcvals                                      lead   1L
+kwdoc                                                     doc    15L

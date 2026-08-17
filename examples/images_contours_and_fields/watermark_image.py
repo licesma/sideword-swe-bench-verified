@@ -1,10 +1,3 @@
-"""
-===============
-Watermark image
-===============
-
-Using a PNG file as a watermark.
-"""
 
 import numpy as np
 import matplotlib.cbook as cbook
@@ -23,15 +16,6 @@ fig.figimage(im, 10, 10, zorder=3, alpha=.5)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.image

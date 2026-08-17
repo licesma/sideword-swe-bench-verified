@@ -1,0 +1,38 @@
+sideword/1  lib/matplotlib/gridspec.py  37 records  ~2230 tok
+<module>                                                  doc    10L
+GridSpecBase                                              doc    4L
+GridSpecBase.__init__                                     doc    5L
+GridSpecBase.get_geometry                                 doc    3L
+GridSpecBase.new_subplotspec                              doc    1L
+GridSpecBase.get_grid_positions                           doc    7L
+GridSpecBase.get_grid_positions#assign:cell_h             lead   1L
+GridSpecBase.get_grid_positions#assign:cell_w             lead   1L
+GridSpecBase.__getitem__                                  doc    1L
+GridSpecBase.__getitem__._normalize                       trail  1L
+GridSpecBase.__getitem__._normalize#if:isinstance(key, slice)/else/if:0 <= key < size/else trail  1L
+GridSpecBase.__getitem__#if:isinstance(key, tuple)/else   trail  1L
+GridSpec                                                  doc    5L
+GridSpec.__init__                                         doc    38L
+GridSpec.__init__#if:self.figure is None or not self.figure.get_constrained_layout()/else post   3L
+GridSpec.__setstate__#assign:self._layoutbox              lead   1L
+GridSpec.update                                           doc    5L
+GridSpec.update#for:figmanager in _pylab_helpers.Gcf.figs.values()/for:ax in figmanager.canvas.figure.axes/if:not isinstance(ax, mpl.axes.SubplotBase) lead   1L
+GridSpec.update#for:figmanager in _pylab_helpers.Gcf.figs.values()/for:ax in figmanager.canvas.figure.axes/if:not isinstance(ax, mpl.axes.SubplotBase)/if:isinstance(ax._sharex, mpl.axes.SubplotBase) lead   1L
+GridSpec.get_subplot_params                               doc    4L
+GridSpec.tight_layout                                     doc    17L
+GridSpecFromSubplotSpec                                   doc    4L
+GridSpecFromSubplotSpec.__init__                          doc    7L
+GridSpecFromSubplotSpec.__init__#assign:subspeclb         lead   1L
+GridSpecFromSubplotSpec.__init__#if:subspeclb is None/else/assign:self._layoutbox lead   1L
+GridSpecFromSubplotSpec.get_subplot_params                doc    2L
+GridSpecFromSubplotSpec.get_topmost_subplotspec           doc    3L
+SubplotSpec                                               doc    19L
+SubplotSpec._layoutbox                                    lead   4L
+SubplotSpec.__setstate__#assign:self._layoutbox           lead   1L
+SubplotSpec.get_geometry                                  doc    7L
+SubplotSpec.get_rows_columns                              doc    4L
+SubplotSpec.get_position                                  doc    3L
+SubplotSpec.get_topmost_subplotspec                       doc    3L
+SubplotSpec.__eq__                                        doc    4L
+SubplotSpec.__eq__#return                                 lead   1L
+SubplotSpec.subgridspec                                   doc    39L

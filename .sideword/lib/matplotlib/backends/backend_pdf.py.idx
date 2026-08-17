@@ -1,0 +1,189 @@
+sideword/1  lib/matplotlib/backends/backend_pdf.py  188 records  ~7070 tok
+<module>                                                  doc     4L
+fill                                                      lead~1  15L
+fill                                                      lead~2  5L
+fill                                                      lead~3  17L
+fill                                                      lead~4  6L
+fill                                                      doc     3L
+_string_escape_regex                                      lead    6L
+pdfRepr                                                   doc     1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')                        lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, (float, np.floating)) lead    3L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, bool) lead    2L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, (int, np.integer)) lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, str) lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, str)/try/assign:s lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, bytes) lead    4L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, dict) lead    4L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, (list, tuple)) lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:obj is None       lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, datetime) lead    1L
+pdfRepr#if:hasattr(obj, 'pdfRepr')/elif:isinstance(obj, BboxBase) lead    1L
+Reference                                                 doc     3L
+Name                                                      doc     1L
+Operator                                                  doc     1L
+Verbatim                                                  doc     2L
+_pdfops                                                   lead    1L
+_paint_path                                               doc     3L
+Stream                                                    doc     5L
+Stream.__init__                                           doc     5L
+Stream.id                                                 trail   1L
+Stream.len                                                trail   1L
+Stream.file                                               trail   1L
+Stream.compressobj                                        trail   1L
+Stream.end                                                doc     1L
+Stream.write                                              doc     1L
+Stream._flush                                             doc     1L
+PdfFile                                                   doc     1L
+PdfFile.nextObject                                        trail   1L
+PdfFile.currentstream                                     trail   1L
+PdfFile.__init__#call:fh.write~1/arg:b"%PDF-1.4\n"        trail   1L
+PdfFile.__init__#call:fh.write~2                          lead    3L
+PdfFile.__init__#assign:source_date_epoch                 lead    2L
+PdfFile.fontNames                                         trail   1L
+PdfFile.nextFont                                          trail   1L
+PdfFile.dviFontInfo                                       trail   1L
+PdfFile.type1Descriptors                                  lead    1L
+PdfFile.alphaStates                                       trail   1L
+PdfFile.hatchPatterns                                     lead    1L
+PdfFile._images                                           trail   1L
+PdfFile.markers                                           trail   1L
+PdfFile.pageAnnotations                                   trail   1L
+PdfFile.pageAnnotations                                   post    1L
+PdfFile.__init__#assign:procsets                          lead    1L
+PdfFile.__init__#assign:resources                         lead    3L
+PdfFile.newPage#call:self.output                          lead    2L
+PdfFile.newPage#assign:self.pageAnnotations               lead    1L
+PdfFile.newTextnote#assign:theNote                        lead    1L
+PdfFile.finalize                                          doc     1L
+PdfFile.finalize#call:self.writeXref                      lead    1L
+PdfFile.close                                             doc     1L
+PdfFile.fontName                                          doc     5L
+PdfFile.texFontMap#return                                 lead    2L
+PdfFile.dviFontName                                       doc     5L
+PdfFile.writeFonts#for:filename in sorted(self.fontNames)/if:filename.endswith('.afm')/call:_log.debug lead    1L
+PdfFile.writeFonts#for:filename in sorted(self.fontNames)/if:filename.endswith('.afm')/else/call:_log.debug lead    1L
+PdfFile._embedTeXFont#assign:widthsObject                 lead    1L
+PdfFile._embedTeXFont#assign:fontdictObject               lead    1L
+PdfFile._embedTeXFont#if:fontinfo.encodingfile is not None lead    1L
+PdfFile._embedTeXFont#if:fontinfo.fontfile is None        lead    1L
+PdfFile._embedTeXFont#assign:t1font                       lead    1L
+PdfFile._embedTeXFont#assign:effects                      lead    3L
+PdfFile.createType1Descriptor#assign:fontdescObject       lead    2L
+PdfFile.createType1Descriptor#if:fixed_pitch              lead    1L
+PdfFile.createType1Descriptor#if:0~1                      lead    1L
+PdfFile.createType1Descriptor#if:1                        lead    1L
+PdfFile.createType1Descriptor#if:1/else                   lead    1L
+PdfFile.createType1Descriptor#if:italic_angle             lead    1L
+PdfFile.createType1Descriptor#if:0~2                      lead    1L
+PdfFile.createType1Descriptor#if:0~3                      lead    1L
+PdfFile.createType1Descriptor#if:0~4                      lead    1L
+PdfFile.createType1Descriptor#assign:descriptor/key:CapHeight trail   1L
+PdfFile.createType1Descriptor#assign:descriptor/key:XHeight trail   1L
+PdfFile.createType1Descriptor#assign:descriptor/key:StemV trail   1L
+PdfFile.createType1Descriptor#assign:descriptor           lead    2L
+PdfFile.embedTTF                                          doc     1L
+PdfFile.embedTTF.cvt                                      doc     1L
+PdfFile.embedTTF.cvt#if:value < 0                         lead    2L
+PdfFile.embedTTF.embedTTFType3                            doc     1L
+PdfFile.embedTTF.embedTTFType3#import:encodings           lead    1L
+PdfFile.embedTTF.embedTTFType3#if:hasattr(cp1252, 'decoding_map') lead    2L
+PdfFile.embedTTF.embedTTFType3#with:warnings.catch_warnings()/call:warnings.filterwarnings lead    3L
+PdfFile.embedTTF.embedTTFType3#assign:glyph_ids           lead    3L
+PdfFile.embedTTF.embedTTFType3#try                        lead    2L
+PdfFile.embedTTF.embedTTFType3#for:charname in sorted(rawcharprocs)/if:charname in multi_byte_chars~1 lead    2L
+PdfFile.embedTTF.embedTTFType3#for:charname in sorted(rawcharprocs)/if:charname in multi_byte_chars~1/assign:stream lead    6L
+PdfFile.embedTTF.embedTTFType3#for:charname in sorted(rawcharprocs)/if:charname in multi_byte_chars~2 lead    2L
+PdfFile.embedTTF.embedTTFType3#call:self.writeObject~1    lead    1L
+PdfFile.embedTTF.embedTTFType42                           doc     1L
+PdfFile.embedTTF.embedTTFType42#assign:descriptor['FontFile2'] lead    1L
+PdfFile.embedTTF.embedTTFType42#assign:cid_to_gid_map~1   lead    2L
+PdfFile.embedTTF.embedTTFType42#assign:cid_to_gid_map~3   lead    1L
+PdfFile.embedTTF.embedTTFType42#call:self.beginStream~3   lead    1L
+PdfFile.embedTTF.embedTTFType42#call:self.writeObject~2   lead    1L
+PdfFile.embedTTF#assign:ps_name~1                         lead    1L
+PdfFile.embedTTF#assign:symbolic                          trail   1L
+PdfFile.embedTTF#if:0~1                                   trail   1L
+PdfFile.embedTTF#if:0~2                                   trail   1L
+PdfFile.embedTTF#if:0~3                                   trail   1L
+PdfFile.embedTTF#if:0~4                                   trail   1L
+PdfFile.embedTTF#assign:descriptor/key:ItalicAngle        trail   1L
+PdfFile.embedTTF#assign:descriptor/key:StemV              trail   1L
+PdfFile.embedTTF#if:is_opentype_cff_font(filename)        lead    3L
+PdfFile.alphaState                                        doc     1L
+PdfFile.hatchPattern#if:hatch_style is not None           lead    1L
+PdfFile.writeHatches#for:hatch_style, name in self.hatchPatterns.items()/call:self.beginStream/arg:{'Type': Name('Pattern'), 'PatternType': 1, 'PaintType': 1, 'TilingType': 1, 'BBox': [0, 0, sidelen, sidelen], 'XStep': sidelen, 'YStep': sidelen, 'Resources': res, 'Matrix': [1, 0, 0, 1, 0, self.height * 72]}/key:Matrix lead    1L
+PdfFile.imageObject                                       doc     1L
+PdfFile._unpack                                           doc     5L
+PdfFile._unpack#if:im.ndim == 2/else/if:im.shape[2] == 4  lead    1L
+PdfFile._writePng                                         doc     4L
+PdfFile._writePng#while:True/call:buffer.seek/arg:4       trail   1L
+PdfFile._writeImg                                         doc     6L
+PdfFile.markerObject                                      doc     1L
+PdfFile.markerObject#assign:pathops                       lead    12L
+PdfFile.reserveObject                                     doc     4L
+PdfFile.writeXref                                         doc     1L
+PdfFile.writeInfoDict                                     doc     1L
+PdfFile.writeTrailer                                      doc     1L
+PdfFile.writeTrailer#call:self.write~3                    lead    1L
+RendererPdf.check_gc#if:gc.get_rgb() is None/call:gc.set_foreground lead    3L
+RendererPdf.check_gc#assign:gc._fillcolor~2               lead    1L
+RendererPdf.track_characters                              doc     1L
+RendererPdf.draw_image#param:self                         post    1L
+RendererPdf.draw_image#if:transform is None~1/call:gc.set_alpha lead    1L
+RendererPdf.draw_path#call:self.check_gc                  lead    1L
+RendererPdf.draw_path_collection#assign:can_do_optimization lead    3L
+RendererPdf.draw_path_collection#assign:len_path          lead    4L
+RendererPdf.draw_markers#param:rgbFace                    post    1L
+RendererPdf.draw_markers#assign:len_marker_path           lead    1L
+RendererPdf.draw_mathtext#assign:width, height, descent, glyphs, rects, used_characters lead    1L
+RendererPdf.draw_mathtext#assign:global_fonttype          lead    3L
+RendererPdf.draw_mathtext#assign:a                        lead    1L
+RendererPdf.draw_mathtext#if:global_fonttype == 3         lead    2L
+RendererPdf.draw_mathtext#for:ox, oy, width, height in rects lead    1L
+RendererPdf.draw_mathtext#call:self.file.output~5         lead    1L
+RendererPdf.draw_tex#assign:texmanager                    lead    1L
+RendererPdf.draw_tex#assign:oldfont, seq                  lead    9L
+RendererPdf.draw_tex#assign:i, curx, fontsize             lead    3L
+RendererPdf.draw_tex#assign:mytrans                       lead    1L
+RendererPdf.draw_tex#call:self.check_gc                   lead    1L
+RendererPdf.draw_tex#assign:boxgc                         lead    2L
+RendererPdf.draw_text#param:self                          post    1L
+RendererPdf.draw_text#call:self.check_gc                  lead~1  1L
+RendererPdf.draw_text#call:self.check_gc                  lead~2  10L
+RendererPdf.draw_text#if:rcParams['pdf.use14corefonts']/else/if:is_opentype_cff_font(font.fname) lead    2L
+RendererPdf.draw_text.check_simple_method                 doc     5L
+RendererPdf.draw_text.check_simple_method#if:not rcParams['pdf.use14corefonts']/if:fonttype == 3 and not isinstance(s, bytes) and len(s) != 0/assign:s lead    2L
+RendererPdf.draw_text.draw_text_simple                    doc     1L
+RendererPdf.draw_text.draw_text_woven                     doc     4L
+RendererPdf.draw_text.draw_text_woven#call:self.file.output~1 lead    2L
+RendererPdf.draw_text.draw_text_woven#for:mode in (1, 2)  lead    2L
+RendererPdf.draw_text.draw_text_woven#for:mode in (1, 2)/if:mode == 1~1 lead    1L
+RendererPdf.draw_text.draw_text_woven#for:mode in (1, 2)/for:chunk_type, chunk in chunks/for:c in chunk/if:gind is not None/assign:glyph lead    2L
+RendererPdf.new_gc#return                                 lead    1L
+GraphicsContextPdf.stroke                                 doc     5L
+GraphicsContextPdf.stroke#return                          lead    2L
+GraphicsContextPdf.fill                                   doc     6L
+GraphicsContextPdf.paint                                  doc     4L
+GraphicsContextPdf.clip_cmd                               doc     1L
+GraphicsContextPdf.clip_cmd#while:(self._cliprect, self._clippath) != (cliprect, clippath) and self.parent is not None lead    1L
+GraphicsContextPdf.clip_cmd#if:(self._cliprect, self._clippath) != (cliprect, clippath) or self.parent is None lead    1L
+GraphicsContextPdf.commands#item:(('_cliprect', '_clippath'), clip_cmd) lead    1L
+GraphicsContextPdf.commands#item:(('_hatch', '_hatch_color'), hatch_cmd) lead    1L
+GraphicsContextPdf.delta                                  doc     4L
+GraphicsContextPdf.delta#for:params, cmd in self.commands/if:params == ('_hatch', '_hatch_color') and fill_performed lead    1L
+GraphicsContextPdf.copy_properties                        doc     3L
+GraphicsContextPdf.finalize                               doc     3L
+PdfPages                                                  lead    6L
+PdfPages.__init__                                         doc     26L
+PdfPages.close                                            doc     4L
+PdfPages.infodict                                         doc     5L
+PdfPages.savefig                                          doc     15L
+PdfPages.savefig#try                                      lead    1L
+PdfPages.get_pagecount                                    doc     3L
+PdfPages.attach_note                                      doc     6L
+FigureCanvasPdf                                           doc     10L
+FigureCanvasPdf.print_pdf#param:dpi                       trail   1L
+FigureCanvasPdf.print_pdf#call:self.figure.set_dpi/arg:72 trail   1L
+FigureCanvasPdf.print_pdf#try/finally/if:isinstance(filename, PdfPages) trail   1L
+FigureCanvasPdf.print_pdf#try/finally/if:isinstance(filename, PdfPages)/else trail   1L

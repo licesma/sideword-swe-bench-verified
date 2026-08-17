@@ -1,37 +1,4 @@
-"""
-matplotlib includes a framework for arbitrary geometric
-transformations that is used determine the final position of all
-elements drawn on the canvas.
 
-Transforms are composed into trees of :class:`TransformNode` objects
-whose actual value depends on their children.  When the contents of
-children change, their parents are automatically invalidated.  The
-next time an invalidated transform is accessed, it is recomputed to
-reflect those changes.  This invalidation/caching approach prevents
-unnecessary recomputations of transforms, and contributes to better
-interactive performance.
-
-For example, here is a graph of the transform tree used to plot data
-to the graph:
-
-.. image:: ../_static/transforms.png
-
-The framework can be used for both affine and non-affine
-transformations.  However, for speed, we want use the backend
-renderers to perform affine transformations whenever possible.
-Therefore, it is possible to perform just the affine or non-affine
-part of a transformation on a set of data.  The affine is always
-assumed to occur after the non-affine.  For any transform::
-
-  full transform == non-affine part + affine part
-
-The backends are not expected to handle non-affine transformations
-themselves.
-"""
-
-# Note: There are a number of places in the code where we use `np.min` or
-# `np.minimum` instead of the builtin `min`, and likewise for `max`.  This is
-# done so that `nan`s are propagated, instead of being silently dropped.
 
 import re
 import weakref
@@ -47,29 +14,17 @@ from .path import Path
 DEBUG = False
 
 
-def _indent_str(obj):  # textwrap.indent(str(obj), 4) on Py3.
+def _indent_str(obj):
     return re.sub("(^|\n)", r"\1    ", str(obj))
 
 
 class TransformNode(object):
-    """
-    :class:`TransformNode` is the base class for anything that
-    participates in the transform tree and needs to invalidate its
-    parents or be invalidated.  This includes classes that are not
-    really transforms, such as bounding boxes, since some transforms
-    depend on bounding boxes to compute their values.
-    """
     _gid = 0
 
-    # Invalidation may affect only the affine part.  If the
-    # invalidation was "affine-only", the _invalid member is set to
-    # INVALID_AFFINE_ONLY
     INVALID_NON_AFFINE = 1
     INVALID_AFFINE = 2
     INVALID = INVALID_NON_AFFINE | INVALID_AFFINE
 
-    # Some metadata about the transform, used to determine whether an
-    # invalidation is affine-only
     is_affine = False
     is_bbox = False
 
@@ -80,38 +35,21 @@ class TransformNode(object):
     """
 
     def __init__(self, shorthand_name=None):
-        """
-        Creates a new :class:`TransformNode`.
-
-        Parameters
-        ----------
-        shorthand_name : str
-            A string representing the "name" of the transform. The name carries
-            no significance other than to improve the readability of
-            ``str(transform)`` when DEBUG=True.
-        """
         self._parents = {}
 
-        # TransformNodes start out as invalid until their values are
-        # computed for the first time.
         self._invalid = 1
         self._shorthand_name = shorthand_name or ''
 
     if DEBUG:
         def __str__(self):
-            # either just return the name of this TransformNode, or its repr
             return self._shorthand_name or repr(self)
 
     def __getstate__(self):
-        # turn the dictionary with weak values into a normal dictionary
         return {**self.__dict__,
                 '_parents': {k: v() for k, v in self._parents.items()}}
 
     def __setstate__(self, data_dict):
         self.__dict__ = data_dict
-        # turn the normal dictionary back into a dictionary with weak values
-        # The extra lambda is to provide a callback to remove dead
-        # weakrefs from the dictionary when garbage collection is done.
         self._parents = {k: weakref.ref(v, lambda ref, sid=k,
                                                   target=self._parents:
                                                         target.pop(sid))
@@ -124,57 +62,26 @@ class TransformNode(object):
     __deepcopy__ = __copy__
 
     def invalidate(self):
-        """
-        Invalidate this :class:`TransformNode` and triggers an
-        invalidation of its ancestors.  Should be called any
-        time the transform changes.
-        """
         value = self.INVALID
         if self.is_affine:
             value = self.INVALID_AFFINE
         return self._invalidate_internal(value, invalidating_node=self)
 
     def _invalidate_internal(self, value, invalidating_node):
-        """
-        Called by :meth:`invalidate` and subsequently ascends the transform
-        stack calling each TransformNode's _invalidate_internal method.
-        """
-        # determine if this call will be an extension to the invalidation
-        # status. If not, then a shortcut means that we needn't invoke an
-        # invalidation up the transform stack as it will already have been
-        # invalidated.
 
-        # N.B This makes the invalidation sticky, once a transform has been
-        # invalidated as NON_AFFINE, then it will always be invalidated as
-        # NON_AFFINE even when triggered with a AFFINE_ONLY invalidation.
-        # In most cases this is not a problem (i.e. for interactive panning and
-        # zooming) and the only side effect will be on performance.
         status_changed = self._invalid < value
 
         if self.pass_through or status_changed:
             self._invalid = value
 
             for parent in list(self._parents.values()):
-                # Dereference the weak reference
                 parent = parent()
                 if parent is not None:
                     parent._invalidate_internal(
                         value=value, invalidating_node=self)
 
     def set_children(self, *children):
-        """
-        Set the children of the transform, to let the invalidation
-        system know which transforms can invalidate this transform.
-        Should be called from the constructor of any transforms that
-        depend on other transforms.
-        """
-        # Parents are stored as weak references, so that if the
-        # parents are destroyed, references from the children won't
-        # keep them alive.
         for child in children:
-            # Use weak references so this dictionary won't keep obsolete nodes
-            # alive; the callback deletes the dictionary entry. This is a
-            # performance improvement over using WeakValueDictionary.
             ref = weakref.ref(self, lambda ref, sid=id(self),
                                         target=child._parents: target.pop(sid))
             child._parents[id(self)] = ref
@@ -188,34 +95,10 @@ class TransformNode(object):
         set_children.__doc__ = _set_children.__doc__
 
     def frozen(self):
-        """
-        Returns a frozen copy of this transform node.  The frozen copy
-        will not update when its children change.  Useful for storing
-        a previously known state of a transform where
-        ``copy.deepcopy()`` might normally be used.
-        """
         return self
 
     if DEBUG:
         def write_graphviz(self, fobj, highlight=[]):
-            """
-            For debugging purposes.
-
-            Writes the transform tree rooted at 'self' to a graphviz "dot"
-            format file.  This file can be run through the "dot" utility
-            to produce a graph of the transform tree.
-
-            Affine transforms are marked in blue.  Bounding boxes are
-            marked in yellow.
-
-            *fobj*: A Python file-like object
-
-            Once the "dot" file has been created, it can be turned into a
-            png easily with::
-
-                $> dot -Tpng -o $OUTPUT_FILE $DOT_FILE
-
-            """
             seen = set()
 
             def recurse(root):
@@ -250,16 +133,6 @@ class TransformNode(object):
 
 
 class BboxBase(TransformNode):
-    """
-    This is the base class of all bounding boxes, and provides
-    read-only access to its data.  A mutable bounding box is provided
-    by the :class:`Bbox` class.
-
-    The canonical representation is as two points, with no
-    restrictions on their ordering.  Convenience properties are
-    provided to get the left, bottom, right and top edges and width
-    and height, but these are not stored explicitly.
-    """
     is_bbox = True
     is_affine = True
 
@@ -281,177 +154,103 @@ class BboxBase(TransformNode):
         return self.get_points()
 
     def is_unit(self):
-        """Return whether this is the unit box (from (0, 0) to (1, 1))."""
         return self.get_points().tolist() == [[0., 0.], [1., 1.]]
 
     @property
     def x0(self):
-        """
-        The first of the pair of *x* coordinates that define the bounding box.
-
-        This is not guaranteed to be less than :attr:`x1` (for that, use
-        :attr:`xmin`).
-        """
         return self.get_points()[0, 0]
 
     @property
     def y0(self):
-        """
-        The first of the pair of *y* coordinates that define the bounding box.
-
-        This is not guaranteed to be less than :attr:`y1` (for that, use
-        :attr:`ymin`).
-        """
         return self.get_points()[0, 1]
 
     @property
     def x1(self):
-        """
-        The second of the pair of *x* coordinates that define the bounding box.
-
-        This is not guaranteed to be greater than :attr:`x0` (for that, use
-        :attr:`xmax`).
-        """
         return self.get_points()[1, 0]
 
     @property
     def y1(self):
-        """
-        The second of the pair of *y* coordinates that define the bounding box.
-
-        This is not guaranteed to be greater than :attr:`y0` (for that, use
-        :attr:`ymax`).
-        """
         return self.get_points()[1, 1]
 
     @property
     def p0(self):
-        """
-        The first pair of (*x*, *y*) coordinates that define the bounding box.
-
-        This is not guaranteed to be the bottom-left corner (for that, use
-        :attr:`min`).
-        """
         return self.get_points()[0]
 
     @property
     def p1(self):
-        """
-        The second pair of (*x*, *y*) coordinates that define the bounding box.
-
-        This is not guaranteed to be the top-right corner (for that, use
-        :attr:`max`).
-        """
         return self.get_points()[1]
 
     @property
     def xmin(self):
-        """The left edge of the bounding box."""
         return np.min(self.get_points()[:, 0])
 
     @property
     def ymin(self):
-        """The bottom edge of the bounding box."""
         return np.min(self.get_points()[:, 1])
 
     @property
     def xmax(self):
-        """The right edge of the bounding box."""
         return np.max(self.get_points()[:, 0])
 
     @property
     def ymax(self):
-        """The top edge of the bounding box."""
         return np.max(self.get_points()[:, 1])
 
     @property
     def min(self):
-        """The bottom-left corner of the bounding box."""
         return np.min(self.get_points(), axis=0)
 
     @property
     def max(self):
-        """The top-right corner of the bounding box."""
         return np.max(self.get_points(), axis=0)
 
     @property
     def intervalx(self):
-        """
-        The pair of *x* coordinates that define the bounding box.
-
-        This is not guaranteed to be sorted from left to right.
-        """
         return self.get_points()[:, 0]
 
     @property
     def intervaly(self):
-        """
-        The pair of *y* coordinates that define the bounding box.
-
-        This is not guaranteed to be sorted from bottom to top.
-        """
         return self.get_points()[:, 1]
 
     @property
     def width(self):
-        """The (signed) width of the bounding box."""
         points = self.get_points()
         return points[1, 0] - points[0, 0]
 
     @property
     def height(self):
-        """The (signed) height of the bounding box."""
         points = self.get_points()
         return points[1, 1] - points[0, 1]
 
     @property
     def size(self):
-        """The (signed) width and height of the bounding box."""
         points = self.get_points()
         return points[1] - points[0]
 
     @property
     def bounds(self):
-        """Return (:attr:`x0`, :attr:`y0`, :attr:`width`, :attr:`height`)."""
         (x0, y0), (x1, y1) = self.get_points()
         return (x0, y0, x1 - x0, y1 - y0)
 
     @property
     def extents(self):
-        """Return (:attr:`x0`, :attr:`y0`, :attr:`x1`, :attr:`y1`)."""
-        return self.get_points().flatten()  # flatten returns a copy.
+        return self.get_points().flatten()
 
     def get_points(self):
         raise NotImplementedError
 
     def containsx(self, x):
-        """
-        Return whether *x* is in the closed (:attr:`x0`, :attr:`x1`) interval.
-        """
         x0, x1 = self.intervalx
         return x0 <= x <= x1 or x0 >= x >= x1
 
     def containsy(self, y):
-        """
-        Return whether *y* is in the closed (:attr:`y0`, :attr:`y1`) interval.
-        """
         y0, y1 = self.intervaly
         return y0 <= y <= y1 or y0 >= y >= y1
 
     def contains(self, x, y):
-        """
-        Return whether ``(x, y)`` is in the bounding box or on its edge.
-        """
         return self.containsx(x) and self.containsy(y)
 
     def overlaps(self, other):
-        """
-        Return whether this bounding box overlaps with the other bounding box.
-
-        Parameters
-        ----------
-        other : BboxBase
-        """
         ax1, ay1, ax2, ay2 = self.extents
         bx1, by1, bx2, by2 = other.extents
         if ax2 < ax1:
@@ -465,34 +264,17 @@ class BboxBase(TransformNode):
         return ax1 <= bx2 and bx1 <= ax2 and ay1 <= by2 and by1 <= ay2
 
     def fully_containsx(self, x):
-        """
-        Return whether *x* is in the open (:attr:`x0`, :attr:`x1`) interval.
-        """
         x0, x1 = self.intervalx
         return x0 < x < x1 or x0 > x > x1
 
     def fully_containsy(self, y):
-        """
-        Return whether *y* is in the open (:attr:`y0`, :attr:`y1`) interval.
-        """
         y0, y1 = self.intervaly
         return y0 < y < y1 or y0 > y > y1
 
     def fully_contains(self, x, y):
-        """
-        Return whether ``x, y`` is in the bounding box, but not on its edge.
-        """
         return self.fully_containsx(x) and self.fully_containsy(y)
 
     def fully_overlaps(self, other):
-        """
-        Return whether this bounding box overlaps with the other bounding box,
-        not including the edges.
-
-        Parameters
-        ----------
-        other : BboxBase
-        """
         ax1, ay1, ax2, ay2 = self.extents
         bx1, by1, bx2, by2 = other.extents
         if ax2 < ax1:
@@ -506,19 +288,12 @@ class BboxBase(TransformNode):
         return ax1 < bx2 and bx1 < ax2 and ay1 < by2 and by1 < ay2
 
     def transformed(self, transform):
-        """
-        Construct a `Bbox` by statically transforming this one by *transform*.
-        """
         pts = self.get_points()
         ll, ul, lr = transform.transform(np.array([pts[0],
             [pts[0, 0], pts[1, 1]], [pts[1, 0], pts[0, 1]]]))
         return Bbox([ll, [lr[0], ul[1]]])
 
     def inverse_transformed(self, transform):
-        """
-        Construct a `Bbox` by statically transforming this one by the inverse
-        of *transform*.
-        """
         return self.transformed(transform.inverted())
 
     coefs = {'C':  (0.5, 0.5),
@@ -532,29 +307,6 @@ class BboxBase(TransformNode):
              'W':  (0, 0.5)}
 
     def anchored(self, c, container=None):
-        """
-        Return a copy of the :class:`Bbox`, shifted to position *c*
-        within a container.
-
-        Parameters
-        ----------
-        c : (float, float) or str
-            May be either:
-
-            * A sequence (*cx*, *cy*) where *cx* and *cy* range from 0
-              to 1, where 0 is left or bottom and 1 is right or top
-
-            * a string:
-              - 'C' for centered
-              - 'S' for bottom-center
-              - 'SE' for bottom-left
-              - 'E' for left
-              - etc.
-
-        container : Bbox, optional
-            The box within which the :class:`Bbox` is positioned; it defaults
-            to the initial :class:`Bbox`.
-        """
         if container is None:
             container = self
         l, b, w, h = container.bounds
@@ -568,26 +320,11 @@ class BboxBase(TransformNode):
                      (b + cy * (h - H)) - B])
 
     def shrunk(self, mx, my):
-        """
-        Return a copy of the :class:`Bbox`, shrunk by the factor *mx*
-        in the *x* direction and the factor *my* in the *y* direction.
-        The lower left corner of the box remains unchanged.  Normally
-        *mx* and *my* will be less than 1, but this is not enforced.
-        """
         w, h = self.size
         return Bbox([self._points[0],
                     self._points[0] + [mx * w, my * h]])
 
     def shrunk_to_aspect(self, box_aspect, container=None, fig_aspect=1.0):
-        """
-        Return a copy of the :class:`Bbox`, shrunk so that it is as
-        large as it can be while having the desired aspect ratio,
-        *box_aspect*.  If the box coordinates are relative---that
-        is, fractions of a larger box such as a figure---then the
-        physical aspect ratio of that figure is specified with
-        *fig_aspect*, so that *box_aspect* can also be given as a
-        ratio of the absolute dimensions, not the relative dimensions.
-        """
         if box_aspect <= 0 or fig_aspect <= 0:
             raise ValueError("'box_aspect' and 'fig_aspect' must be positive")
         if container is None:
@@ -603,10 +340,6 @@ class BboxBase(TransformNode):
                      self._points[0] + (W, H)])
 
     def splitx(self, *args):
-        """
-        Return a list of new `Bbox` objects formed by splitting the original
-        one with vertical lines at fractional positions given by *args*.
-        """
         xf = [0, *args, 1]
         x0, y0, x1, y1 = self.extents
         w = x1 - x0
@@ -614,10 +347,6 @@ class BboxBase(TransformNode):
                 for xf0, xf1 in zip(xf[:-1], xf[1:])]
 
     def splity(self, *args):
-        """
-        Return a list of new `Bbox` objects formed by splitting the original
-        one with horizontal lines at fractional positions given by *args*.
-        """
         yf = [0, *args, 1]
         x0, y0, x1, y1 = self.extents
         h = y1 - y0
@@ -625,14 +354,6 @@ class BboxBase(TransformNode):
                 for yf0, yf1 in zip(yf[:-1], yf[1:])]
 
     def count_contains(self, vertices):
-        """
-        Count the number of vertices contained in the :class:`Bbox`.
-        Any vertices with a non-finite x or y value are ignored.
-
-        Parameters
-        ----------
-        vertices : Nx2 Numpy array.
-        """
         if len(vertices) == 0:
             return 0
         vertices = np.asarray(vertices)
@@ -641,21 +362,10 @@ class BboxBase(TransformNode):
                      (vertices < self.max)).all(axis=1).sum())
 
     def count_overlaps(self, bboxes):
-        """
-        Count the number of bounding boxes that overlap this one.
-
-        Parameters
-        ----------
-        bboxes : sequence of :class:`BboxBase` objects
-        """
         return count_bboxes_overlapping_bbox(
             self, np.atleast_3d([np.array(x) for x in bboxes]))
 
     def expanded(self, sw, sh):
-        """
-        Construct a `Bbox` by expanding this one around its center by the
-        factors *sw* and *sh*.
-        """
         width = self.width
         height = self.height
         deltaw = (sw * width - width) / 2.0
@@ -664,30 +374,17 @@ class BboxBase(TransformNode):
         return Bbox(self._points + a)
 
     def padded(self, p):
-        """Construct a `Bbox` by padding this one on all four sides by *p*."""
         points = self.get_points()
         return Bbox(points + [[-p, -p], [p, p]])
 
     def translated(self, tx, ty):
-        """Construct a `Bbox` by translating this one by *tx* and *ty*."""
         return Bbox(self._points + (tx, ty))
 
     def corners(self):
-        """
-        Return the corners of this rectangle as an array of points.
-
-        Specifically, this returns the array
-        ``[[x0, y0], [x0, y1], [x1, y0], [x1, y1]]``.
-        """
         (x0, y0), (x1, y1) = self.get_points()
         return np.array([[x0, y0], [x0, y1], [x1, y0], [x1, y1]])
 
     def rotated(self, radians):
-        """
-        Return a new bounding box that bounds a rotated version of
-        this bounding box by the given radians.  The new bounding box
-        is still aligned with the axes, of course.
-        """
         corners = self.corners()
         corners_rotated = Affine2D().rotate(radians).transform(corners)
         bbox = Bbox.unit()
@@ -696,7 +393,6 @@ class BboxBase(TransformNode):
 
     @staticmethod
     def union(bboxes):
-        """Return a `Bbox` that contains all of the given *bboxes*."""
         if not len(bboxes):
             raise ValueError("'bboxes' cannot be empty")
         x0 = np.min([bbox.xmin for bbox in bboxes])
@@ -707,10 +403,6 @@ class BboxBase(TransformNode):
 
     @staticmethod
     def intersection(bbox1, bbox2):
-        """
-        Return the intersection of *bbox1* and *bbox2* if they intersect, or
-        None if they don't.
-        """
         x0 = np.maximum(bbox1.xmin, bbox2.xmin)
         x1 = np.minimum(bbox1.xmax, bbox2.xmax)
         y0 = np.maximum(bbox1.ymin, bbox2.ymin)
@@ -719,23 +411,8 @@ class BboxBase(TransformNode):
 
 
 class Bbox(BboxBase):
-    """
-    A mutable bounding box.
-    """
 
     def __init__(self, points, **kwargs):
-        """
-        Parameters
-        ----------
-        points : ndarray
-            A 2x2 numpy array of the form ``[[x0, y0], [x1, y1]]``.
-
-        Notes
-        -----
-        If you need to create a :class:`Bbox` object from another form
-        of data, consider the static methods :meth:`unit`,
-        :meth:`from_bounds` and :meth:`from_extents`.
-        """
         BboxBase.__init__(self, **kwargs)
         points = np.asarray(points, float)
         if points.shape != (2, 2):
@@ -744,9 +421,6 @@ class Bbox(BboxBase):
         self._points = points
         self._minpos = np.array([np.inf, np.inf])
         self._ignore = True
-        # it is helpful in some contexts to know if the bbox is a
-        # default or has been mutated; we store the orig points to
-        # support the mutated methods
         self._points_orig = self._points.copy()
     if DEBUG:
         ___init__ = __init__
@@ -761,38 +435,18 @@ class Bbox(BboxBase):
 
     @staticmethod
     def unit():
-        """
-        (staticmethod) Create a new unit :class:`Bbox` from (0, 0) to
-        (1, 1).
-        """
         return Bbox(np.array([[0.0, 0.0], [1.0, 1.0]], float))
 
     @staticmethod
     def null():
-        """
-        (staticmethod) Create a new null :class:`Bbox` from (inf, inf) to
-        (-inf, -inf).
-        """
         return Bbox(np.array([[np.inf, np.inf], [-np.inf, -np.inf]], float))
 
     @staticmethod
     def from_bounds(x0, y0, width, height):
-        """
-        (staticmethod) Create a new :class:`Bbox` from *x0*, *y0*,
-        *width* and *height*.
-
-        *width* and *height* may be negative.
-        """
         return Bbox.from_extents(x0, y0, x0 + width, y0 + height)
 
     @staticmethod
     def from_extents(*args):
-        """
-        (staticmethod) Create a new Bbox from *left*, *bottom*,
-        *right* and *top*.
-
-        The *y*-axis increases upwards.
-        """
         points = np.array(args, dtype=float).reshape(2, 2)
         return Bbox(points)
 
@@ -808,37 +462,9 @@ class Bbox(BboxBase):
         return 'Bbox([[{0.x0}, {0.y0}], [{0.x1}, {0.y1}]])'.format(self)
 
     def ignore(self, value):
-        """
-        Set whether the existing bounds of the box should be ignored
-        by subsequent calls to :meth:`update_from_data_xy`.
-
-        value : bool
-           - When ``True``, subsequent calls to :meth:`update_from_data_xy`
-             will ignore the existing bounds of the :class:`Bbox`.
-
-           - When ``False``, subsequent calls to :meth:`update_from_data_xy`
-             will include the existing bounds of the :class:`Bbox`.
-        """
         self._ignore = value
 
     def update_from_path(self, path, ignore=None, updatex=True, updatey=True):
-        """
-        Update the bounds of the :class:`Bbox` based on the passed in
-        data.  After updating, the bounds will have positive *width*
-        and *height*; *x0* and *y0* will be the minimal values.
-
-        Parameters
-        ----------
-        path : :class:`~matplotlib.path.Path`
-
-        ignore : bool, optional
-           - when ``True``, ignore the existing bounds of the :class:`Bbox`.
-           - when ``False``, include the existing bounds of the :class:`Bbox`.
-           - when ``None``, use the last value passed to :meth:`ignore`.
-
-        updatex, updatey : bool, optional
-            When ``True``, update the x/y values.
-        """
         if ignore is None:
             ignore = self._ignore
 
@@ -858,24 +484,6 @@ class Bbox(BboxBase):
                 self._minpos[1] = minpos[1]
 
     def update_from_data_xy(self, xy, ignore=None, updatex=True, updatey=True):
-        """
-        Update the bounds of the :class:`Bbox` based on the passed in
-        data.  After updating, the bounds will have positive *width*
-        and *height*; *x0* and *y0* will be the minimal values.
-
-        Parameters
-        ----------
-        xy : ndarray
-            A numpy array of 2D points.
-
-        ignore : bool, optional
-           - When ``True``, ignore the existing bounds of the :class:`Bbox`.
-           - When ``False``, include the existing bounds of the :class:`Bbox`.
-           - When ``None``, use the last value passed to :meth:`ignore`.
-
-        updatex, updatey : bool, optional
-            When ``True``, update the x/y values.
-        """
         if len(xy) == 0:
             return
 
@@ -944,61 +552,33 @@ class Bbox(BboxBase):
         return self._minpos[1]
 
     def get_points(self):
-        """
-        Get the points of the bounding box directly as a numpy array
-        of the form: ``[[x0, y0], [x1, y1]]``.
-        """
         self._invalid = 0
         return self._points
 
     def set_points(self, points):
-        """
-        Set the points of the bounding box directly from a numpy array
-        of the form: ``[[x0, y0], [x1, y1]]``.  No error checking is
-        performed, as this method is mainly for internal use.
-        """
         if np.any(self._points != points):
             self._points = points
             self.invalidate()
 
     def set(self, other):
-        """
-        Set this bounding box from the "frozen" bounds of another
-        :class:`Bbox`.
-        """
         if np.any(self._points != other.get_points()):
             self._points = other.get_points()
             self.invalidate()
 
     def mutated(self):
-        'Return whether the bbox has changed since init.'
         return self.mutatedx() or self.mutatedy()
 
     def mutatedx(self):
-        'Return whether the x-limits have changed since init.'
         return (self._points[0, 0] != self._points_orig[0, 0] or
                 self._points[1, 0] != self._points_orig[1, 0])
 
     def mutatedy(self):
-        'Return whether the y-limits have changed since init.'
         return (self._points[0, 1] != self._points_orig[0, 1] or
                 self._points[1, 1] != self._points_orig[1, 1])
 
 
 class TransformedBbox(BboxBase):
-    """
-    A :class:`Bbox` that is automatically transformed by a given
-    transform.  When either the child bounding box or transform
-    changes, the bounds of this bbox will update accordingly.
-    """
     def __init__(self, bbox, transform, **kwargs):
-        """
-        Parameters
-        ----------
-        bbox : :class:`Bbox`
-
-        transform : :class:`Transform`
-        """
         if not bbox.is_bbox:
             raise ValueError("'bbox' is not a bbox")
         if not isinstance(transform, Transform):
@@ -1023,12 +603,8 @@ class TransformedBbox(BboxBase):
                         _indent_str(self._transform)))
 
     def get_points(self):
-        # docstring inherited
         if self._invalid:
             p = self._bbox.get_points()
-            # Transform all four points, then make a new bounding box
-            # from the result, taking care to make the orientation the
-            # same.
             points = self._transform.transform(
                 [[p[0, 0], p[0, 1]],
                  [p[1, 0], p[0, 1]],
@@ -1062,32 +638,7 @@ class TransformedBbox(BboxBase):
 
 
 class LockableBbox(BboxBase):
-    """
-    A :class:`Bbox` where some elements may be locked at certain values.
-
-    When the child bounding box changes, the bounds of this bbox will update
-    accordingly with the exception of the locked elements.
-    """
     def __init__(self, bbox, x0=None, y0=None, x1=None, y1=None, **kwargs):
-        """
-        Parameters
-        ----------
-        bbox : Bbox
-            The child bounding box to wrap.
-
-        x0 : float or None
-            The locked value for x0, or None to leave unlocked.
-
-        y0 : float or None
-            The locked value for y0, or None to leave unlocked.
-
-        x1 : float or None
-            The locked value for x1, or None to leave unlocked.
-
-        y1 : float or None
-            The locked value for y1, or None to leave unlocked.
-
-        """
         if not bbox.is_bbox:
             raise ValueError("'bbox' is not a bbox")
 
@@ -1108,7 +659,6 @@ class LockableBbox(BboxBase):
                         _indent_str(self._locked_points)))
 
     def get_points(self):
-        # docstring inherited
         if self._invalid:
             points = self._bbox.get_points()
             self._points = np.where(self._locked_points.mask,
@@ -1127,9 +677,6 @@ class LockableBbox(BboxBase):
 
     @property
     def locked_x0(self):
-        """
-        float or None: The value used for the locked x0.
-        """
         if self._locked_points.mask[0, 0]:
             return None
         else:
@@ -1143,9 +690,6 @@ class LockableBbox(BboxBase):
 
     @property
     def locked_y0(self):
-        """
-        float or None: The value used for the locked y0.
-        """
         if self._locked_points.mask[0, 1]:
             return None
         else:
@@ -1159,9 +703,6 @@ class LockableBbox(BboxBase):
 
     @property
     def locked_x1(self):
-        """
-        float or None: The value used for the locked x1.
-        """
         if self._locked_points.mask[1, 0]:
             return None
         else:
@@ -1175,9 +716,6 @@ class LockableBbox(BboxBase):
 
     @property
     def locked_y1(self):
-        """
-        float or None: The value used for the locked y1.
-        """
         if self._locked_points.mask[1, 1]:
             return None
         else:
@@ -1191,30 +729,6 @@ class LockableBbox(BboxBase):
 
 
 class Transform(TransformNode):
-    """
-    The base class of all :class:`TransformNode` instances that
-    actually perform a transformation.
-
-    All non-affine transformations should be subclasses of this class.
-    New affine transformations should be subclasses of
-    :class:`Affine2D`.
-
-    Subclasses of this class should override the following members (at
-    minimum):
-
-      - :attr:`input_dims`
-      - :attr:`output_dims`
-      - :meth:`transform`
-      - :attr:`is_separable`
-      - :attr:`has_inverse`
-      - :meth:`inverted` (if :attr:`has_inverse` is True)
-
-    If the transform needs to do something non-standard with
-    :class:`matplotlib.path.Path` objects, such as adding curves
-    where there were once line segments, it should override:
-
-      - :meth:`transform_path`
-    """
     input_dims = None
     """
     The number of input dimensions of this transform.
@@ -1234,117 +748,41 @@ class Transform(TransformNode):
     """True if this transform is separable in the x- and y- dimensions."""
 
     def __add__(self, other):
-        """
-        Composes two transforms together such that *self* is followed
-        by *other*.
-        """
         if isinstance(other, Transform):
             return composite_transform_factory(self, other)
         raise TypeError(
             "Can not add Transform to object of type '%s'" % type(other))
 
     def __radd__(self, other):
-        """
-        Composes two transforms together such that *self* is followed
-        by *other*.
-        """
         if isinstance(other, Transform):
             return composite_transform_factory(other, self)
         raise TypeError(
             "Can not add Transform to object of type '%s'" % type(other))
 
-    # Equality is based on object identity for `Transform`s (so we don't
-    # override `__eq__`), but some subclasses, such as TransformWrapper &
-    # AffineBase, override this behavior.
 
     def _iter_break_from_left_to_right(self):
-        """
-        Returns an iterator breaking down this transform stack from left to
-        right recursively. If self == ((A, N), A) then the result will be an
-        iterator which yields I : ((A, N), A), followed by A : (N, A),
-        followed by (A, N) : (A), but not ((A, N), A) : I.
-
-        This is equivalent to flattening the stack then yielding
-        ``flat_stack[:i], flat_stack[i:]`` where i=0..(n-1).
-
-        """
         yield IdentityTransform(), self
 
     @property
     def depth(self):
-        """
-        Returns the number of transforms which have been chained
-        together to form this Transform instance.
-
-        .. note::
-
-            For the special case of a Composite transform, the maximum depth
-            of the two is returned.
-
-        """
         return 1
 
     def contains_branch(self, other):
-        """
-        Return whether the given transform is a sub-tree of this transform.
-
-        This routine uses transform equality to identify sub-trees, therefore
-        in many situations it is object id which will be used.
-
-        For the case where the given transform represents the whole
-        of this transform, returns True.
-
-        """
         if self.depth < other.depth:
             return False
 
-        # check that a subtree is equal to other (starting from self)
         for _, sub_tree in self._iter_break_from_left_to_right():
             if sub_tree == other:
                 return True
         return False
 
     def contains_branch_seperately(self, other_transform):
-        """
-        Returns whether the given branch is a sub-tree of this transform on
-        each separate dimension.
-
-        A common use for this method is to identify if a transform is a blended
-        transform containing an axes' data transform. e.g.::
-
-            x_isdata, y_isdata = trans.contains_branch_seperately(ax.transData)
-
-        """
         if self.output_dims != 2:
             raise ValueError('contains_branch_seperately only supports '
                              'transforms with 2 output dimensions')
-        # for a non-blended transform each separate dimension is the same, so
-        # just return the appropriate shape.
         return [self.contains_branch(other_transform)] * 2
 
     def __sub__(self, other):
-        """
-        Returns a transform stack which goes all the way down self's transform
-        stack, and then ascends back up other's stack. If it can, this is
-        optimised::
-
-            # normally
-            A - B == a + b.inverted()
-
-            # sometimes, when A contains the tree B there is no need to
-            # descend all the way down to the base of A (via B), instead we
-            # can just stop at B.
-
-            (A + B) - (B)^-1 == A
-
-            # similarly, when B contains tree A, we can avoid descending A at
-            # all, basically:
-            A - (A + B) == ((B + A) - A).inverted() or B^-1
-
-        For clarity, the result of ``(A + B) - B + B == (A + B)``.
-
-        """
-        # we only know how to do this operation if other is a Transform.
         if not isinstance(other, Transform):
             return NotImplemented
 
@@ -1360,7 +798,6 @@ class Transform(TransformNode):
                         "includes a non-invertible component")
                 return remainder.inverted()
 
-        # if we have got this far, then there was no shortcut possible
         if other.has_inverse:
             return self + other.inverted()
         else:
@@ -1369,33 +806,17 @@ class Transform(TransformNode):
                              'shortcut possible.')
 
     def __array__(self, *args, **kwargs):
-        """
-        Array interface to get at this Transform's affine matrix.
-        """
         return self.get_affine().get_matrix()
 
     def transform(self, values):
-        """
-        Performs the transformation on the given array of values.
-
-        Accepts a numpy array of shape (N x :attr:`input_dims`) and
-        returns a numpy array of shape (N x :attr:`output_dims`).
-
-        Alternatively, accepts a numpy array of length :attr:`input_dims`
-        and returns a numpy array of length :attr:`output_dims`.
-        """
-        # Ensure that values is a 2d array (but remember whether
-        # we started with a 1d or 2d array).
         values = np.asanyarray(values)
         ndim = values.ndim
         values = values.reshape((-1, self.input_dims))
 
-        # Transform the values
         res = self.transform_affine(self.transform_non_affine(values))
 
-        # Convert the result back to the shape of the input values.
         if ndim == 0:
-            assert not np.ma.is_masked(res)  # just to be on the safe side
+            assert not np.ma.is_masked(res)
             return res[0, 0]
         if ndim == 1:
             return res.reshape(-1)
@@ -1406,140 +827,36 @@ class Transform(TransformNode):
             "or ({dims}).".format(dims=self.input_dims))
 
     def transform_affine(self, values):
-        """
-        Performs only the affine part of this transformation on the
-        given array of values.
-
-        ``transform(values)`` is always equivalent to
-        ``transform_affine(transform_non_affine(values))``.
-
-        In non-affine transformations, this is generally a no-op.  In
-        affine transformations, this is equivalent to
-        ``transform(values)``.
-
-        Accepts a numpy array of shape (N x :attr:`input_dims`) and
-        returns a numpy array of shape (N x :attr:`output_dims`).
-
-        Alternatively, accepts a numpy array of length :attr:`input_dims`
-        and returns a numpy array of length :attr:`output_dims`.
-        """
         return self.get_affine().transform(values)
 
     def transform_non_affine(self, values):
-        """
-        Performs only the non-affine part of the transformation.
-
-        ``transform(values)`` is always equivalent to
-        ``transform_affine(transform_non_affine(values))``.
-
-        In non-affine transformations, this is generally equivalent to
-        ``transform(values)``.  In affine transformations, this is
-        always a no-op.
-
-        Accepts a numpy array of shape (N x :attr:`input_dims`) and
-        returns a numpy array of shape (N x :attr:`output_dims`).
-
-        Alternatively, accepts a numpy array of length :attr:`input_dims`
-        and returns a numpy array of length :attr:`output_dims`.
-        """
         return values
 
     def transform_bbox(self, bbox):
-        """
-        Transform the given bounding box.
-
-        Note, for smarter transforms including caching (a common
-        requirement for matplotlib figures), see :class:`TransformedBbox`.
-        """
         return Bbox(self.transform(bbox.get_points()))
 
     def get_affine(self):
-        """
-        Get the affine part of this transform.
-        """
         return IdentityTransform()
 
     def get_matrix(self):
-        """
-        Get the Affine transformation array for the affine part
-        of this transform.
-
-        """
         return self.get_affine().get_matrix()
 
     def transform_point(self, point):
-        """
-        A convenience function that returns the transformed copy of a
-        single point.
-
-        The point is given as a sequence of length :attr:`input_dims`.
-        The transformed point is returned as a sequence of length
-        :attr:`output_dims`.
-        """
         if len(point) != self.input_dims:
             raise ValueError("The length of 'point' must be 'self.input_dims'")
         return self.transform(np.asarray([point]))[0]
 
     def transform_path(self, path):
-        """
-        Returns a transformed path.
-
-        *path*: a :class:`~matplotlib.path.Path` instance.
-
-        In some cases, this transform may insert curves into the path
-        that began as line segments.
-        """
         return self.transform_path_affine(self.transform_path_non_affine(path))
 
     def transform_path_affine(self, path):
-        """
-        Returns a path, transformed only by the affine part of
-        this transform.
-
-        *path*: a :class:`~matplotlib.path.Path` instance.
-
-        ``transform_path(path)`` is equivalent to
-        ``transform_path_affine(transform_path_non_affine(values))``.
-        """
         return self.get_affine().transform_path_affine(path)
 
     def transform_path_non_affine(self, path):
-        """
-        Returns a path, transformed only by the non-affine
-        part of this transform.
-
-        *path*: a :class:`~matplotlib.path.Path` instance.
-
-        ``transform_path(path)`` is equivalent to
-        ``transform_path_affine(transform_path_non_affine(values))``.
-        """
         x = self.transform_non_affine(path.vertices)
         return Path._fast_from_codes_and_verts(x, path.codes, path)
 
     def transform_angles(self, angles, pts, radians=False, pushoff=1e-5):
-        """
-        Transforms a set of angles anchored at specific locations.
-
-        Parameters
-        ----------
-        angles : (N,) array-like
-            The angles to transform.
-        pts : (N, 2) array-like
-            The points where the angles are anchored.
-        radians : bool, default: False
-            Whether *angles* are radians or degrees.
-        pushoff : float
-            For each point in *pts* and angle in *angles*, the transformed
-            angle is computed by transforming a segment of length *pushoff*
-            starting at that point and making that angle relative to the
-            horizontal axis, and measuring the angle between the horizontal
-            axis and the transformed segment.
-
-        Returns
-        -------
-        transformed_angles : (N,) array
-        """
-        # Must be 2D
         if self.input_dims != 2 or self.output_dims != 2:
             raise NotImplementedError('Only defined in 2D')
 
@@ -1550,61 +867,30 @@ class Transform(TransformNode):
             raise ValueError("'angles' must be a column vector and have same "
                              "number of rows as 'pts'")
 
-        # Convert to radians if desired
         if not radians:
             angles = angles / 180.0 * np.pi
 
-        # Move a short distance away
         pts2 = pts + pushoff * np.c_[np.cos(angles), np.sin(angles)]
 
-        # Transform both sets of points
         tpts = self.transform(pts)
         tpts2 = self.transform(pts2)
 
-        # Calculate transformed angles
         d = tpts2 - tpts
         a = np.arctan2(d[:, 1], d[:, 0])
 
-        # Convert back to degrees if desired
         if not radians:
             a = np.rad2deg(a)
 
         return a
 
     def inverted(self):
-        """
-        Return the corresponding inverse transformation.
-
-        The return value of this method should be treated as
-        temporary.  An update to *self* does not cause a corresponding
-        update to its inverted copy.
-
-        ``x === self.inverted().transform(self.transform(x))``
-        """
         raise NotImplementedError()
 
 
 class TransformWrapper(Transform):
-    """
-    A helper class that holds a single child transform and acts
-    equivalently to it.
-
-    This is useful if a node of the transform tree must be replaced at
-    run time with a transform of a different type.  This class allows
-    that replacement to correctly trigger invalidation.
-
-    Note that :class:`TransformWrapper` instances must have the same
-    input and output dimensions during their entire lifetime, so the
-    child transform may only be replaced with another child transform
-    of the same dimensions.
-    """
     pass_through = True
 
     def __init__(self, child):
-        """
-        *child*: A class:`Transform` instance.  This child may later
-        be replaced with :meth:`set`.
-        """
         if not isinstance(child, Transform):
             raise ValueError("'child' must be an instance of "
                              "'matplotlib.transform.Transform'")
@@ -1628,7 +914,6 @@ class TransformWrapper(Transform):
                         _indent_str(self._child)))
 
     def frozen(self):
-        # docstring inherited
         return self._child.frozen()
 
     def _set(self, child):
@@ -1644,17 +929,8 @@ class TransformWrapper(Transform):
         self.inverted = child.inverted
         self.get_matrix = child.get_matrix
 
-        # note we do not wrap other properties here since the transform's
-        # child can be changed with WrappedTransform.set and so checking
-        # is_affine and other such properties may be dangerous.
 
     def set(self, child):
-        """
-        Replace the current child of this transform with another one.
-
-        The new child must have the same number of input and output
-        dimensions as the current child.
-        """
         if (child.input_dims != self.input_dims or
                 child.output_dims != self.output_dims):
             raise ValueError(
@@ -1674,10 +950,6 @@ class TransformWrapper(Transform):
 
 
 class AffineBase(Transform):
-    """
-    The base class of all affine transformations of any number of
-    dimensions.
-    """
     is_affine = True
 
     def __init__(self, *args, **kwargs):
@@ -1685,7 +957,6 @@ class AffineBase(Transform):
         self._inverted = None
 
     def __array__(self, *args, **kwargs):
-        # optimises the access of the transform matrix vs the superclass
         return self.get_matrix()
 
     def __eq__(self, other):
@@ -1694,59 +965,36 @@ class AffineBase(Transform):
         return NotImplemented
 
     def transform(self, values):
-        # docstring inherited
         return self.transform_affine(values)
 
     def transform_affine(self, values):
-        # docstring inherited
         raise NotImplementedError('Affine subclasses should override this '
                                   'method.')
 
     def transform_non_affine(self, points):
-        # docstring inherited
         return points
 
     def transform_path(self, path):
-        # docstring inherited
         return self.transform_path_affine(path)
 
     def transform_path_affine(self, path):
-        # docstring inherited
         return Path(self.transform_affine(path.vertices),
                     path.codes, path._interpolation_steps)
 
     def transform_path_non_affine(self, path):
-        # docstring inherited
         return path
 
     def get_affine(self):
-        # docstring inherited
         return self
 
 
 class Affine2DBase(AffineBase):
-    """
-    The base class of all 2D affine transformations.
-
-    2D affine transformations are performed using a 3x3 numpy array::
-
-        a c e
-        b d f
-        0 0 1
-
-    This class provides the read-only interface.  For a mutable 2D
-    affine transformation, use :class:`Affine2D`.
-
-    Subclasses of this class will generally only need to override a
-    constructor and :meth:`get_matrix` that generates a custom 3x3 matrix.
-    """
     has_inverse = True
 
     input_dims = 2
     output_dims = 2
 
     def frozen(self):
-        # docstring inherited
         return Affine2D(self.get_matrix().copy())
 
     @property
@@ -1755,22 +1003,11 @@ class Affine2DBase(AffineBase):
         return mtx[0, 1] == mtx[1, 0] == 0.0
 
     def to_values(self):
-        """
-        Return the values of the matrix as an ``(a, b, c, d, e, f)`` tuple.
-        """
         mtx = self.get_matrix()
         return tuple(mtx[:2].swapaxes(0, 1).flat)
 
     @staticmethod
     def matrix_from_values(a, b, c, d, e, f):
-        """
-        (staticmethod) Create a new transformation matrix as a 3x3
-        numpy array of the form::
-
-          a c e
-          b d f
-          0 0 1
-        """
         return np.array([[a, c, e], [b, d, f], [0.0, 0.0, 1.0]], float)
 
     def transform_affine(self, points):
@@ -1781,7 +1018,6 @@ class Affine2DBase(AffineBase):
         return affine_transform(points, mtx)
 
     def transform_point(self, point):
-        # docstring inherited
         mtx = self.get_matrix()
         return affine_transform([point], mtx)[0]
 
@@ -1789,10 +1025,6 @@ class Affine2DBase(AffineBase):
         _transform_affine = transform_affine
 
         def transform_affine(self, points):
-            # docstring inherited
-            # The major speed trap here is just converting to the
-            # points to an array in the first place.  If we can use
-            # more arrays upstream, that should help here.
             if not isinstance(points, (np.ma.MaskedArray, np.ndarray)):
                 cbook._warn_external(
                     f'A non-numpy array of type {type(points)} was passed in '
@@ -1800,7 +1032,6 @@ class Affine2DBase(AffineBase):
             return self._transform_affine(points)
 
     def inverted(self):
-        # docstring inherited
         if self._inverted is None or self._invalid:
             mtx = self.get_matrix()
             shorthand_name = None
@@ -1812,23 +1043,10 @@ class Affine2DBase(AffineBase):
 
 
 class Affine2D(Affine2DBase):
-    """
-    A mutable 2D affine transformation.
-    """
 
     def __init__(self, matrix=None, **kwargs):
-        """
-        Initialize an Affine transform from a 3x3 numpy float array::
-
-          a c e
-          b d f
-          0 0 1
-
-        If *matrix* is None, initialize with the identity transform.
-        """
         Affine2DBase.__init__(self, **kwargs)
         if matrix is None:
-            # A bit faster than np.identity(3).
             matrix = IdentityTransform._mtx.copy()
         self._mtx = matrix
         self._invalid = 0
@@ -1841,50 +1059,18 @@ class Affine2D(Affine2DBase):
 
     @staticmethod
     def from_values(a, b, c, d, e, f):
-        """
-        (staticmethod) Create a new Affine2D instance from the given
-        values::
-
-          a c e
-          b d f
-          0 0 1
-
-        .
-        """
         return Affine2D(
             np.array([a, c, e, b, d, f, 0.0, 0.0, 1.0], float).reshape((3, 3)))
 
     def get_matrix(self):
-        """
-        Get the underlying transformation matrix as a 3x3 numpy array::
-
-          a c e
-          b d f
-          0 0 1
-
-        .
-        """
         self._invalid = 0
         return self._mtx
 
     def set_matrix(self, mtx):
-        """
-        Set the underlying transformation matrix from a 3x3 numpy array::
-
-          a c e
-          b d f
-          0 0 1
-
-        .
-        """
         self._mtx = mtx
         self.invalidate()
 
     def set(self, other):
-        """
-        Set this transformation from the frozen copy of another
-        :class:`Affine2DBase` object.
-        """
         if not isinstance(other, Affine2DBase):
             raise ValueError("'other' must be an instance of "
                              "'matplotlib.transform.Affine2DBase'")
@@ -1893,32 +1079,14 @@ class Affine2D(Affine2DBase):
 
     @staticmethod
     def identity():
-        """
-        (staticmethod) Return a new :class:`Affine2D` object that is
-        the identity transform.
-
-        Unless this transform will be mutated later on, consider using
-        the faster :class:`IdentityTransform` class instead.
-        """
         return Affine2D()
 
     def clear(self):
-        """
-        Reset the underlying matrix to the identity transform.
-        """
-        # A bit faster than np.identity(3).
         self._mtx = IdentityTransform._mtx.copy()
         self.invalidate()
         return self
 
     def rotate(self, theta):
-        """
-        Add a rotation (in radians) to this transform in place.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         a = np.cos(theta)
         b = np.sin(theta)
         rotate_mtx = np.array([[a, -b, 0.0], [b, a, 0.0], [0.0, 0.0, 1.0]],
@@ -1928,45 +1096,16 @@ class Affine2D(Affine2DBase):
         return self
 
     def rotate_deg(self, degrees):
-        """
-        Add a rotation (in degrees) to this transform in place.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         return self.rotate(np.deg2rad(degrees))
 
     def rotate_around(self, x, y, theta):
-        """
-        Add a rotation (in radians) around the point (x, y) in place.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         return self.translate(-x, -y).rotate(theta).translate(x, y)
 
     def rotate_deg_around(self, x, y, degrees):
-        """
-        Add a rotation (in degrees) around the point (x, y) in place.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
-        # Cast to float to avoid wraparound issues with uint8's
         x, y = float(x), float(y)
         return self.translate(-x, -y).rotate_deg(degrees).translate(x, y)
 
     def translate(self, tx, ty):
-        """
-        Adds a translation in place.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         translate_mtx = np.array(
             [[1.0, 0.0, tx], [0.0, 1.0, ty], [0.0, 0.0, 1.0]], float)
         self._mtx = np.dot(translate_mtx, self._mtx)
@@ -1974,16 +1113,6 @@ class Affine2D(Affine2DBase):
         return self
 
     def scale(self, sx, sy=None):
-        """
-        Adds a scale in place.
-
-        If *sy* is None, the same scale is applied in both the *x*- and
-        *y*-directions.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         if sy is None:
             sy = sx
         scale_mtx = np.array(
@@ -1993,16 +1122,6 @@ class Affine2D(Affine2DBase):
         return self
 
     def skew(self, xShear, yShear):
-        """
-        Adds a skew in place.
-
-        *xShear* and *yShear* are the shear angles along the *x*- and
-        *y*-axes, respectively, in radians.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         rotX = np.tan(xShear)
         rotY = np.tan(yShear)
         skew_mtx = np.array(
@@ -2012,28 +1131,13 @@ class Affine2D(Affine2DBase):
         return self
 
     def skew_deg(self, xShear, yShear):
-        """
-        Adds a skew in place.
-
-        *xShear* and *yShear* are the shear angles along the *x*- and
-        *y*-axes, respectively, in degrees.
-
-        Returns *self*, so this method can easily be chained with more
-        calls to :meth:`rotate`, :meth:`rotate_deg`, :meth:`translate`
-        and :meth:`scale`.
-        """
         return self.skew(np.deg2rad(xShear), np.deg2rad(yShear))
 
 
 class IdentityTransform(Affine2DBase):
-    """
-    A special class that does one thing, the identity transform, in a
-    fast way.
-    """
     _mtx = np.identity(3)
 
     def frozen(self):
-        # docstring inherited
         return self
 
     def __str__(self):
@@ -2041,67 +1145,40 @@ class IdentityTransform(Affine2DBase):
                 .format(type(self).__name__))
 
     def get_matrix(self):
-        # docstring inherited
         return self._mtx
 
     def transform(self, points):
-        # docstring inherited
         return np.asanyarray(points)
 
     def transform_affine(self, points):
-        # docstring inherited
         return np.asanyarray(points)
 
     def transform_non_affine(self, points):
-        # docstring inherited
         return np.asanyarray(points)
 
     def transform_path(self, path):
-        # docstring inherited
         return path
 
     def transform_path_affine(self, path):
-        # docstring inherited
         return path
 
     def transform_path_non_affine(self, path):
-        # docstring inherited
         return path
 
     def get_affine(self):
-        # docstring inherited
         return self
 
     def inverted(self):
-        # docstring inherited
         return self
 
 
 class BlendedGenericTransform(Transform):
-    """
-    A "blended" transform uses one transform for the *x*-direction, and
-    another transform for the *y*-direction.
-
-    This "generic" version can handle any given child transform in the
-    *x*- and *y*-directions.
-    """
     input_dims = 2
     output_dims = 2
     is_separable = True
     pass_through = True
 
     def __init__(self, x_transform, y_transform, **kwargs):
-        """
-        Create a new "blended" transform using *x_transform* to
-        transform the *x*-axis and *y_transform* to transform the
-        *y*-axis.
-
-        You will generally not call this constructor directly but use
-        the :func:`blended_transform_factory` function instead, which
-        can determine automatically which kind of blended transform to
-        create.
-        """
-        # Here we ask: "Does it blend?"
 
         Transform.__init__(self, **kwargs)
         self._x = x_transform
@@ -2110,7 +1187,6 @@ class BlendedGenericTransform(Transform):
         self._affine = None
 
     def __eq__(self, other):
-        # Note, this is an exact copy of BlendedAffine2D.__eq__
         if isinstance(other, (BlendedAffine2D, BlendedGenericTransform)):
             return (self._x == other._x) and (self._y == other._y)
         elif self._x == self._y:
@@ -2119,7 +1195,6 @@ class BlendedGenericTransform(Transform):
             return NotImplemented
 
     def contains_branch_seperately(self, transform):
-        # Note, this is an exact copy of BlendedAffine2D.contains_branch_seperately
         return self._x.contains_branch(transform), self._y.contains_branch(transform)
 
     @property
@@ -2127,7 +1202,6 @@ class BlendedGenericTransform(Transform):
         return max(self._x.depth, self._y.depth)
 
     def contains_branch(self, other):
-        # a blended transform cannot possibly contain a branch from two different transforms.
         return False
 
     is_affine = property(lambda self: self._x.is_affine and self._y.is_affine)
@@ -2135,7 +1209,6 @@ class BlendedGenericTransform(Transform):
         lambda self: self._x.has_inverse and self._y.has_inverse)
 
     def frozen(self):
-        # docstring inherited
         return blended_transform_factory(self._x.frozen(), self._y.frozen())
 
     def __str__(self):
@@ -2147,7 +1220,6 @@ class BlendedGenericTransform(Transform):
                         _indent_str(self._y)))
 
     def transform_non_affine(self, points):
-        # docstring inherited
         if self._x.is_affine and self._y.is_affine:
             return points
         x = self._x
@@ -2175,20 +1247,15 @@ class BlendedGenericTransform(Transform):
             return np.concatenate((x_points, y_points), 1)
 
     def inverted(self):
-        # docstring inherited
         return BlendedGenericTransform(self._x.inverted(), self._y.inverted())
 
     def get_affine(self):
-        # docstring inherited
         if self._invalid or self._affine is None:
             if self._x == self._y:
                 self._affine = self._x.get_affine()
             else:
                 x_mtx = self._x.get_affine().get_matrix()
                 y_mtx = self._y.get_affine().get_matrix()
-                # This works because we already know the transforms are
-                # separable, though normally one would want to set b and
-                # c to zero.
                 mtx = np.vstack((x_mtx[0], y_mtx[1], [0.0, 0.0, 1.0]))
                 self._affine = Affine2D(mtx)
             self._invalid = 0
@@ -2196,29 +1263,9 @@ class BlendedGenericTransform(Transform):
 
 
 class BlendedAffine2D(Affine2DBase):
-    """
-    A "blended" transform uses one transform for the *x*-direction, and
-    another transform for the *y*-direction.
-
-    This version is an optimization for the case where both child
-    transforms are of type :class:`Affine2DBase`.
-    """
     is_separable = True
 
     def __init__(self, x_transform, y_transform, **kwargs):
-        """
-        Create a new "blended" transform using *x_transform* to
-        transform the *x*-axis and *y_transform* to transform the
-        *y*-axis.
-
-        Both *x_transform* and *y_transform* must be 2D affine
-        transforms.
-
-        You will generally not call this constructor directly but use
-        the :func:`blended_transform_factory` function instead, which
-        can determine automatically which kind of blended transform to
-        create.
-        """
         is_affine = x_transform.is_affine and y_transform.is_affine
         is_separable = x_transform.is_separable and y_transform.is_separable
         is_correct = is_affine and is_separable
@@ -2235,7 +1282,6 @@ class BlendedAffine2D(Affine2DBase):
         self._mtx = None
 
     def __eq__(self, other):
-        # Note, this is an exact copy of BlendedGenericTransform.__eq__
         if isinstance(other, (BlendedAffine2D, BlendedGenericTransform)):
             return (self._x == other._x) and (self._y == other._y)
         elif self._x == self._y:
@@ -2244,7 +1290,6 @@ class BlendedAffine2D(Affine2DBase):
             return NotImplemented
 
     def contains_branch_seperately(self, transform):
-        # Note, this is an exact copy of BlendedTransform.contains_branch_seperately
         return self._x.contains_branch(transform), self._y.contains_branch(transform)
 
     def __str__(self):
@@ -2256,16 +1301,12 @@ class BlendedAffine2D(Affine2DBase):
                         _indent_str(self._y)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             if self._x == self._y:
                 self._mtx = self._x.get_matrix()
             else:
                 x_mtx = self._x.get_matrix()
                 y_mtx = self._y.get_matrix()
-                # This works because we already know the transforms are
-                # separable, though normally one would want to set b and
-                # c to zero.
                 self._mtx = np.vstack((x_mtx[0], y_mtx[1], [0.0, 0.0, 1.0]))
             self._inverted = None
             self._invalid = 0
@@ -2273,13 +1314,6 @@ class BlendedAffine2D(Affine2DBase):
 
 
 def blended_transform_factory(x_transform, y_transform):
-    """
-    Create a new "blended" transform using *x_transform* to transform
-    the *x*-axis and *y_transform* to transform the *y*-axis.
-
-    A faster version of the blended transform is returned for the case
-    where both child transforms are affine.
-    """
     if (isinstance(x_transform, Affine2DBase)
         and isinstance(y_transform, Affine2DBase)):
         return BlendedAffine2D(x_transform, y_transform)
@@ -2287,25 +1321,9 @@ def blended_transform_factory(x_transform, y_transform):
 
 
 class CompositeGenericTransform(Transform):
-    """
-    A composite transform formed by applying transform *a* then
-    transform *b*.
-
-    This "generic" version can handle any two arbitrary
-    transformations.
-    """
     pass_through = True
 
     def __init__(self, a, b, **kwargs):
-        """
-        Create a new composite transform that is the result of
-        applying transform *a* then transform *b*.
-
-        You will generally not call this constructor directly but use
-        the :func:`composite_transform_factory` function instead,
-        which can automatically choose the best kind of composite
-        transform instance to create.
-        """
         if a.output_dims != b.input_dims:
             raise ValueError("The output dimension of 'a' must be equal to "
                              "the input dimensions of 'b'")
@@ -2318,7 +1336,6 @@ class CompositeGenericTransform(Transform):
         self.set_children(a, b)
 
     def frozen(self):
-        # docstring inherited
         self._invalid = 0
         frozen = composite_transform_factory(self._a.frozen(), self._b.frozen())
         if not isinstance(frozen, CompositeGenericTransform):
@@ -2326,11 +1343,6 @@ class CompositeGenericTransform(Transform):
         return frozen
 
     def _invalidate_internal(self, value, invalidating_node):
-        # In some cases for a composite transform, an invalidating call to AFFINE_ONLY needs
-        # to be extended to invalidate the NON_AFFINE part too. These cases are when the right
-        # hand transform is non-affine and either:
-        # (a) the left hand transform is non affine
-        # (b) it is the left hand node which has triggered the invalidation
         if value == Transform.INVALID_AFFINE \
             and not self._b.is_affine \
             and (not self._a.is_affine or invalidating_node is self._a):
@@ -2369,11 +1381,9 @@ class CompositeGenericTransform(Transform):
                         _indent_str(self._b)))
 
     def transform_affine(self, points):
-        # docstring inherited
         return self.get_affine().transform(points)
 
     def transform_non_affine(self, points):
-        # docstring inherited
         if self._a.is_affine and self._b.is_affine:
             return points
         elif not self._a.is_affine and self._b.is_affine:
@@ -2383,7 +1393,6 @@ class CompositeGenericTransform(Transform):
                                 self._a.transform(points))
 
     def transform_path_non_affine(self, path):
-        # docstring inherited
         if self._a.is_affine and self._b.is_affine:
             return path
         elif not self._a.is_affine and self._b.is_affine:
@@ -2393,7 +1402,6 @@ class CompositeGenericTransform(Transform):
                                     self._a.transform_path(path))
 
     def get_affine(self):
-        # docstring inherited
         if not self._b.is_affine:
             return self._b.get_affine()
         else:
@@ -2401,29 +1409,11 @@ class CompositeGenericTransform(Transform):
                                 self._a.get_affine().get_matrix()))
 
     def inverted(self):
-        # docstring inherited
         return CompositeGenericTransform(self._b.inverted(), self._a.inverted())
 
 
 class CompositeAffine2D(Affine2DBase):
-    """
-    A composite transform formed by applying transform *a* then transform *b*.
-
-    This version is an optimization that handles the case where both *a*
-    and *b* are 2D affines.
-    """
     def __init__(self, a, b, **kwargs):
-        """
-        Create a new composite transform that is the result of
-        applying transform *a* then transform *b*.
-
-        Both *a* and *b* must be instances of :class:`Affine2DBase`.
-
-        You will generally not call this constructor directly but use
-        the :func:`composite_transform_factory` function instead,
-        which can automatically choose the best kind of composite
-        transform instance to create.
-        """
         if not a.is_affine or not b.is_affine:
             raise ValueError("'a' and 'b' must be affine transforms")
         if a.output_dims != b.input_dims:
@@ -2457,7 +1447,6 @@ class CompositeAffine2D(Affine2DBase):
                         _indent_str(self._b)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             self._mtx = np.dot(
                 self._b.get_matrix(),
@@ -2468,23 +1457,6 @@ class CompositeAffine2D(Affine2DBase):
 
 
 def composite_transform_factory(a, b):
-    """
-    Create a new composite transform that is the result of applying
-    transform a then transform b.
-
-    Shortcut versions of the blended transform are provided for the
-    case where both child transforms are affine, or one or the other
-    is the identity transform.
-
-    Composite transforms may also be created using the '+' operator,
-    e.g.::
-
-      c = a + b
-    """
-    # check to see if any of a or b are IdentityTransforms. We use
-    # isinstance here to guarantee that the transforms will *always*
-    # be IdentityTransforms. Since TransformWrappers are mutable,
-    # use of equality here would be wrong.
     if isinstance(a, IdentityTransform):
         return b
     elif isinstance(b, IdentityTransform):
@@ -2495,17 +1467,9 @@ def composite_transform_factory(a, b):
 
 
 class BboxTransform(Affine2DBase):
-    """
-    :class:`BboxTransform` linearly transforms points from one
-    :class:`Bbox` to another :class:`Bbox`.
-    """
     is_separable = True
 
     def __init__(self, boxin, boxout, **kwargs):
-        """
-        Create a new :class:`BboxTransform` that linearly transforms
-        points from *boxin* to *boxout*.
-        """
         if not boxin.is_bbox or not boxout.is_bbox:
             raise ValueError("'boxin' and 'boxout' must be bbox")
 
@@ -2525,7 +1489,6 @@ class BboxTransform(Affine2DBase):
                         _indent_str(self._boxout)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             inl, inb, inw, inh = self._boxin.bounds
             outl, outb, outw, outh = self._boxout.bounds
@@ -2543,18 +1506,9 @@ class BboxTransform(Affine2DBase):
 
 
 class BboxTransformTo(Affine2DBase):
-    """
-    :class:`BboxTransformTo` is a transformation that linearly
-    transforms points from the unit bounding box to a given
-    :class:`Bbox`.
-    """
     is_separable = True
 
     def __init__(self, boxout, **kwargs):
-        """
-        Create a new :class:`BboxTransformTo` that linearly transforms
-        points from the unit bounding box to *boxout*.
-        """
         if not boxout.is_bbox:
             raise ValueError("'boxout' must be bbox")
 
@@ -2571,7 +1525,6 @@ class BboxTransformTo(Affine2DBase):
                         _indent_str(self._boxout)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             outl, outb, outw, outh = self._boxout.bounds
             if DEBUG and (outw == 0 or outh == 0):
@@ -2586,13 +1539,7 @@ class BboxTransformTo(Affine2DBase):
 
 
 class BboxTransformToMaxOnly(BboxTransformTo):
-    """
-    :class:`BboxTransformTo` is a transformation that linearly
-    transforms points from the unit bounding box to a given
-    :class:`Bbox` with a fixed upper left of (0, 0).
-    """
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             xmax, ymax = self._boxout.max
             if DEBUG and (xmax == 0 or ymax == 0):
@@ -2607,10 +1554,6 @@ class BboxTransformToMaxOnly(BboxTransformTo):
 
 
 class BboxTransformFrom(Affine2DBase):
-    """
-    :class:`BboxTransformFrom` linearly transforms points from a given
-    :class:`Bbox` to the unit bounding box.
-    """
     is_separable = True
 
     def __init__(self, boxin, **kwargs):
@@ -2630,7 +1573,6 @@ class BboxTransformFrom(Affine2DBase):
                         _indent_str(self._boxin)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             inl, inb, inw, inh = self._boxin.bounds
             if DEBUG and (inw == 0 or inh == 0):
@@ -2647,10 +1589,6 @@ class BboxTransformFrom(Affine2DBase):
 
 
 class ScaledTranslation(Affine2DBase):
-    """
-    A transformation that translates by *xt* and *yt*, after *xt* and *yt*
-    have been transformed by *scale_trans*.
-    """
     def __init__(self, xt, yt, scale_trans, **kwargs):
         Affine2DBase.__init__(self, **kwargs)
         self._t = (xt, yt)
@@ -2666,7 +1604,6 @@ class ScaledTranslation(Affine2DBase):
                         _indent_str(self._t)))
 
     def get_matrix(self):
-        # docstring inherited
         if self._invalid:
             xt, yt = self._scale_trans.transform_point(self._t)
             self._mtx = np.array([[1.0, 0.0, xt],
@@ -2679,23 +1616,7 @@ class ScaledTranslation(Affine2DBase):
 
 
 class TransformedPath(TransformNode):
-    """
-    A :class:`TransformedPath` caches a non-affine transformed copy of
-    the :class:`~matplotlib.path.Path`.  This cached copy is
-    automatically updated when the non-affine part of the transform
-    changes.
-
-    .. note::
-
-        Paths are considered immutable by this class. Any update to the
-        path's vertices/codes will not trigger a transform recomputation.
-
-    """
     def __init__(self, path, transform):
-        """
-        Create a new :class:`TransformedPath` from the given
-        :class:`~matplotlib.path.Path` and :class:`Transform`.
-        """
         if not isinstance(transform, Transform):
             raise ValueError("'transform' must be an instance of "
                              "'matplotlib.transform.Transform'")
@@ -2708,7 +1629,6 @@ class TransformedPath(TransformNode):
         self._transformed_points = None
 
     def _revalidate(self):
-        # only recompute if the invalidation includes the non_affine part of the transform
         if ((self._invalid & self.INVALID_NON_AFFINE == self.INVALID_NON_AFFINE)
             or self._transformed_path is None):
             self._transformed_path = \
@@ -2720,29 +1640,14 @@ class TransformedPath(TransformNode):
         self._invalid = 0
 
     def get_transformed_points_and_affine(self):
-        """
-        Return a copy of the child path, with the non-affine part of
-        the transform already applied, along with the affine part of
-        the path necessary to complete the transformation.  Unlike
-        :meth:`get_transformed_path_and_affine`, no interpolation will
-        be performed.
-        """
         self._revalidate()
         return self._transformed_points, self.get_affine()
 
     def get_transformed_path_and_affine(self):
-        """
-        Return a copy of the child path, with the non-affine part of
-        the transform already applied, along with the affine part of
-        the path necessary to complete the transformation.
-        """
         self._revalidate()
         return self._transformed_path, self.get_affine()
 
     def get_fully_transformed_path(self):
-        """
-        Return a fully-transformed copy of the child path.
-        """
         self._revalidate()
         return self._transform.transform_path_affine(self._transformed_path)
 
@@ -2751,16 +1656,7 @@ class TransformedPath(TransformNode):
 
 
 class TransformedPatchPath(TransformedPath):
-    """
-    A :class:`TransformedPatchPath` caches a non-affine transformed copy of
-    the :class:`~matplotlib.path.Patch`. This cached copy is automatically
-    updated when the non-affine part of the transform or the patch changes.
-    """
     def __init__(self, patch):
-        """
-        Create a new :class:`TransformedPatchPath` from the given
-        :class:`~matplotlib.path.Patch`.
-        """
         TransformNode.__init__(self)
 
         transform = patch.get_transform()
@@ -2773,8 +1669,6 @@ class TransformedPatchPath(TransformedPath):
 
     def _revalidate(self):
         patch_path = self._patch.get_path()
-        # Only recompute if the invalidation includes the non_affine part of
-        # the transform, or the Patch's Path has changed.
         if (self._transformed_path is None or self._path != patch_path or
                 (self._invalid & self.INVALID_NON_AFFINE ==
                     self.INVALID_NON_AFFINE)):
@@ -2789,32 +1683,6 @@ class TransformedPatchPath(TransformedPath):
 
 
 def nonsingular(vmin, vmax, expander=0.001, tiny=1e-15, increasing=True):
-    """
-    Modify the endpoints of a range as needed to avoid singularities.
-
-    Parameters
-    ----------
-    vmin, vmax : float
-        The initial endpoints.
-    expander : float, optional, default: 0.001
-        Fractional amount by which *vmin* and *vmax* are expanded if
-        the original interval is too small, based on *tiny*.
-    tiny : float, optional, default: 1e-15
-        Threshold for the ratio of the interval to the maximum absolute
-        value of its endpoints.  If the interval is smaller than
-        this, it will be expanded.  This value should be around
-        1e-15 or larger; otherwise the interval will be approaching
-        the double precision resolution limit.
-    increasing : bool, optional, default: True
-        If True, swap *vmin*, *vmax* if *vmin* > *vmax*.
-
-    Returns
-    -------
-    vmin, vmax : float
-        Endpoints, expanded and/or swapped if necessary.
-        If either input is inf or NaN, or if both inputs are 0 or very
-        close to zero, it returns -*expander*, *expander*.
-    """
 
     if (not np.isfinite(vmin)) or (not np.isfinite(vmax)):
         return -expander, expander
@@ -2843,21 +1711,6 @@ def nonsingular(vmin, vmax, expander=0.001, tiny=1e-15, increasing=True):
 
 
 def interval_contains(interval, val):
-    """
-    Check, inclusively, whether an interval includes a given value.
-
-    Parameters
-    ----------
-    interval : sequence of scalar
-        A 2-length sequence, endpoints that define the interval.
-    val : scalar
-        Value to check is within interval.
-
-    Returns
-    -------
-    bool
-        Returns *True* if given *val* is within the *interval*.
-    """
     a, b = interval
     if a > b:
         a, b = b, a
@@ -2865,25 +1718,6 @@ def interval_contains(interval, val):
 
 
 def _interval_contains_close(interval, val, rtol=1e-10):
-    """
-    Check, inclusively, whether an interval includes a given value, with the
-    interval expanded by a small tolerance to admit floating point errors.
-
-    Parameters
-    ----------
-    interval : sequence of scalar
-        A 2-length sequence, endpoints that define the interval.
-    val : scalar
-        Value to check is within interval.
-    rtol : scalar
-        Tolerance slippage allowed outside of this interval.  Default
-        1e-10 * (b - a).
-
-    Returns
-    -------
-    bool
-        Returns *True* if given *val* is within the *interval* (with tolerance)
-    """
     a, b = interval
     if a > b:
         a, b = b, a
@@ -2892,45 +1726,11 @@ def _interval_contains_close(interval, val, rtol=1e-10):
 
 
 def interval_contains_open(interval, val):
-    """
-    Check, excluding endpoints, whether an interval includes a given value.
-
-    Parameters
-    ----------
-    interval : sequence of scalar
-        A 2-length sequence, endpoints that define the interval.
-    val : scalar
-        Value to check is within interval.
-
-    Returns
-    -------
-    bool
-        Returns true if given val is within the interval.
-    """
     a, b = interval
     return a < val < b or a > val > b
 
 
 def offset_copy(trans, fig=None, x=0.0, y=0.0, units='inches'):
-    """
-    Return a new transform with an added offset.
-
-    Parameters
-    ----------
-    trans : :class:`Transform` instance
-        Any transform, to which offset will be applied.
-    fig : :class:`~matplotlib.figure.Figure`, optional, default: None
-        Current figure. It can be None if *units* are 'dots'.
-    x, y : float, optional, default: 0.0
-        Specifies the offset to apply.
-    units : {'inches', 'points', 'dots'}, optional
-        Units of the offset.
-
-    Returns
-    -------
-    trans : :class:`Transform` instance
-        Transform with applied offset.
-    """
     if units == 'dots':
         return trans + Affine2D().translate(x, y)
     if fig is None:

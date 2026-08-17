@@ -1,0 +1,9 @@
+sideword/1  examples/images_contours_and_fields/pcolormesh_levels.py  8 records  ~310 tok
+<module>                                       doc   11L
+<module>#assign:dx, dy                         lead  1L
+<module>#assign:y, x                           lead  1L
+<module>#assign:z~2                            lead  2L
+cmap                                           lead  2L
+cf                                             lead  2L
+<module>#call:fig.tight_layout                 lead  2L
+<module>#expr:matplotlib.axes.Axes.pcolormesh  lead  8L

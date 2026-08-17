@@ -1,0 +1,5 @@
+sideword/1  examples/color/colormap_reference.py  4 records  ~210 tok
+<module>                             doc   13L
+plot_color_gradients#assign:nrows    lead  1L
+plot_color_gradients#for:ax in axes  lead  1L
+<module>#import:matplotlib           lead  9L

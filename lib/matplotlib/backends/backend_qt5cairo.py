@@ -9,7 +9,7 @@ class FigureCanvasQTCairo(FigureCanvasQT, FigureCanvasCairo):
     def __init__(self, figure):
         super().__init__(figure=figure)
         self._renderer = RendererCairo(self.figure.dpi)
-        self._renderer.set_width_height(-1, -1)  # Invalid values.
+        self._renderer.set_width_height(-1, -1)
 
     def draw(self):
         if hasattr(self._renderer.gc, "ctx"):
@@ -29,12 +29,9 @@ class FigureCanvasQTCairo(FigureCanvasQT, FigureCanvasCairo):
         buf = self._renderer.gc.ctx.get_target().get_data()
         qimage = QtGui.QImage(buf, width, height,
                               QtGui.QImage.Format_ARGB32_Premultiplied)
-        # Adjust the buf reference count to work around a memory leak bug in
-        # QImage under PySide on Python 3.
         if QT_API == 'PySide':
             ctypes.c_long.from_address(id(buf)).value = 1
         if hasattr(qimage, 'setDevicePixelRatio'):
-            # Not available on Qt4 or some older Qt5.
             qimage.setDevicePixelRatio(dpi_ratio)
         painter = QtGui.QPainter(self)
         painter.eraseRect(event.rect())

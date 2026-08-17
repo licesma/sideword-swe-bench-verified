@@ -1,14 +1,3 @@
-"""
-The axes_divider module provides helper classes to adjust the positions of
-multiple axes at drawing time.
-
- Divider: this is the class that is used to calculate the axes
-    position. It divides the given rectangular area into several sub
-    rectangles. You initialize the divider by setting the horizontal
-    and vertical lists of sizes that the division will be based on. You
-    then use the new_locator method, whose return value is a callable
-    object that can be used to set the axes_locator of the axes.
-"""
 
 from matplotlib import cbook
 from matplotlib.axes import SubplotBase
@@ -18,36 +7,9 @@ from . import axes_size as Size
 
 
 class Divider(object):
-    """
-    This class calculates the axes position. It
-    divides the given rectangular area into several
-    sub-rectangles. You initialize the divider by setting the
-    horizontal and vertical lists of sizes
-    (:mod:`mpl_toolkits.axes_grid.axes_size`) that the division will
-    be based on. You then use the new_locator method to create a
-    callable object that can be used as the axes_locator of the
-    axes.
-    """
 
     def __init__(self, fig, pos, horizontal, vertical,
                  aspect=None, anchor="C"):
-        """
-        Parameters
-        ----------
-        fig : Figure
-        pos : tuple of 4 floats
-            position of the rectangle that will be divided
-        horizontal : list of :mod:`~mpl_toolkits.axes_grid.axes_size`
-            sizes for horizontal division
-        vertical : list of :mod:`~mpl_toolkits.axes_grid.axes_size`
-            sizes for vertical division
-        aspect : bool
-            if True, the overall rectangular area is reduced
-            so that the relative part of the horizontal and
-            vertical scales have the same scale.
-        anchor : {'C', 'SW', 'S', 'SE', 'E', 'NE', 'N', 'NW', 'W'}
-            placement of the reduced rectangle when *aspect* is True
-        """
 
         self._fig = fig
         self._pos = pos
@@ -94,50 +56,18 @@ class Divider(object):
 
         offsets = [0.]
 
-        #for s in l:
         for _rs, _as in l:
-            #_rs, _as = s.get_size(renderer)
             offsets.append(offsets[-1] + _rs*k + _as)
 
         return offsets
 
     def set_position(self, pos):
-        """
-        set the position of the rectangle.
-
-        Parameters
-        ----------
-        pos : tuple of 4 floats
-            position of the rectangle that will be divided
-        """
         self._pos = pos
 
     def get_position(self):
-        "return the position of the rectangle."
         return self._pos
 
     def set_anchor(self, anchor):
-        """
-        Parameters
-        ----------
-        anchor : {'C', 'SW', 'S', 'SE', 'E', 'NE', 'N', 'NW', 'W'}
-            anchor position
-
-          =====  ============
-          value  description
-          =====  ============
-          'C'    Center
-          'SW'   bottom left
-          'S'    bottom
-          'SE'   bottom right
-          'E'    right
-          'NE'   top right
-          'N'    top
-          'NW'   top left
-          'W'    left
-          =====  ============
-
-        """
         if anchor in mtransforms.Bbox.coefs or len(anchor) == 2:
             self._anchor = anchor
         else:
@@ -145,45 +75,24 @@ class Divider(object):
                              ', '.join(mtransforms.BBox.coefs))
 
     def get_anchor(self):
-        "return the anchor"
         return self._anchor
 
     def set_horizontal(self, h):
-        """
-        Parameters
-        ----------
-        h : list of :mod:`~mpl_toolkits.axes_grid.axes_size`
-            sizes for horizontal division
-        """
         self._horizontal = h
 
     def get_horizontal(self):
-        "return horizontal sizes"
         return self._horizontal
 
     def set_vertical(self, v):
-        """
-        Parameters
-        ----------
-        v : list of :mod:`~mpl_toolkits.axes_grid.axes_size`
-            sizes for vertical division
-        """
         self._vertical = v
 
     def get_vertical(self):
-        "return vertical sizes"
         return self._vertical
 
     def set_aspect(self, aspect=False):
-        """
-        Parameters
-        ----------
-        aspect : bool
-        """
         self._aspect = aspect
 
     def get_aspect(self):
-        "return aspect"
         return self._aspect
 
     def set_locator(self, _locator):
@@ -199,19 +108,6 @@ class Divider(object):
             return self._locator(ax, renderer).bounds
 
     def locate(self, nx, ny, nx1=None, ny1=None, axes=None, renderer=None):
-        """
-        Parameters
-        ----------
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        axes
-        renderer
-        """
 
         figW, figH = self._fig.get_size_inches()
         x, y, w, h = self.get_position_runtime(axes, renderer)
@@ -249,21 +145,6 @@ class Divider(object):
         return mtransforms.Bbox.from_bounds(x1, y1, w1, h1)
 
     def new_locator(self, nx, ny, nx1=None, ny1=None):
-        """
-        Returns a new locator
-        (:class:`mpl_toolkits.axes_grid.axes_divider.AxesLocator`) for
-        specified cell.
-
-        Parameters
-        ----------
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        """
         return AxesLocator(self, nx, ny, nx1, ny1)
 
     def append_size(self, position, size):
@@ -291,28 +172,12 @@ class Divider(object):
         for d in adjust_dirs:
             helper = GetExtentHelper(use_axes, d)
             size = SizeFromFunc(helper)
-            padded_size = Padded(size, pad)  # pad in inch
+            padded_size = Padded(size, pad)
             self.append_size(d, padded_size)
 
 
 class AxesLocator(object):
-    """
-    A simple callable object, initialized with AxesDivider class,
-    returns the position and size of the given cell.
-    """
     def __init__(self, axes_divider, nx, ny, nx1=None, ny1=None):
-        """
-        Parameters
-        ----------
-        axes_divider : AxesDivider
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        """
         self._axes_divider = axes_divider
 
         _xrefindex = axes_divider._xrefindex
@@ -348,25 +213,9 @@ class AxesLocator(object):
 
 
 class SubplotDivider(Divider):
-    """
-    The Divider class whose rectangle area is specified as a subplot geometry.
-    """
 
     def __init__(self, fig, *args, horizontal=None, vertical=None,
                  aspect=None, anchor='C'):
-        """
-        Parameters
-        ----------
-        fig : :class:`matplotlib.figure.Figure`
-        *args : tuple (*numRows*, *numCols*, *plotNum*)
-            The array of subplots in the figure has dimensions *numRows*,
-            *numCols*, and *plotNum* is the number of the subplot
-            being created.  *plotNum* starts at 1 in the upper left
-            corner and increases to the right.
-
-            If *numRows* <= *numCols* <= *plotNum* < 10, *args* can be the
-            decimal integer *numRows* * 100 + *numCols* * 10 + *plotNum*.
-        """
 
         self.figure = fig
 
@@ -381,7 +230,6 @@ class SubplotDivider(Divider):
                     raise ValueError(
                         'Single argument to subplot must be a 3-digit integer')
                 self._subplotspec = GridSpec(rows, cols)[num-1]
-                # num - 1 for converting from MATLAB to python indexing
         elif len(args) == 3:
             rows, cols, num = args
             rows = int(rows)
@@ -391,22 +239,11 @@ class SubplotDivider(Divider):
                 self._subplotspec = GridSpec(rows, cols)[num[0]-1:num[1]]
             else:
                 self._subplotspec = GridSpec(rows, cols)[int(num)-1]
-                # num - 1 for converting from MATLAB to python indexing
         else:
             raise ValueError(f'Illegal argument(s) to subplot: {args}')
 
-        # total = rows*cols
-        # num -= 1    # convert from matlab to python indexing
-        #             # i.e., num in range(0,total)
-        # if num >= total:
-        #     raise ValueError( 'Subplot number exceeds total subplots')
-        # self._rows = rows
-        # self._cols = cols
-        # self._num = num
 
-        # self.update_params()
 
-        # sets self.fixbox
         self.update_params()
 
         pos = self.figbox.bounds
@@ -415,81 +252,41 @@ class SubplotDivider(Divider):
                          aspect=aspect, anchor=anchor)
 
     def get_position(self):
-        "return the bounds of the subplot box"
 
-        self.update_params()  # update self.figbox
+        self.update_params()
         return self.figbox.bounds
 
-    # def update_params(self):
-    #     'update the subplot position from fig.subplotpars'
 
-    #     rows = self._rows
-    #     cols = self._cols
-    #     num = self._num
 
-    #     pars = self.figure.subplotpars
-    #     left = pars.left
-    #     right = pars.right
-    #     bottom = pars.bottom
-    #     top = pars.top
-    #     wspace = pars.wspace
-    #     hspace = pars.hspace
-    #     totWidth = right-left
-    #     totHeight = top-bottom
 
-    #     figH = totHeight/(rows + hspace*(rows-1))
-    #     sepH = hspace*figH
 
-    #     figW = totWidth/(cols + wspace*(cols-1))
-    #     sepW = wspace*figW
 
-    #     rowNum, colNum =  divmod(num, cols)
 
-    #     figBottom = top - (rowNum+1)*figH - rowNum*sepH
-    #     figLeft = left + colNum*(figW + sepW)
 
-    #     self.figbox = mtransforms.Bbox.from_bounds(figLeft, figBottom,
-    #                                                figW, figH)
 
     def update_params(self):
-        'update the subplot position from fig.subplotpars'
 
         self.figbox = self.get_subplotspec().get_position(self.figure)
 
     def get_geometry(self):
-        'get the subplot geometry, e.g., 2,2,3'
         rows, cols, num1, num2 = self.get_subplotspec().get_geometry()
-        return rows, cols, num1+1  # for compatibility
+        return rows, cols, num1+1
 
-    # COVERAGE NOTE: Never used internally or from examples
     def change_geometry(self, numrows, numcols, num):
-        'change subplot geometry, e.g., from 1,1,1 to 2,2,3'
         self._subplotspec = GridSpec(numrows, numcols)[num-1]
         self.update_params()
         self.set_position(self.figbox)
 
     def get_subplotspec(self):
-        'get the SubplotSpec instance'
         return self._subplotspec
 
     def set_subplotspec(self, subplotspec):
-        'set the SubplotSpec instance'
         self._subplotspec = subplotspec
 
 
 class AxesDivider(Divider):
-    """
-    Divider based on the pre-existing axes.
-    """
 
     def __init__(self, axes, xref=None, yref=None):
-        """
-        Parameters
-        ----------
-        axes : :class:`~matplotlib.axes.Axes`
-        xref
-        yref
-        """
         self._axes = axes
         if xref is None:
             self._xref = Size.AxesX(axes)
@@ -515,27 +312,6 @@ class AxesDivider(Divider):
                           **kwargs)
 
     def new_horizontal(self, size, pad=None, pack_start=False, **kwargs):
-        """
-        Add a new axes on the right (or left) side of the main axes.
-
-        Parameters
-        ----------
-        size : :mod:`~mpl_toolkits.axes_grid.axes_size` or float or string
-            A width of the axes. If float or string is given, *from_any*
-            function is used to create the size, with *ref_size* set to AxesX
-            instance of the current axes.
-        pad : :mod:`~mpl_toolkits.axes_grid.axes_size` or float or string
-            Pad between the axes. It takes same argument as *size*.
-        pack_start : bool
-            If False, the new axes is appended at the end
-            of the list, i.e., it became the right-most axes. If True, it is
-            inserted at the start of the list, and becomes the left-most axes.
-        kwargs
-            All extra keywords arguments are passed to the created axes.
-            If *axes_class* is given, the new axes will be created as an
-            instance of the given class. Otherwise, the same class of the
-            main axes will be used.
-        """
         if pad:
             if not isinstance(pad, Size._Base):
                 pad = Size.from_any(pad, fraction_ref=self._xref)
@@ -559,27 +335,6 @@ class AxesDivider(Divider):
         return ax
 
     def new_vertical(self, size, pad=None, pack_start=False, **kwargs):
-        """
-        Add a new axes on the top (or bottom) side of the main axes.
-
-        Parameters
-        ----------
-        size : :mod:`~mpl_toolkits.axes_grid.axes_size` or float or string
-            A height of the axes. If float or string is given, *from_any*
-            function is used to create the size, with *ref_size* set to AxesX
-            instance of the current axes.
-        pad : :mod:`~mpl_toolkits.axes_grid.axes_size` or float or string
-            Pad between the axes. It takes same argument as *size*.
-        pack_start : bool
-            If False, the new axes is appended at the end
-            of the list, i.e., it became the right-most axes. If True, it is
-            inserted at the start of the list, and becomes the left-most axes.
-        kwargs
-            All extra keywords arguments are passed to the created axes.
-            If *axes_class* is given, the new axes will be created as an
-            instance of the given class. Otherwise, the same class of the
-            main axes will be used.
-        """
         if pad:
             if not isinstance(pad, Size._Base):
                 pad = Size.from_any(pad, fraction_ref=self._yref)
@@ -603,15 +358,6 @@ class AxesDivider(Divider):
 
     def append_axes(self, position, size, pad=None, add_to_figure=True,
                     **kwargs):
-        """
-        Create an axes at the given *position* with the same height
-        (or width) of the main axes.
-
-         *position*
-           ["left"|"right"|"bottom"|"top"]
-
-         *size* and *pad* should be axes_grid.axes_size compatible.
-        """
         if position == "left":
             ax = self.new_horizontal(size, pad, pack_start=True, **kwargs)
         elif position == "right":
@@ -671,9 +417,7 @@ class HBoxDivider(SubplotDivider):
         import numpy as np
         A = np.mat(np.zeros((n+1, n+1), dtype="d"))
         B = np.zeros((n+1), dtype="d")
-        # AxK = B
 
-        # populated A
         for i, (r, a) in enumerate(equivalent_sizes):
             A[i, i] = r
             A[i, -1] = -1
@@ -695,44 +439,17 @@ class HBoxDivider(SubplotDivider):
     def _calc_offsets(appended_sizes, karray):
         offsets = [0.]
 
-        #for s in l:
         for (r, a), k in zip(appended_sizes, karray):
             offsets.append(offsets[-1] + r*k + a)
 
         return offsets
 
     def new_locator(self, nx, nx1=None):
-        """
-        Create a new `~mpl_toolkits.axes_grid.axes_divider.AxesLocator` for
-        the specified cell.
-
-        Parameters
-        ----------
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        """
         return AxesLocator(self, nx, 0, nx1, None)
 
     def _locate(self, x, y, w, h,
                 y_equivalent_sizes, x_appended_sizes,
                 figW, figH):
-        """
-        Parameters
-        ----------
-        x
-        y
-        w
-        h
-        y_equivalent_sizes
-        x_appended_sizes
-        figW
-        figH
-        """
 
         equivalent_sizes = y_equivalent_sizes
         appended_sizes = x_appended_sizes
@@ -756,20 +473,6 @@ class HBoxDivider(SubplotDivider):
         return x0, y0, ox, hh
 
     def locate(self, nx, ny, nx1=None, ny1=None, axes=None, renderer=None):
-        """
-        Parameters
-        ----------
-        axes_divider : AxesDivider
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        axes
-        renderer
-        """
 
         figW, figH = self._fig.get_size_inches()
         x, y, w, h = self.get_position_runtime(axes, renderer)
@@ -789,40 +492,11 @@ class HBoxDivider(SubplotDivider):
 
 
 class VBoxDivider(HBoxDivider):
-    """
-    The Divider class whose rectangle area is specified as a subplot geometry.
-    """
 
     def new_locator(self, ny, ny1=None):
-        """
-        Create a new `~mpl_toolkits.axes_grid.axes_divider.AxesLocator` for
-        the specified cell.
-
-        Parameters
-        ----------
-        ny, ny1 : int
-            Integers specifying the row-position of the
-            cell. When *ny1* is None, a single *ny*-th row is
-            specified. Otherwise location of rows spanning between *ny*
-            to *ny1* (but excluding *ny1*-th row) is specified.
-        """
         return AxesLocator(self, 0, ny, None, ny1)
 
     def locate(self, nx, ny, nx1=None, ny1=None, axes=None, renderer=None):
-        """
-        Parameters
-        ----------
-        axes_divider : AxesDivider
-        nx, nx1 : int
-            Integers specifying the column-position of the
-            cell. When *nx1* is None, a single *nx*-th column is
-            specified. Otherwise location of columns spanning between *nx*
-            to *nx1* (but excluding *nx1*-th column) is specified.
-        ny, ny1 : int
-            Same as *nx* and *nx1*, but for row positions.
-        axes
-        renderer
-        """
 
         figW, figH = self._fig.get_size_inches()
         x, y, w, h = self.get_position_runtime(axes, renderer)

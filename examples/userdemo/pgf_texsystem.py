@@ -1,9 +1,3 @@
-"""
-=============
-Pgf Texsystem
-=============
-
-"""
 
 import matplotlib.pyplot as plt
 plt.rcParams.update({

@@ -1,14 +1,6 @@
-"""
-==============
-Text watermark
-==============
-
-Adding a text watermark.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
@@ -22,15 +14,6 @@ fig.text(0.95, 0.05, 'Property of MPL',
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.figure.Figure.text

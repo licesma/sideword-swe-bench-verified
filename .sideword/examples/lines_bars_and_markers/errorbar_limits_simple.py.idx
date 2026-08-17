@@ -1,0 +1,4 @@
+sideword/1  examples/lines_bars_and_markers/errorbar_limits_simple.py  3 records  ~200 tok
+<module>                    doc   10L
+<module>#assign:fig~2       lead  3L
+<module>#import:matplotlib  lead  9L

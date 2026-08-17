@@ -1,0 +1,12 @@
+sideword/1  lib/matplotlib/backends/qt_compat.py  11 records  ~530 tok
+<module>                                                  doc    12L
+QT_API_PYQT                                               trail  1L
+_ETS                                                      lead   2L
+<module>#if:"PyQt5.QtCore" in sys.modules                 lead   1L
+<module>#if:"PyQt5.QtCore" in sys.modules/elif:rcParams["backend"] in ["Qt5Agg", "Qt5Cairo"] lead   3L
+<module>#if:"PyQt5.QtCore" in sys.modules/else            lead   2L
+_setup_pyqt4._setup_pyqt4_internal#assign:_sip_apis       lead   2L
+_setup_pyqt4._setup_pyqt4_internal#if:__version__ < LooseVersion("4.6") lead   2L
+_setup_pyqt4#if:QT_API == QT_API_PYQTv2/elif:QT_API == QT_API_PYSIDE/if:__version_info__ < (1, 0, 3) lead   2L
+<module>#if:QT_API in [QT_API_PYQT5, QT_API_PYSIDE2]/else trail  1L
+ETS                                                       lead   1L

@@ -1,0 +1,5 @@
+sideword/1  examples/event_handling/pong_sgskip.py  4 records  ~100 tok
+<module>                                                  doc   12L
+<module>#if:fig.canvas.manager.key_press_handler_id is not None lead  1L
+handle_redraw                                             lead  1L
+start_anim                                                lead  1L

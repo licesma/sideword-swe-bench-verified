@@ -14,7 +14,6 @@ def blit(photoimage, aggimage, bbox=None, colormode=1):
 
     if bbox is not None:
         bbox_array = bbox.__array__()
-        # x1, x2, y1, y2
         bboxptr = (bbox_array[0, 0], bbox_array[1, 0],
                    bbox_array[0, 1], bbox_array[1, 1])
     else:
@@ -29,7 +28,6 @@ def blit(photoimage, aggimage, bbox=None, colormode=1):
         if hasattr(tk, 'interpaddr'):
             _tkagg.tkinit(tk.interpaddr(), 1)
         else:
-            # very old python?
             _tkagg.tkinit(tk, 0)
         tk.call("PyAggImagePhoto", photoimage,
                 dataptr, colormode, bboxptr)

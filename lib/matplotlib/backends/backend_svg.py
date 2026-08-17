@@ -26,42 +26,7 @@ _log = logging.getLogger(__name__)
 
 backend_version = __version__
 
-# ----------------------------------------------------------------------
-# SimpleXMLWriter class
-#
-# Based on an original by Fredrik Lundh, but modified here to:
-#   1. Support modern Python idioms
-#   2. Remove encoding support (it's handled by the file writer instead)
-#   3. Support proper indentation
-#   4. Minify things a little bit
 
-# --------------------------------------------------------------------
-# The SimpleXMLWriter module is
-#
-# Copyright (c) 2001-2004 by Fredrik Lundh
-#
-# By obtaining, using, and/or copying this software and/or its
-# associated documentation, you agree that you have read, understood,
-# and will comply with the following terms and conditions:
-#
-# Permission to use, copy, modify, and distribute this software and
-# its associated documentation for any purpose and without fee is
-# hereby granted, provided that the above copyright notice appears in
-# all copies, and that both that copyright notice and this permission
-# notice appear in supporting documentation, and that the name of
-# Secret Labs AB or the author not be used in advertising or publicity
-# pertaining to distribution of the software without specific, written
-# prior permission.
-#
-# SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD
-# TO THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANT-
-# ABILITY AND FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR
-# BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY
-# DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
-# WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
-# ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
-# OF THIS SOFTWARE.
-# --------------------------------------------------------------------
 
 
 def escape_cdata(s):
@@ -89,31 +54,21 @@ def escape_attrib(s):
 
 
 def short_float_fmt(x):
-    """
-    Create a short string representation of a float, which is %f
-    formatting with trailing zeros and the decimal point removed.
-    """
     return '{0:f}'.format(x).rstrip('0').rstrip('.')
 
 
 class XMLWriter(object):
-    """
-    Parameters
-    ----------
-    file : writable text file-like object
-    """
 
     def __init__(self, file):
         self.__write = file.write
         if hasattr(file, "flush"):
             self.flush = file.flush
-        self.__open = 0  # true if start tag is open
+        self.__open = 0
         self.__tags = []
         self.__data = []
         self.__indentation = " " * 64
 
     def __flush(self, indent=True):
-        # flush internal buffers
         if self.__open:
             if indent:
                 self.__write(">\n")
@@ -126,24 +81,6 @@ class XMLWriter(object):
             self.__data = []
 
     def start(self, tag, attrib={}, **extra):
-        """
-        Opens a new element.  Attributes can be given as keyword
-        arguments, or as a string/string dictionary. The method returns
-        an opaque identifier that can be passed to the :meth:`close`
-        method, to close all open elements up to and including this one.
-
-        Parameters
-        ----------
-        tag
-            Element tag.
-        attrib
-            Attribute dictionary.  Alternatively, attributes can be given as
-            keyword arguments.
-
-        Returns
-        -------
-        An element identifier.
-        """
         self.__flush()
         tag = escape_cdata(tag)
         self.__data = []
@@ -159,40 +96,14 @@ class XMLWriter(object):
         return len(self.__tags)-1
 
     def comment(self, comment):
-        """
-        Adds a comment to the output stream.
-
-        Parameters
-        ----------
-        comment : str
-            Comment text.
-        """
         self.__flush()
         self.__write(self.__indentation[:len(self.__tags)])
         self.__write("<!-- %s -->\n" % escape_comment(comment))
 
     def data(self, text):
-        """
-        Adds character data to the output stream.
-
-        Parameters
-        ----------
-        text : str
-            Character data.
-        """
         self.__data.append(text)
 
     def end(self, tag=None, indent=True):
-        """
-        Closes the current element (opened by the most recent call to
-        :meth:`start`).
-
-        Parameters
-        ----------
-        tag
-            Element tag.  If given, the tag must match the start tag.  If
-            omitted, the current element is closed.
-       """
         if tag:
             assert self.__tags, "unbalanced end(%s)" % tag
             assert escape_cdata(tag) == self.__tags[-1], \
@@ -211,32 +122,17 @@ class XMLWriter(object):
         self.__write("</%s>\n" % tag)
 
     def close(self, id):
-        """
-        Closes open elements, up to (and including) the element identified
-        by the given identifier.
-
-        Parameters
-        ----------
-        id
-            Element identifier, as returned by the :meth:`start` method.
-        """
         while len(self.__tags) > id:
             self.end()
 
     def element(self, tag, text=None, attrib={}, **extra):
-        """
-        Adds an entire element.  This is the same as calling :meth:`start`,
-        :meth:`data`, and :meth:`end` in sequence. The *text* argument can be
-        omitted.
-        """
         self.start(*(tag, attrib), **extra)
         if text:
             self.data(text)
         self.end(indent=False)
 
     def flush(self):
-        """Flushes the output stream."""
-        pass  # replaced by the constructor
+        pass
 
 
 def generate_transform(transform_list=[]):
@@ -275,7 +171,7 @@ class RendererSVG(RendererBase):
         self.width = width
         self.height = height
         self.writer = XMLWriter(svgwriter)
-        self.image_dpi = image_dpi  # actual dpi at which we rasterize stuff
+        self.image_dpi = image_dpi
 
         self._groupd = {}
         if not rcParams['svg.image_inline']:
@@ -348,9 +244,6 @@ class RendererSVG(RendererBase):
         return font
 
     def _get_hatch(self, gc, rgbFace):
-        """
-        Create a new hatch pattern
-        """
         if rgbFace is not None:
             rgbFace = tuple(rgbFace)
         edge = gc.get_hatch_color()
@@ -407,7 +300,6 @@ class RendererSVG(RendererBase):
         writer.end('defs')
 
     def _get_style_dict(self, gc, rgbFace):
-        """Generate a style string from the GraphicsContext and rgbFace."""
         attrib = {}
 
         forced_alpha = gc.get_forced_alpha()
@@ -502,7 +394,6 @@ class RendererSVG(RendererBase):
         writer.end('defs')
 
     def open_group(self, s, gid=None):
-        # docstring inherited
         if gid:
             self.writer.start('g', id=gid)
         else:
@@ -510,11 +401,9 @@ class RendererSVG(RendererBase):
             self.writer.start('g', id="%s_%d" % (s, self._groupd[s]))
 
     def close_group(self, s):
-        # docstring inherited
         self.writer.end('g')
 
     def option_image_nocomposite(self):
-        # docstring inherited
         return not rcParams['image.composite_image']
 
     def _convert_path(self, path, transform=None, clip=None, simplify=None,
@@ -528,7 +417,6 @@ class RendererSVG(RendererBase):
             [b'M', b'L', b'Q', b'C', b'z'], False).decode('ascii')
 
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         trans_and_flip = self._make_flip_transform(transform)
         clip = (rgbFace is None and gc.get_hatch_path() is None)
         simplify = path.should_simplify and clip
@@ -551,7 +439,6 @@ class RendererSVG(RendererBase):
 
     def draw_markers(
             self, gc, marker_path, marker_trans, path, trans, rgbFace=None):
-        # docstring inherited
 
         if not len(path.vertices):
             return
@@ -597,11 +484,6 @@ class RendererSVG(RendererBase):
                              offsets, offsetTrans, facecolors, edgecolors,
                              linewidths, linestyles, antialiaseds, urls,
                              offset_position):
-        # Is the optimization worth it? Rough calculation:
-        # cost of emitting a path in-line is
-        #    (len_path + 5) * uses_per_path
-        # cost of definition+use is
-        #    (len_path + 3) + 9 * uses_per_path
         len_path = len(paths[0].vertices) if len(paths) > 0 else 0
         uses_per_path = self._iter_collection_uses_per_path(
             paths, all_transforms, offsets, facecolors, edgecolors)
@@ -652,16 +534,6 @@ class RendererSVG(RendererBase):
         self._path_collection_id += 1
 
     def draw_gouraud_triangle(self, gc, points, colors, trans):
-        # This uses a method described here:
-        #
-        #   http://www.svgopen.org/2005/papers/Converting3DFaceToSVG/index.html
-        #
-        # that uses three overlapping linear gradients to simulate a
-        # Gouraud triangle.  Each gradient goes from fully opaque in
-        # one corner to fully transparent along the opposite edge.
-        # The line between the stop points is perpendicular to the
-        # opposite edge.  Underlying these three gradients is a solid
-        # triangle whose color is the average of all three points.
 
         writer = self.writer
         if not self._has_gouraud:
@@ -676,7 +548,6 @@ class RendererSVG(RendererBase):
                 operator='arithmetic',
                 k2="1", k3="1")
             writer.end('filter')
-            # feColorMatrix filter to correct opacity
             writer.start(
                 'filter',
                 id='colorMat')
@@ -688,7 +559,6 @@ class RendererSVG(RendererBase):
             writer.end('filter')
 
         avg_color = np.sum(colors[:, :], axis=0) / 3.0
-        # Just skip fully-transparent triangles
         if avg_color[-1] == 0.0:
             return
 
@@ -737,7 +607,6 @@ class RendererSVG(RendererBase):
 
         writer.end('defs')
 
-        # triangle formation using "path"
         dpath = "M " + short_float_fmt(x1)+',' + short_float_fmt(y1)
         dpath += " L " + short_float_fmt(x2) + ',' + short_float_fmt(y2)
         dpath += " " + short_float_fmt(x3) + ',' + short_float_fmt(y3) + " Z"
@@ -796,14 +665,12 @@ class RendererSVG(RendererBase):
         self.writer.end('g')
 
     def option_scale_image(self):
-        # docstring inherited
         return True
 
     def get_image_magnification(self):
         return self.image_dpi / 72.0
 
     def draw_image(self, gc, x, y, im, transform=None):
-        # docstring inherited
 
         h, w = im.shape[:2]
 
@@ -813,9 +680,6 @@ class RendererSVG(RendererBase):
         attrib = {}
         clipid = self._get_clip(gc)
         if clipid is not None:
-            # Can't apply clip-path directly to the image because the
-            # image has a transformation, which would also be applied
-            # to the clip-path
             self.writer.start('g', attrib={'clip-path': 'url(#%s)' % clipid})
 
         oid = gc.get_gid()
@@ -882,24 +746,6 @@ class RendererSVG(RendererBase):
         return char_id.replace("%20", "_")
 
     def _draw_text_as_path(self, gc, x, y, s, prop, angle, ismath, mtext=None):
-        """
-        draw the text by converting them to paths using textpath module.
-
-        Parameters
-        ----------
-        prop : `matplotlib.font_manager.FontProperties`
-          font property
-
-        s : str
-          text to be converted
-
-        usetex : bool
-          If True, use matplotlib usetex mode.
-
-        ismath : bool
-          If True, use mathtext parser. If "TeX", use *usetex* mode.
-
-        """
         writer = self.writer
 
         writer.comment(s)
@@ -964,13 +810,10 @@ class RendererSVG(RendererBase):
 
             glyph_info, glyph_map_new, rects = _glyphs
 
-            # We store the character glyphs w/o flipping.  Instead, the
-            # coordinate will be flipped when these characters are used.
             if glyph_map_new:
                 writer.start('defs')
                 for char_id, glyph_path in glyph_map_new.items():
                     char_id = self._adjust_char_id(char_id)
-                    # Some characters are blank
                     if not len(glyph_path[0]):
                         path_data = ""
                     else:
@@ -1030,7 +873,6 @@ class RendererSVG(RendererBase):
             fontstyle = prop.get_style()
 
             attrib = {}
-            # Must add "px" to workaround a Firefox bug
             style['font-size'] = short_float_fmt(fontsize) + 'px'
             style['font-family'] = str(fontfamily)
             style['font-style'] = prop.get_style().lower()
@@ -1038,17 +880,11 @@ class RendererSVG(RendererBase):
             attrib['style'] = generate_css(style)
 
             if mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor"):
-                # If text anchoring can be supported, get the original
-                # coordinates and add alignment information.
 
-                # Get anchor coordinates.
                 transform = mtext.get_transform()
                 ax, ay = transform.transform_point(mtext.get_position())
                 ay = self.height - ay
 
-                # Don't do vertical anchor alignment. Most applications do not
-                # support 'alignment-baseline' yet. Apply the vertical layout
-                # to the anchor point manually for now.
                 angle_rad = np.deg2rad(angle)
                 dir_vert = np.array([np.sin(angle_rad), np.cos(angle_rad)])
                 v_offset = np.dot(dir_vert, [(x - ax), (y - ay)])
@@ -1088,13 +924,10 @@ class RendererSVG(RendererBase):
                 ('translate', (x, y)),
                 ('rotate', (-angle,))])
 
-            # Apply attributes to 'g', not 'text', because we likely have some
-            # rectangles as well with the same style and transformation.
             writer.start('g', attrib=attrib)
 
             writer.start('text')
 
-            # Sort the characters by font, and output one tspan for each.
             spans = OrderedDict()
             for font, fontsize, thetext, new_x, new_y, metrics in svg_glyphs:
                 style = generate_css({
@@ -1103,13 +936,13 @@ class RendererSVG(RendererBase):
                     'font-style': font.style_name.lower(),
                     'font-weight': font.style_name.lower()})
                 if thetext == 32:
-                    thetext = 0xa0  # non-breaking space
+                    thetext = 0xa0
                 spans.setdefault(style, []).append((new_x, -new_y, thetext))
 
             for style, chars in spans.items():
                 chars.sort()
 
-                if len({y for x, y, t in chars}) == 1:  # Are all y's the same?
+                if len({y for x, y, t in chars}) == 1:
                     ys = str(chars[0][1])
                 else:
                     ys = ' '.join(str(c[1]) for c in chars)
@@ -1140,16 +973,12 @@ class RendererSVG(RendererBase):
             writer.end('g')
 
     def draw_tex(self, gc, x, y, s, prop, angle, ismath='TeX!', mtext=None):
-        # docstring inherited
         self._draw_text_as_path(gc, x, y, s, prop, angle, ismath="TeX")
 
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
         clipid = self._get_clip(gc)
         if clipid is not None:
-            # Cannot apply clip-path directly to the text, because
-            # is has a transformation
             self.writer.start(
                 'g', attrib={'clip-path': 'url(#%s)' % clipid})
 
@@ -1168,15 +997,12 @@ class RendererSVG(RendererBase):
             self.writer.end('g')
 
     def flipy(self):
-        # docstring inherited
         return True
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.width, self.height
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
         return self._text2path.get_text_width_height_descent(s, prop, ismath)
 
 
@@ -1201,8 +1027,6 @@ class FigureCanvasSVG(FigureCanvasBase):
 
             result = self._print_svg(filename, fh, **kwargs)
 
-            # Detach underlying stream from wrapper so that it remains open in
-            # the caller.
             if detach:
                 fh.detach()
 

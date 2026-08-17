@@ -1,0 +1,57 @@
+sideword/1  lib/matplotlib/backends/_backend_tk.py  56 records  ~2650 tok
+PIXELS_PER_INCH                                           lead    2L
+blit                                                      doc     10L
+TimerTk                                                   doc     16L
+TimerTk._on_timer#if:not self._single and self._timer     lead    4L
+FigureCanvasTk.__init__#for:name in "<Button-4>", "<Button-5>" lead    1L
+FigureCanvasTk.__init__#assign:root                       lead    4L
+FigureCanvasTk.__init__.filter_destroy                    lead    2L
+FigureCanvasTk.resize#assign:dpival                       lead    1L
+FigureCanvasTk.resize#call:self._update_pointer_position  lead    6L
+FigureCanvasTk._update_pointer_position                   doc     4L
+FigureCanvasTk._update_pointer_position#param:self        post    3L
+FigureCanvasTk._update_pointer_position#assign:xw         lead    1L
+FigureCanvasTk._update_pointer_position#assign:xp, yp     lead    1L
+FigureCanvasTk._update_pointer_position#assign:xc         lead    1L
+FigureCanvasTk._update_pointer_position#assign:yc~2       lead    1L
+FigureCanvasTk._update_pointer_position#if:1              lead~1  22L
+FigureCanvasTk._update_pointer_position#if:1              lead~2  1L
+FigureCanvasTk._update_pointer_position#if:1/assign:self._lastx, self._lasty lead    1L
+FigureCanvasTk._update_pointer_position#if:1/elif:0~1/call:FigureCanvasBase.motion_notify_event lead    1L
+FigureCanvasTk._update_pointer_position#if:1/elif:0~2/if:self.figure.bbox.contains(xc, yc) lead    2L
+FigureCanvasTk.draw_idle#if:not self._idle                lead    1L
+FigureCanvasTk.get_tk_widget                              doc     4L
+FigureCanvasTk.motion_notify_event#assign:y               lead    1L
+FigureCanvasTk.enter_notify_event#assign:y                lead    1L
+FigureCanvasTk.button_press_event#assign:y                lead    1L
+FigureCanvasTk.button_press_event#if:sys.platform == 'darwin'/if:num == 2 lead    1L
+FigureCanvasTk.button_release_event#assign:y              lead    1L
+FigureCanvasTk.button_release_event#if:sys.platform == 'darwin'/if:num == 2 lead    1L
+FigureCanvasTk.scroll_event_windows                       doc     1L
+FigureCanvasTk.scroll_event_windows#assign:w              lead    1L
+FigureCanvasTk._get_key#if:sys.platform == 'win32'        lead    8L
+FigureCanvasTk._get_key#if:key is not None/for:bitmask, prefix, key_name in modifiers lead    1L
+FigureCanvasTk.new_timer#return                           lead    1L
+FigureCanvasTk.flush_events#call:self._master.update      lead    1L
+FigureManagerTk                                           doc     13L
+FigureManagerTk.toolmanager                               lead    2L
+FigureManagerTk.toolbar                                   lead    2L
+FigureManagerTk.show                                      doc     4L
+FigureManagerTk.show#with:_restore_foreground_window_at_end()/call:self.canvas.manager.window.attributes~1 lead    1L
+FigureManagerTk.destroy#if:self.window is not None/if:self.canvas._idle_callback lead    1L
+NavigationToolbar2Tk                                      doc     9L
+NavigationToolbar2Tk.window                               lead    2L
+NavigationToolbar2Tk._Spacer#assign:s                     lead    1L
+NavigationToolbar2Tk._init_toolbar#call:self.update       trail   1L
+NavigationToolbar2Tk._init_toolbar#for:text, tooltip_text, image_file, callback in self.toolitems/if:text is None/call:self._Spacer lead    1L
+NavigationToolbar2Tk.save_figure#assign:default_filetype_name lead    2L
+NavigationToolbar2Tk.save_figure#assign:defaultextension  lead    5L
+NavigationToolbar2Tk.save_figure#if:initialdir != ""      lead    1L
+NavigationToolbar2Tk.save_figure#try/call:self.canvas.figure.savefig lead    1L
+ToolTip                                                   doc     4L
+ToolTip.showtip                                           doc     1L
+ToolTip.showtip#try/call:tw.tk.call                       lead    1L
+ToolbarTk._Button#if:not toggle/else/assign:var           lead    5L
+_BackendTk.new_figure_manager_given_figure                doc     3L
+_BackendTk.new_figure_manager_given_figure#with:_restore_foreground_window_at_end()/assign:icon_fname lead    4L
+_BackendTk.new_figure_manager_given_figure#with:_restore_foreground_window_at_end()/try/except:Exception/call:_log.info lead    1L

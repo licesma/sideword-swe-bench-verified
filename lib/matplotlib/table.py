@@ -1,23 +1,4 @@
-# Original code by:
-#    John Gill <jng@europe.renre.com>
-#    Copyright 2004 John Gill and John Hunter
-#
-# Subsequent changes:
-#    The Matplotlib development team
-#    Copyright The Matplotlib development team
 
-"""
-This module provides functionality to add a table to a plot.
-
-Use the factory function `~matplotlib.table.table` to create a ready-made
-table from texts. If you need more control, use the `.Table` class and its
-methods.
-
-The table consists of a grid of cells, which are indexed by (row, column).
-The cell (0, 0) is positioned at the top left.
-
-Thanks to John Gill for providing the class and table.
-"""
 
 from . import artist, cbook, docstring
 from .artist import Artist, allow_rasterization
@@ -28,36 +9,6 @@ from .path import Path
 
 
 class Cell(Rectangle):
-    """
-    A cell is a `.Rectangle` with some associated `.Text`.
-
-    .. note:
-        As a user, you'll most likely not creates cells yourself. Instead, you
-        should use either the `~matplotlib.table.table` factory function or
-        `.Table.add_cell`.
-
-    Parameters
-    ----------
-    xy : 2-tuple
-        The position of the bottom left corner of the cell.
-    width : float
-        The cell width.
-    height : float
-        The cell height.
-    edgecolor : color spec
-        The color of the cell border.
-    facecolor : color spec
-        The cell facecolor.
-    fill : bool
-        Whether the cell background is filled.
-    text : str
-        The cell text.
-    loc : {'left', 'center', 'right'}, default: 'right'
-        The alignment of the text within the cell.
-    fontproperties : dict
-        A dict defining the font properties of the text. Supported keys and
-        values are the keyword arguments accepted by `.FontProperties`.
-    """
 
     PAD = 0.1
     """Padding between text and rectangle."""
@@ -70,12 +21,10 @@ class Cell(Rectangle):
                  fontproperties=None
                  ):
 
-        # Call base
         Rectangle.__init__(self, xy, width=width, height=height, fill=fill,
                            edgecolor=edgecolor, facecolor=facecolor)
         self.set_clip_on(False)
 
-        # Create text object
         if loc is None:
             loc = 'right'
         self._loc = loc
@@ -85,7 +34,6 @@ class Cell(Rectangle):
 
     def set_transform(self, trans):
         Rectangle.set_transform(self, trans)
-        # the text does not get the transform!
         self.stale = True
 
     def set_figure(self, fig):
@@ -93,20 +41,16 @@ class Cell(Rectangle):
         self._text.set_figure(fig)
 
     def get_text(self):
-        """Return the cell `.Text` instance."""
         return self._text
 
     def set_fontsize(self, size):
-        """Set the text fontsize."""
         self._text.set_fontsize(size)
         self.stale = True
 
     def get_fontsize(self):
-        """Return the cell fontsize."""
         return self._text.get_fontsize()
 
     def auto_set_font_size(self, renderer):
-        """Shrink font size until the text fits into the cell width."""
         fontsize = self.get_fontsize()
         required = self.get_required_width(renderer)
         while fontsize > 1 and required > self.get_width():
@@ -120,27 +64,19 @@ class Cell(Rectangle):
     def draw(self, renderer):
         if not self.get_visible():
             return
-        # draw the rectangle
         Rectangle.draw(self, renderer)
 
-        # position the text
         self._set_text_position(renderer)
         self._text.draw(renderer)
         self.stale = False
 
     def _set_text_position(self, renderer):
-        """Set text up so it draws in the right place.
-
-        Currently support 'left', 'center' and 'right'
-        """
         bbox = self.get_window_extent(renderer)
         l, b, w, h = bbox.bounds
 
-        # draw in center vertically
         self._text.set_verticalalignment('center')
         y = b + (h / 2.0)
 
-        # now position horizontally
         if self._loc == 'center':
             self._text.set_horizontalalignment('center')
             x = l + (w / 2.0)
@@ -154,38 +90,25 @@ class Cell(Rectangle):
         self._text.set_position((x, y))
 
     def get_text_bounds(self, renderer):
-        """
-        Return the text bounds as *(x, y, width, height)* in table coordinates.
-        """
         bbox = self._text.get_window_extent(renderer)
         bboxa = bbox.inverse_transformed(self.get_data_transform())
         return bboxa.bounds
 
     def get_required_width(self, renderer):
-        """Return the minimal required width for the cell."""
         l, b, w, h = self.get_text_bounds(renderer)
         return w * (1.0 + (2.0 * self.PAD))
 
     @docstring.dedent_interpd
     def set_text_props(self, **kwargs):
-        """
-        Update the text properties.
-
-        Valid kwargs are
-        %(Text)s
-        """
         self._text.update(kwargs)
         self.stale = True
 
 
 class CustomCell(Cell):
-    """
-    A `.Cell` subclass with configurable edge visibility.
-    """
 
     _edges = 'BRTL'
     _edge_aliases = {'open':         '',
-                     'closed':       _edges,  # default
+                     'closed':       _edges,
                      'horizontal':   'BT',
                      'vertical':     'RL'
                      }
@@ -196,15 +119,6 @@ class CustomCell(Cell):
 
     @property
     def visible_edges(self):
-        """
-        The cell edges to be drawn with a line.
-
-        Reading this property returns a substring of 'BRTL' (bottom, right,
-        top, left').
-
-        When setting this property, you can use a substring of 'BRTL' or one
-        of {'open', 'closed', 'horizontal', 'vertical'}.
-        """
         return self._visible_edges
 
     @visible_edges.setter
@@ -224,7 +138,6 @@ class CustomCell(Cell):
         self.stale = True
 
     def get_path(self):
-        """Return a `.Path` for the `.visible_edges`."""
         codes = [Path.MOVETO]
 
         for edge in self._edges:
@@ -233,7 +146,7 @@ class CustomCell(Cell):
             else:
                 codes.append(Path.MOVETO)
 
-        if Path.MOVETO not in codes[1:]:  # All sides are visible
+        if Path.MOVETO not in codes[1:]:
             codes[-1] = Path.CLOSEPOLY
 
         return Path(
@@ -244,22 +157,8 @@ class CustomCell(Cell):
 
 
 class Table(Artist):
-    """
-    A table of cells.
-
-    The table consists of a grid of cells, which are indexed by (row, column).
-
-    For a simple table, you'll have a full grid of cells with indices from
-    (0, 0) to (num_rows-1, num_cols-1), in which the cell (0, 0) is positioned
-    at the top left. However, you can also add cells with negative indices.
-    You don't have to add a cell to every grid position, so you can create
-    tables that have holes.
-
-    *Note*: You'll usually not create an empty table from scratch. Instead use
-    `~matplotlib.table.table` to create a table from data.
-    """
     codes = {'best': 0,
-             'upper right':  1,  # default
+             'upper right':  1,
              'upper left':   2,
              'lower left':   3,
              'lower right':  4,
@@ -285,23 +184,6 @@ class Table(Artist):
     """The border between the Axes and the table edge in Axes units."""
 
     def __init__(self, ax, loc=None, bbox=None, **kwargs):
-        """
-        Parameters
-        ----------
-        ax : `matplotlib.axes.Axes`
-            The `~.axes.Axes` to plot the table into.
-        loc : str
-            The position of the cell with respect to *ax*. This must be one of
-            the `~.Table.codes`.
-        bbox : `.Bbox` or None
-            A bounding box to draw the table into. If this is not *None*, this
-            overrides *loc*.
-
-        Other Parameters
-        ----------------
-        **kwargs
-            `.Artist` properties.
-        """
 
         Artist.__init__(self)
 
@@ -319,7 +201,6 @@ class Table(Artist):
         self._loc = loc
         self._bbox = bbox
 
-        # use axes coords
         self.set_transform(ax.transAxes)
 
         self._cells = {}
@@ -331,33 +212,12 @@ class Table(Artist):
         self.set_clip_on(False)
 
     def add_cell(self, row, col, *args, **kwargs):
-        """
-        Create a cell and add it to the table.
-
-        Parameters
-        ----------
-        row : int
-            Row index.
-        col : int
-            Column index.
-        *args, **kwargs
-            All other parameters are passed on to `Cell`.
-
-        Returns
-        -------
-        cell : `.CustomCell`
-            The created cell.
-
-        """
         xy = (0, 0)
         cell = CustomCell(xy, visible_edges=self.edges, *args, **kwargs)
         self[row, col] = cell
         return cell
 
     def __setitem__(self, position, cell):
-        """
-        Set a custom cell in a given position.
-        """
         if not isinstance(cell, CustomCell):
             raise TypeError('Table only accepts CustomCell')
         try:
@@ -371,26 +231,10 @@ class Table(Artist):
         self.stale = True
 
     def __getitem__(self, position):
-        """Retrieve a custom cell from a given position."""
         return self._cells[position]
 
     @property
     def edges(self):
-        """
-        The default value of `~.CustomCell.visible_edges` for newly added
-        cells using `.add_cell`.
-
-        Notes
-        -----
-        This setting does currently only affect newly created cells using
-        `.add_cell`.
-
-        To change existing cells, you have to set their edges explicitly::
-
-            for c in tab.get_celld().values():
-                c.visible_edges = 'horizontal'
-
-        """
         return self._edges
 
     @edges.setter
@@ -404,10 +248,7 @@ class Table(Artist):
 
     @allow_rasterization
     def draw(self, renderer):
-        # docstring inherited
 
-        # Need a renderer to do hit tests on mouseevent; assume the last one
-        # will do
         if renderer is None:
             renderer = self.figure._cachedRenderer
         if renderer is None:
@@ -425,9 +266,6 @@ class Table(Artist):
         self.stale = False
 
     def _get_grid_bbox(self, renderer):
-        """Get a bbox, in axes co-ordinates for the cells.
-
-        Only include those in the range (0,0) to (maxRow, maxCol)"""
         boxes = [cell.get_window_extent(renderer)
                  for (row, col), cell in self._cells.items()
                  if row >= 0 and col >= 0]
@@ -435,12 +273,9 @@ class Table(Artist):
         return bbox.inverse_transformed(self.get_transform())
 
     def contains(self, mouseevent):
-        # docstring inherited
         if self._contains is not None:
             return self._contains(self, mouseevent)
 
-        # TODO: Return index of the cell containing the cursor so that the user
-        # doesn't have to bind to each one individually.
         renderer = self.figure._cachedRenderer
         if renderer is not None:
             boxes = [cell.get_window_extent(renderer)
@@ -452,21 +287,15 @@ class Table(Artist):
             return False, {}
 
     def get_children(self):
-        """Return the Artists contained by the table."""
         return list(self._cells.values())
     get_child_artists = cbook.deprecated("3.0")(get_children)
 
     def get_window_extent(self, renderer):
-        """Return the bounding box of the table in window coords."""
         boxes = [cell.get_window_extent(renderer)
                  for cell in self._cells.values()]
         return Bbox.union(boxes)
 
     def _do_cell_alignment(self):
-        """
-        Calculate row heights and column widths; position cells accordingly.
-        """
-        # Calculate row/column widths
         widths = {}
         heights = {}
         for (row, col), cell in self._cells.items():
@@ -475,7 +304,6 @@ class Table(Artist):
             width = widths.setdefault(col, 0.0)
             widths[col] = max(width, cell.get_width())
 
-        # work out left position for each column
         xpos = 0
         lefts = {}
         for col in sorted(widths):
@@ -488,21 +316,11 @@ class Table(Artist):
             bottoms[row] = ypos
             ypos += heights[row]
 
-        # set cell positions
         for (row, col), cell in self._cells.items():
             cell.set_x(lefts[col])
             cell.set_y(bottoms[row])
 
     def auto_set_column_width(self, col):
-        """
-        Automatically set the widths of given columns to optimal sizes.
-
-        Parameters
-        ----------
-        col : int or sequence of ints
-            The indices of the columns to auto-scale.
-        """
-        # check for col possibility on iteration
         try:
             iter(col)
         except (TypeError, AttributeError):
@@ -514,7 +332,6 @@ class Table(Artist):
         self.stale = True
 
     def _auto_set_column_width(self, col, renderer):
-        """Automatically set width for column."""
         cells = [cell for key, cell in self._cells.items() if key[1] == col]
         max_width = max((cell.get_required_width(renderer) for cell in cells),
                         default=0)
@@ -522,7 +339,6 @@ class Table(Artist):
             cell.set_width(max_width)
 
     def auto_set_font_size(self, value=True):
-        """Automatically set font size."""
         self._autoFontsize = value
         self.stale = True
 
@@ -533,19 +349,16 @@ class Table(Artist):
         fontsize = next(iter(self._cells.values())).get_fontsize()
         cells = []
         for key, cell in self._cells.items():
-            # ignore auto-sized columns
             if key[1] in self._autoColumns:
                 continue
             size = cell.auto_set_font_size(renderer)
             fontsize = min(fontsize, size)
             cells.append(cell)
 
-        # now set all fontsizes equal
         for cell in self._cells.values():
             cell.set_fontsize(fontsize)
 
     def scale(self, xscale, yscale):
-        """Scale column widths by *xscale* and row heights by *yscale*."""
         for c in self._cells.values():
             c.set_width(c.get_width() * xscale)
             c.set_height(c.get_height() * yscale)
@@ -576,80 +389,60 @@ class Table(Artist):
         self.stale = True
 
     def _offset(self, ox, oy):
-        """Move all the artists by ox, oy (axes coords)."""
         for c in self._cells.values():
             x, y = c.get_x(), c.get_y()
             c.set_x(x + ox)
             c.set_y(y + oy)
 
     def _update_positions(self, renderer):
-        # called from renderer to allow more precise estimates of
-        # widths and heights with get_window_extent
 
-        # Do any auto width setting
         for col in self._autoColumns:
             self._auto_set_column_width(col, renderer)
 
         if self._autoFontsize:
             self._auto_set_font_size(renderer)
 
-        # Align all the cells
         self._do_cell_alignment()
 
         bbox = self._get_grid_bbox(renderer)
         l, b, w, h = bbox.bounds
 
         if self._bbox is not None:
-            # Position according to bbox
             rl, rb, rw, rh = self._bbox
             self.scale(rw / w, rh / h)
             ox = rl - l
             oy = rb - b
             self._do_cell_alignment()
         else:
-            # Position using loc
             (BEST, UR, UL, LL, LR, CL, CR, LC, UC, C,
              TR, TL, BL, BR, R, L, T, B) = range(len(self.codes))
-            # defaults for center
             ox = (0.5 - w / 2) - l
             oy = (0.5 - h / 2) - b
-            if self._loc in (UL, LL, CL):   # left
+            if self._loc in (UL, LL, CL):
                 ox = self.AXESPAD - l
-            if self._loc in (BEST, UR, LR, R, CR):  # right
+            if self._loc in (BEST, UR, LR, R, CR):
                 ox = 1 - (l + w + self.AXESPAD)
-            if self._loc in (BEST, UR, UL, UC):     # upper
+            if self._loc in (BEST, UR, UL, UC):
                 oy = 1 - (b + h + self.AXESPAD)
-            if self._loc in (LL, LR, LC):           # lower
+            if self._loc in (LL, LR, LC):
                 oy = self.AXESPAD - b
-            if self._loc in (LC, UC, C):            # center x
+            if self._loc in (LC, UC, C):
                 ox = (0.5 - w / 2) - l
-            if self._loc in (CL, CR, C):            # center y
+            if self._loc in (CL, CR, C):
                 oy = (0.5 - h / 2) - b
 
-            if self._loc in (TL, BL, L):            # out left
+            if self._loc in (TL, BL, L):
                 ox = - (l + w)
-            if self._loc in (TR, BR, R):            # out right
+            if self._loc in (TR, BR, R):
                 ox = 1.0 - l
-            if self._loc in (TR, TL, T):            # out top
+            if self._loc in (TR, TL, T):
                 oy = 1.0 - b
-            if self._loc in (BL, BR, B):           # out bottom
+            if self._loc in (BL, BR, B):
                 oy = - (b + h)
 
         self._offset(ox, oy)
 
     def get_celld(self):
-        r"""
-        Return a dict of cells in the table mapping *(row, column)* to
-        `.Cell`\s.
-
-        Notes
-        -----
-        You can also directly index into the Table object to access individual
-        cells::
-
-            cell = table[row, col]
-
-        """
         return self._cells
 
 
@@ -664,89 +457,12 @@ def table(ax,
           colLabels=None, colColours=None, colLoc='center',
           loc='bottom', bbox=None, edges='closed',
           **kwargs):
-    """
-    Add a table to an `~.axes.Axes`.
-
-    At least one of *cellText* or *cellColours* must be specified. These
-    parameters must be 2D lists, in which the outer lists define the rows and
-    the inner list define the column values per row. Each row must have the
-    same number of elements.
-
-    The table can optionally have row and column headers, which are configured
-    using *rowLabels*, *rowColours*, *rowLoc* and *colLabels*, *colColours*,
-    *colLoc* respectively.
-
-    For finer grained control over tables, use the `.Table` class and add it to
-    the axes with `.Axes.add_table`.
-
-    Parameters
-    ----------
-    cellText : 2D list of str, optional
-        The texts to place into the table cells.
-
-        *Note*: Line breaks in the strings are currently not accounted for and
-        will result in the text exceeding the cell boundaries.
-
-    cellColours : 2D list of matplotlib color specs, optional
-        The background colors of the cells.
-
-    cellLoc : {'left', 'center', 'right'}, default: 'right'
-        The alignment of the text within the cells.
-
-    colWidths : list of float, optional
-        The column widths in units of the axes. If not given, all columns will
-        have a width of *1 / ncols*.
-
-    rowLabels : list of str, optional
-        The text of the row header cells.
-
-    rowColours : list of matplotlib color specs, optional
-        The colors of the row header cells.
-
-    rowLoc : {'left', 'center', 'right'}, optional, default: 'left'
-        The text alignment of the row header cells.
-
-    colLabels : list of str, optional
-        The text of the column header cells.
-
-    colColours : list of matplotlib color specs, optional
-        The colors of the column header cells.
-
-    rowLoc : {'left', 'center', 'right'}, optional, default: 'left'
-        The text alignment of the column header cells.
-
-    loc : str, optional
-        The position of the cell with respect to *ax*. This must be one of
-        the `~.Table.codes`.
-
-    bbox : `.Bbox`, optional
-        A bounding box to draw the table into. If this is not *None*, this
-        overrides *loc*.
-
-    edges : substring of 'BRTL' or {'open', 'closed', 'horizontal', 'vertical'}
-        The cell edges to be drawn with a line. See also
-        `~.CustomCell.visible_edges`.
-
-    Other Parameters
-    ----------------
-    **kwargs
-        `.Table` properties.
-
-    %(Table)s
-
-    Returns
-    -------
-    table : `~matplotlib.table.Table`
-        The created table.
-    """
 
     if cellColours is None and cellText is None:
         raise ValueError('At least one argument from "cellColours" or '
                          '"cellText" must be provided to create a table.')
 
-    # Check we have some cellText
     if cellText is None:
-        # assume just colours are needed
         rows = len(cellColours)
         cols = len(cellColours[0])
         cellText = [[''] * cols] * rows
@@ -768,12 +484,9 @@ def table(ax,
     else:
         cellColours = ['w' * cols] * rows
 
-    # Set colwidths if not given
     if colWidths is None:
         colWidths = [1.0 / cols] * cols
 
-    # Fill in missing information for column
-    # and row labels
     rowLabelWidth = 0
     if rowLabels is None:
         if rowColours is not None:
@@ -786,8 +499,6 @@ def table(ax,
         if len(rowLabels) != rows:
             raise ValueError("'rowLabels' must be of length {0}".format(rows))
 
-    # If we have column labels, need to shift
-    # the text and colour arrays down 1 row
     offset = 1
     if colLabels is None:
         if colColours is not None:
@@ -797,16 +508,13 @@ def table(ax,
     elif colColours is None:
         colColours = 'w' * cols
 
-    # Set up cell colours if not given
     if cellColours is None:
         cellColours = ['w' * cols] * rows
 
-    # Now create the table
     table = Table(ax, loc, bbox, **kwargs)
     table.edges = edges
     height = table._approx_text_height()
 
-    # Add the cells
     for row in range(rows):
         for col in range(cols):
             table.add_cell(row + offset, col,
@@ -814,7 +522,6 @@ def table(ax,
                            text=cellText[row][col],
                            facecolor=cellColours[row][col],
                            loc=cellLoc)
-    # Do column labels
     if colLabels is not None:
         for col in range(cols):
             table.add_cell(0, col,
@@ -822,7 +529,6 @@ def table(ax,
                            text=colLabels[col], facecolor=colColours[col],
                            loc=colLoc)
 
-    # Do row labels
     if rowLabels is not None:
         for row in range(rows):
             table.add_cell(row + offset, -1,

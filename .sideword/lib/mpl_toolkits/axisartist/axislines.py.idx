@@ -1,0 +1,29 @@
+sideword/1  lib/mpl_toolkits/axisartist/axislines.py  28 records  ~1570 tok
+<module>                                                  doc    41L
+AxisArtistHelper                                          doc    47L
+AxisArtistHelper._Base                                    doc    1L
+AxisArtistHelper.Fixed                                    doc    1L
+AxisArtistHelper.Fixed.__init__                           doc    4L
+AxisArtistHelper.Fixed._path                              lead   1L
+AxisArtistHelper.Fixed.get_line                           lead   1L
+AxisArtistHelper.Fixed.get_axislabel_transform            lead   1L
+AxisArtistHelper.Fixed.get_axislabel_pos_angle            doc    5L
+AxisArtistHelper.Fixed.get_tick_transform                 lead   1L
+AxisArtistHelperRectlinear.Fixed.__init__                 doc    4L
+AxisArtistHelperRectlinear.Fixed.get_tick_iterators       lead   1L
+AxisArtistHelperRectlinear.Fixed.get_tick_iterators       doc    1L
+AxisArtistHelperRectlinear.Fixed.get_tick_iterators._f#for:x, l in zip(locs, labels)/assign:c/arg:self.passthru_pt trail  1L
+AxisArtistHelperRectlinear.Fixed.get_tick_iterators._f#for:x, l in zip(locs, labels)/assign:c2 lead   1L
+AxisArtistHelperRectlinear.Floating.get_axislabel_pos_angle doc    5L
+AxisArtistHelperRectlinear.Floating.get_tick_iterators    doc    1L
+AxisArtistHelperRectlinear.Floating.get_tick_iterators#assign:major lead   1L
+GridHelperBase.get_gridlines                              doc    6L
+GridHelperBase.new_gridlines                              doc    7L
+GridHelperBase.new_gridlines#call:ax.axes._set_artist_props/arg:gridlines post   3L
+GridHelperRectlinear.get_gridlines                        doc    6L
+Axes.new_gridlines                                        doc    7L
+Axes.gridlines                                            lead   1L
+Axes.cla#call:self._init_gridlines                        lead   1L
+Axes.cla#call:self.gridlines.set_clip_path                lead   2L
+Axes.grid                                                 doc    3L
+Axes.grid#param:self                                      post   3L

@@ -1,0 +1,116 @@
+sideword/1  lib/matplotlib/tri/triinterpolate.py  115 records  ~8910 tok
+<module>                                                  doc     3L
+TriInterpolator                                           doc     18L
+TriInterpolator._unit_x                                   lead    4L
+TriInterpolator._tri_renum                                lead    4L
+TriInterpolator._docstring__call__                        lead    4L
+TriInterpolator._interpolate_multikeys                    doc     52L
+TriInterpolator._interpolate_multikeys#assign:x~1         lead    2L
+TriInterpolator._interpolate_multikeys#if:tri_index is None lead    1L
+TriInterpolator._interpolate_multikeys#for:return_key in return_keys/try lead    1L
+TriInterpolator._interpolate_multikeys#for:return_key in return_keys/assign:scale lead    1L
+TriInterpolator._interpolate_multikeys#for:return_key in return_keys/assign:ret_loc lead    1L
+TriInterpolator._interpolate_single_key                   doc     18L
+LinearTriInterpolator                                     doc     25L
+LinearTriInterpolator._plane_coefficients                 lead    1L
+CubicTriInterpolator                                      doc     94L
+CubicTriInterpolator.__init__#call:self._triangulation.get_cpp_triangulation lead    3L
+CubicTriInterpolator.__init__#assign:tri_analyzer         lead    8L
+CubicTriInterpolator.__init__#assign:node_mask            lead    1L
+CubicTriInterpolator._unit_x                              lead    1L
+CubicTriInterpolator._tris_pts                            lead    1L
+CubicTriInterpolator._eccs                                lead    1L
+CubicTriInterpolator._dof                                 lead    1L
+CubicTriInterpolator._ReferenceElement                    lead    1L
+CubicTriInterpolator._compute_dof                         doc     18L
+CubicTriInterpolator._get_alpha_vec                       doc     17L
+CubicTriInterpolator._get_alpha_vec#assign:metric_inv     lead    4L
+CubicTriInterpolator._get_jacobian                        doc     20L
+CubicTriInterpolator._compute_tri_eccentricities          doc     14L
+CubicTriInterpolator._compute_tri_eccentricities#assign:dot_a lead    2L
+CubicTriInterpolator._compute_tri_eccentricities#return   lead    2L
+_ReducedHCT_Element                                       lead    2L
+_ReducedHCT_Element                                       doc     19L
+_ReducedHCT_Element.M                                     lead    2L
+_ReducedHCT_Element.rotate_dV                             lead    2L
+_ReducedHCT_Element.n_gauss                               lead    4L
+_ReducedHCT_Element.E                                     lead    1L
+_ReducedHCT_Element.J0_to_J1                              lead    1L
+_ReducedHCT_Element.get_function_values                   doc     14L
+_ReducedHCT_Element.get_function_derivatives              doc     18L
+_ReducedHCT_Element.get_function_derivatives#assign:dV~2  lead    1L
+_ReducedHCT_Element.get_function_derivatives#assign:J_inv lead    3L
+_ReducedHCT_Element.get_function_hessians                 doc     18L
+_ReducedHCT_Element.get_d2Sidksij2                        doc     13L
+_ReducedHCT_Element.get_d2Sidksij2#assign:d2V~2           lead    1L
+_ReducedHCT_Element.get_bending_matrices                  doc     15L
+_ReducedHCT_Element.get_bending_matrices#assign:J1        lead    1L
+_ReducedHCT_Element.get_bending_matrices#assign:H_rot, area lead    1L
+_ReducedHCT_Element.get_bending_matrices#assign:K~1       lead    2L
+_ReducedHCT_Element.get_bending_matrices#assign:K~2       lead    1L
+_ReducedHCT_Element.get_bending_matrices#return           lead    1L
+_ReducedHCT_Element.get_Hrot_from_J                       doc     12L
+_ReducedHCT_Element.get_Hrot_from_J#assign:J_inv          lead    2L
+_ReducedHCT_Element.get_Kff_and_Ff                        doc     22L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:c_indices/arg:ntri trail   1L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:f_dof_indices   lead    1L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:Kff_vals        lead~1  11L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:Kff_vals        lead~2  1L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:Kfc_elem        lead    1L
+_ReducedHCT_Element.get_Kff_and_Ff#assign:Ff              lead    2L
+_DOF_estimator                                            lead    4L
+_DOF_estimator                                            doc     8L
+_DOF_estimator.compute_dof_from_df                        doc     4L
+_DOF_estimator.get_dof_vec                                doc     13L
+_DOF_estimator_user                                       doc     1L
+_DOF_estimator_geom                                       doc     1L
+_DOF_estimator_geom.compute_dz                            doc     9L
+_DOF_estimator_geom.compute_dz#assign:w_node_sum          lead    1L
+_DOF_estimator_geom.compute_dz#assign:dfx_el_w            lead    1L
+_DOF_estimator_geom.compute_dz#assign:dfx_estim           lead    1L
+_DOF_estimator_geom.compute_geom_weights                  doc     4L
+_DOF_estimator_geom.compute_geom_weights#for:ipt in range(3)/assign:angle lead    2L
+_DOF_estimator_geom.compute_geom_weights#for:ipt in range(3)/assign:weights[:, ipt] lead    3L
+_DOF_estimator_geom.compute_geom_grads                    doc     5L
+_DOF_estimator_geom.compute_geom_grads#assign:dM_inv      lead    2L
+_DOF_estimator_geom.compute_geom_grads#assign:df[:, 0]    lead    1L
+_DOF_estimator_min_E                                      doc     5L
+_DOF_estimator_min_E.compute_dz                           doc     4L
+_DOF_estimator_min_E.compute_dz#assign:dz_init            lead    1L
+_DOF_estimator_min_E.compute_dz#assign:Kff_rows, Kff_cols, Kff_vals, Ff lead    1L
+_DOF_estimator_min_E.compute_dz#assign:tol                lead    4L
+_DOF_estimator_min_E.compute_dz#assign:err0               lead    2L
+_DOF_estimator_min_E.compute_dz#if:err0 < err/call:cbook._warn_external lead    1L
+_DOF_estimator_min_E.compute_dz#assign:dz                 lead    1L
+_Sparse_Matrix_coo                                        lead    2L
+_Sparse_Matrix_coo.__init__                               doc     8L
+_Sparse_Matrix_coo.dot                                    doc     4L
+_Sparse_Matrix_coo.compress_csc                           doc     3L
+_Sparse_Matrix_coo.compress_csr                           doc     3L
+_Sparse_Matrix_coo.to_dense                               doc     4L
+_Sparse_Matrix_coo.diag                                   doc     3L
+_Sparse_Matrix_coo.diag#assign:diag/arg:min(self.n, self.n)/arg:self.n~1 trail   1L
+_cg                                                       doc     32L
+_cg#assign:kvec~1                                         lead    1L
+_cg#assign:kvec~2                                         lead    1L
+_cg#if:x0 is None                                         lead    1L
+_cg#while:(np.sqrt(abs(rho)) > tol*b_norm) and (k < maxiter) lead    1L
+_cg#while:(np.sqrt(abs(rho)) > tol*b_norm) and (k < maxiter)/assign:k lead    1L
+_safe_inv22_vectorized                                    lead~1  11L
+_safe_inv22_vectorized                                    lead~2  35L
+_safe_inv22_vectorized                                    doc     6L
+_safe_inv22_vectorized#assign:rank2                       lead    2L
+_safe_inv22_vectorized#if:np.all(rank2)/assign:delta_inv  lead    1L
+_safe_inv22_vectorized#if:np.all(rank2)/else/assign:delta_inv lead    1L
+_pseudo_inv22sym_vectorized                               doc     10L
+_pseudo_inv22sym_vectorized#if:np.all(rank2)/assign:M_inv[:, 0, 0] lead    1L
+_pseudo_inv22sym_vectorized#if:np.all(rank2)/else/assign:delta lead    3L
+_pseudo_inv22sym_vectorized#if:np.all(rank2)/else/assign:rank01 lead    1L
+_pseudo_inv22sym_vectorized#if:np.all(rank2)/else/assign:M_inv[rank01, 0, 0] lead    1L
+_prod_vectorized                                          doc     4L
+_scalar_vectorized                                        doc     3L
+_transpose_vectorized                                     doc     3L
+_roll_vectorized                                          doc     5L
+_roll_vectorized#assign:M_roll                            lead    1L
+_to_matrix_vectorized                                     doc     8L
+_extract_submatrices                                      doc     7L

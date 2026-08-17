@@ -1,0 +1,8 @@
+sideword/1  examples/user_interfaces/embedding_in_tk_sgskip.py  7 records  ~150 tok
+<module>                                  doc    6L
+<module>#import:matplotlib.backend_bases  lead   1L
+canvas#arg:fig                            trail  1L
+_quit#call:root.quit                      trail  1L
+_quit#call:root.destroy                   trail  1L
+_quit#call:root.destroy                   post   1L
+<module>#call:tkinter.mainloop            post   2L

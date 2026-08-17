@@ -1,0 +1,13 @@
+sideword/1  tutorials/introductory/usage.py  12 records  ~7390 tok
+<module>                                                 doc    47L
+fig                                                      lead   22L
+fig                                                      trail  1L
+<module>#call:fig.suptitle/arg:'No axes on this figure'  trail  1L
+<module>#assign:fig, ax_lst/arg:2~1                      trail  1L
+x                                                        lead   79L
+<module>#assign:x~2                                      lead   38L
+my_plotter                                               lead   15L
+my_plotter                                               doc    22L
+<module>#assign:data1, data2, data3, data4               lead   1L
+<module>#assign:fig, (ax1, ax2)                          lead   2L
+<module>                                                 post   507L

@@ -1,0 +1,3 @@
+sideword/1  examples/frontpage/contour.py  2 records  ~70 tok
+<module>                                               doc    7L
+<module>#call:fig.savefig/arg:"contour_frontpage.png"  trail  1L

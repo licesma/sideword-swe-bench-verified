@@ -1,9 +1,3 @@
-"""
-==================
-Rasterization Demo
-==================
-
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -46,11 +40,9 @@ ax4.set_rasterization_zorder(-10)
 ax4.set_title("Rasterization z$<-10$")
 
 
-# ax2.title.set_rasterized(True) # should display a warning
 
 plt.savefig("test_rasterization.pdf", dpi=150)
 plt.savefig("test_rasterization.eps", dpi=150)
 
 if not plt.rcParams["text.usetex"]:
     plt.savefig("test_rasterization.svg", dpi=150)
-    # svg backend currently ignores the dpi

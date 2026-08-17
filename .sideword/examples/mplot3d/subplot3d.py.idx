@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/subplot3d.py  7 records  ~180 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+fig                                   lead  1L
+ax                                    lead  4L
+X                                     lead  1L
+<module>#assign:ax~2                  lead  4L
+<module>#assign:X, Y, Z               lead  1L

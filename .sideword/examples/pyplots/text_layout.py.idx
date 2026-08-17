@@ -1,0 +1,5 @@
+sideword/1  examples/pyplots/text_layout.py  4 records  ~130 tok
+<module>                     doc   7L
+<module>#assign:left, width  lead  1L
+p                            lead  1L
+<module>#import:matplotlib   lead  9L

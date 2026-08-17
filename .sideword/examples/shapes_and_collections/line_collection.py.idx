@@ -1,0 +1,14 @@
+sideword/1  examples/shapes_and_collections/line_collection.py  13 records  ~570 tok
+<module>                                 doc     10L
+x                                        lead    3L
+ys                                       lead    1L
+<module>#assign:segs~2                   lead    1L
+<module>#assign:fig, ax~1                lead    1L
+colors                                   lead    6L
+N                                        lead    4L
+<module>#assign:ys~2                     lead    1L
+<module>#assign:fig, ax~2                lead    1L
+<module>#assign:line_segments~2          lead~1  6L
+<module>#assign:line_segments~2          lead~2  1L
+<module>#call:plt.sci/arg:line_segments  trail   1L
+<module>#import:matplotlib~2             lead    9L

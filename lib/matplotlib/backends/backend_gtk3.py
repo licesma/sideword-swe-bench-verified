@@ -20,12 +20,8 @@ except ImportError:
     raise ImportError("The GTK3 backends require PyGObject")
 
 try:
-    # :raises ValueError: If module/version is already loaded, already
-    # required, or unavailable.
     gi.require_version("Gtk", "3.0")
 except ValueError as e:
-    # in this case we want to re-raise as ImportError so the
-    # auto-backend selection logic correctly skips.
     raise ImportError from e
 
 from gi.repository import GLib, GObject, Gtk, Gdk
@@ -36,8 +32,6 @@ _log = logging.getLogger(__name__)
 backend_version = "%s.%s.%s" % (
     Gtk.get_major_version(), Gtk.get_micro_version(), Gtk.get_minor_version())
 
-# the true dots per inch on the screen; should be display dependent
-# see http://groups.google.com/groups?q=screen+dpi+x11&hl=en&lr=&ie=UTF-8&oe=UTF-8&safe=off&selm=7077.26e81ad5%40swift.cs.tcd.ie&rnum=5 for some info about screen dpi
 PIXELS_PER_INCH = 96
 
 try:
@@ -49,31 +43,11 @@ try:
         cursors.WAIT          : Gdk.Cursor.new(Gdk.CursorType.WATCH),
     }
 except TypeError as exc:
-    # Happens when running headless.  Convert to ImportError to cooperate with
-    # backend switching.
     raise ImportError(exc)
 
 
 class TimerGTK3(TimerBase):
-    '''
-    Subclass of :class:`backend_bases.TimerBase` using GTK3 for timer events.
-
-    Attributes
-    ----------
-    interval : int
-        The time between timer events in milliseconds. Default is 1000 ms.
-    single_shot : bool
-        Boolean flag indicating whether this timer should operate as single
-        shot (run once and then stop). Defaults to False.
-    callbacks : list
-        Stores list of (func, args) tuples that will be called upon timer
-        events. This list can be manipulated directly, or the functions
-        `add_callback` and `remove_callback` can be used.
-
-    '''
     def _timer_start(self):
-        # Need to stop it, otherwise we potentially leak a timer id that will
-        # never be stopped.
         self._timer_stop()
         self._timer = GLib.timeout_add(self._interval, self._on_timer)
 
@@ -83,7 +57,6 @@ class TimerGTK3(TimerBase):
             self._timer = None
 
     def _timer_set_interval(self):
-        # Only stop and restart it if the timer has already been started
         if self._timer is not None:
             self._timer_stop()
             self._timer_start()
@@ -91,8 +64,6 @@ class TimerGTK3(TimerBase):
     def _on_timer(self):
         TimerBase._on_timer(self)
 
-        # Gtk timeout_add() requires that the callback returns True if it
-        # is to be called again.
         if self.callbacks and not self._single:
             return True
         else:
@@ -152,8 +123,6 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
                65421: 'enter',
                }
 
-    # Setting this as a static constant prevents
-    # this resulting expression from leaking
     event_mask = (Gdk.EventMask.BUTTON_PRESS_MASK   |
                   Gdk.EventMask.BUTTON_RELEASE_MASK |
                   Gdk.EventMask.EXPOSURE_MASK       |
@@ -191,45 +160,41 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
         self._renderer_init()
 
     def destroy(self):
-        #Gtk.DrawingArea.destroy(self)
         self.close_event()
         if self._idle_draw_id != 0:
             GLib.source_remove(self._idle_draw_id)
 
     def scroll_event(self, widget, event):
         x = event.x
-        # flipy so y=0 is bottom of canvas
         y = self.get_allocation().height - event.y
         if event.direction==Gdk.ScrollDirection.UP:
             step = 1
         else:
             step = -1
         FigureCanvasBase.scroll_event(self, x, y, step, guiEvent=event)
-        return False  # finish event propagation?
+        return False
 
     def button_press_event(self, widget, event):
         x = event.x
-        # flipy so y=0 is bottom of canvas
         y = self.get_allocation().height - event.y
         FigureCanvasBase.button_press_event(self, x, y, event.button, guiEvent=event)
-        return False  # finish event propagation?
+        return False
 
     def button_release_event(self, widget, event):
         x = event.x
-        # flipy so y=0 is bottom of canvas
         y = self.get_allocation().height - event.y
         FigureCanvasBase.button_release_event(self, x, y, event.button, guiEvent=event)
-        return False  # finish event propagation?
+        return False
 
     def key_press_event(self, widget, event):
         key = self._get_key(event)
         FigureCanvasBase.key_press_event(self, key, guiEvent=event)
-        return True  # stop event propagation
+        return True
 
     def key_release_event(self, widget, event):
         key = self._get_key(event)
         FigureCanvasBase.key_release_event(self, key, guiEvent=event)
-        return True  # stop event propagation
+        return True
 
     def motion_notify_event(self, widget, event):
         if event.is_hint:
@@ -237,17 +202,15 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
         else:
             x, y, state = event.x, event.y, event.get_state()
 
-        # flipy so y=0 is bottom of canvas
         y = self.get_allocation().height - y
         FigureCanvasBase.motion_notify_event(self, x, y, guiEvent=event)
-        return False  # finish event propagation?
+        return False
 
     def leave_notify_event(self, widget, event):
         FigureCanvasBase.leave_notify_event(self, event)
 
     def enter_notify_event(self, widget, event):
         x = event.x
-        # flipy so y=0 is bottom of canvas
         y = self.get_allocation().height - event.y
         FigureCanvasBase.enter_notify_event(self, guiEvent=event, xy=(x, y))
 
@@ -283,23 +246,19 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
             return
         w, h = event.width, event.height
         if w < 3 or h < 3:
-            return  # empty fig
-        # resize the figure (in inches)
+            return
         dpi = self.figure.dpi
         self.figure.set_size_inches(w / dpi, h / dpi, forward=False)
-        return False  # finish event propagation?
+        return False
 
     def on_draw_event(self, widget, ctx):
-        # to be overwritten by GTK3Agg or GTK3Cairo
         pass
 
     def draw(self):
-        # docstring inherited
         if self.is_drawable():
             self.queue_draw()
 
     def draw_idle(self):
-        # docstring inherited
         if self._idle_draw_id != 0:
             return
         def idle_draw(*args):
@@ -311,11 +270,9 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
         self._idle_draw_id = GLib.idle_add(idle_draw)
 
     def new_timer(self, *args, **kwargs):
-        # docstring inherited
         return TimerGTK3(*args, **kwargs)
 
     def flush_events(self):
-        # docstring inherited
         Gdk.threads_enter()
         while Gtk.events_pending():
             Gtk.main_iteration()
@@ -324,21 +281,6 @@ class FigureCanvasGTK3(Gtk.DrawingArea, FigureCanvasBase):
 
 
 class FigureManagerGTK3(FigureManagerBase):
-    """
-    Attributes
-    ----------
-    canvas : `FigureCanvas`
-        The FigureCanvas instance
-    num : int or str
-        The Figure number
-    toolbar : Gtk.Toolbar
-        The Gtk.Toolbar
-    vbox : Gtk.VBox
-        The Gtk.VBox containing the canvas and toolbar
-    window : Gtk.Window
-        The Gtk.Window
-
-    """
     def __init__(self, canvas, num):
         FigureManagerBase.__init__(self, canvas, num)
 
@@ -348,9 +290,6 @@ class FigureManagerGTK3(FigureManagerBase):
         try:
             self.window.set_icon_from_file(window_icon)
         except Exception:
-            # Some versions of gtk throw a glib.GError but not all, so I am not
-            # sure how to catch it.  I am unhappy doing a blanket catch here,
-            # but am not sure what a better way is - JDH
             _log.info('Could not load matplotlib icon: %s', sys.exc_info()[1])
 
         self.vbox = Gtk.Box()
@@ -361,7 +300,6 @@ class FigureManagerGTK3(FigureManagerBase):
         self.canvas.show()
 
         self.vbox.pack_start(self.canvas, True, True, 0)
-        # calculate size for window
         w = int(self.canvas.figure.bbox.width)
         h = int(self.canvas.figure.bbox.height)
 
@@ -412,7 +350,6 @@ class FigureManagerGTK3(FigureManagerBase):
             Gtk.main_quit()
 
     def show(self):
-        # show the figure window
         self.window.show()
         self.window.present()
 
@@ -425,8 +362,6 @@ class FigureManagerGTK3(FigureManagerBase):
     _full_screen_flag = False
 
     def _get_toolbar(self):
-        # must be inited after the window, drawingArea and figure
-        # attrs are set
         if rcParams['toolbar'] == 'toolbar2':
             toolbar = NavigationToolbar2GTK3(self.canvas, self.window)
         elif rcParams['toolbar'] == 'toolmanager':
@@ -436,7 +371,6 @@ class FigureManagerGTK3(FigureManagerBase):
         return toolbar
 
     def _get_toolmanager(self):
-        # must be initialised after toolbar has been set
         if rcParams['toolbar'] == 'toolmanager':
             toolmanager = ToolManager(self.canvas.figure)
         else:
@@ -450,10 +384,6 @@ class FigureManagerGTK3(FigureManagerBase):
         self.window.set_title(title)
 
     def resize(self, width, height):
-        'set the canvas size in pixels'
-        #_, _, cw, ch = self.canvas.allocation
-        #_, _, ww, wh = self.window.allocation
-        #self.window.resize (width-cw+ww, height-ch+wh)
         self.window.resize(width, height)
 
 
@@ -472,11 +402,8 @@ class NavigationToolbar2GTK3(NavigationToolbar2, Gtk.Toolbar):
         Gtk.main_iteration()
 
     def draw_rubberband(self, event, x0, y0, x1, y1):
-        'adapted from http://aspn.activestate.com/ASPN/Cookbook/Python/Recipe/189744'
         self.ctx = self.canvas.get_property("window").cairo_create()
 
-        # todo: instead of redrawing the entire figure, copy the part of
-        # the figure that was covered by the previous rubberband rectangle
         self.canvas.draw()
 
         height = self.canvas.figure.bbox.height
@@ -565,12 +492,11 @@ class NavigationToolbar2GTK3(NavigationToolbar2, Gtk.Toolbar):
 
         response = dialog.run()
         fname = dialog.get_filename()
-        ff = dialog.get_filter()  # Doesn't autoadjust to filename :/
+        ff = dialog.get_filter()
         fmt = self.canvas.get_supported_filetypes_grouped()[ff.get_name()][0]
         dialog.destroy()
         if response == Gtk.ResponseType.CANCEL:
             return
-        # Save dir for next time, unless empty str (which means use cwd).
         if rcParams['savefig.directory']:
             rcParams['savefig.directory'] = os.path.dirname(fname)
         try:
@@ -591,8 +517,6 @@ class NavigationToolbar2GTK3(NavigationToolbar2, Gtk.Toolbar):
         try:
             window.set_icon_from_file(window_icon)
         except Exception:
-            # we presumably already logged a message on the
-            # failure of the main plot, don't keep reporting
             pass
         window.set_title("Subplot Configuration Tool")
         window.set_default_size(w, h)
@@ -619,9 +543,6 @@ class NavigationToolbar2GTK3(NavigationToolbar2, Gtk.Toolbar):
 
 @cbook.deprecated("3.1")
 class FileChooserDialog(Gtk.FileChooserDialog):
-    """GTK+ file selector which remembers the last file/directory
-    selected and presents the user with a menu of supported image formats
-    """
     def __init__(self,
                  title   = 'Save file',
                  parent  = None,
@@ -639,7 +560,6 @@ class FileChooserDialog(Gtk.FileChooserDialog):
         if not path:
             path = os.getcwd()
 
-        # create an extra widget to list supported image formats
         self.set_current_folder(path)
         self.set_current_name('image.' + default_filetype)
 
@@ -665,7 +585,6 @@ class FileChooserDialog(Gtk.FileChooserDialog):
         self.ext = default_filetype
 
         def cb_cbox_changed(cbox, data=None):
-            """File extension changed"""
             head, filename = os.path.split(self.get_filename())
             root, ext = os.path.splitext(filename)
             ext = ext[1:]
@@ -829,8 +748,6 @@ class ConfigureSubplotsGTK3(backend_tools.ConfigureSubplotsBase, Gtk.Window):
         try:
             self.window.window.set_icon_from_file(window_icon)
         except Exception:
-            # we presumably already logged a message on the
-            # failure of the main plot, don't keep reporting
             pass
 
         self.vbox = Gtk.Box()
@@ -868,11 +785,6 @@ class ConfigureSubplotsGTK3(backend_tools.ConfigureSubplotsBase, Gtk.Window):
 
 class HelpGTK3(backend_tools.ToolHelpBase):
     def _normalize_shortcut(self, key):
-        """
-        Convert Matplotlib key presses to GTK+ accelerator identifiers.
-
-        Related to `FigureCanvasGTK3._get_key`.
-        """
         special = {
             'backspace': 'BackSpace',
             'pagedown': 'Page_Down',
@@ -900,20 +812,14 @@ class HelpGTK3(backend_tools.ToolHelpBase):
             if not tool.description:
                 continue
 
-            # Putting everything in a separate group allows GTK to
-            # automatically split them into separate columns/pages, which is
-            # useful because we have lots of shortcuts, some with many keys
-            # that are very wide.
             group = Gtk.ShortcutsGroup()
             section.add(group)
-            # A hack to remove the title since we have no group naming.
             group.forall(lambda widget, data: widget.set_visible(False), None)
 
             shortcut = Gtk.ShortcutsShortcut(
                 accelerator=' '.join(
                     self._normalize_shortcut(key)
                     for key in self.toolmanager.get_tool_keymap(name)
-                    # Will never be sent:
                     if 'cmd+' not in key),
                 title=tool.name,
                 subtitle=tool.description)
@@ -923,7 +829,7 @@ class HelpGTK3(backend_tools.ToolHelpBase):
             title='Help',
             modal=True,
             transient_for=self._figure.canvas.get_toplevel())
-        section.show()  # Must be done explicitly before add!
+        section.show()
         window.add(section)
 
         window.show_all()
@@ -952,7 +858,6 @@ class ToolCopyToClipboardGTK3(backend_tools.ToolCopyToClipboardBase):
         clipboard.set_image(pb)
 
 
-# Define the file to use as the GTk icon
 if sys.platform == 'win32':
     icon_filename = 'matplotlib.png'
 else:
@@ -962,7 +867,7 @@ window_icon = os.path.join(
 
 
 def error_msg_gtk(msg, parent=None):
-    if parent is not None:  # find the toplevel Gtk.Window
+    if parent is not None:
         parent = parent.get_toplevel()
         if not parent.is_toplevel():
             parent = None

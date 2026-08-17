@@ -1,0 +1,16 @@
+sideword/1  lib/mpl_toolkits/axisartist/angle_helper.py  15 records  ~440 tok
+select_step_sub#assign:tmp                                lead   1L
+select_step#if:dv > 1./threshold_factor                   lead   1L
+select_step#assign:n                                      lead   4L
+select_step#if:factor == 1. and levs[-1] >= levs[0]+cycle lead   2L
+select_step#if:factor == 1. and levs[-1] >= levs[0]+cycle trail  1L
+FormatterDMS.fmt_d_m                                      lead   1L
+FormatterDMS._get_number_fraction#assign:number_fraction  lead   1L
+FormatterDMS._get_number_fraction#assign:number_fraction  post   1L
+FormatterDMS.__call__#if:factor == 1/else                 trail  1L
+FormatterHMS.fmt_d_m                                      lead   1L
+FormatterHMS.__call__                                     trail  1L
+ExtremeFinderCycle                                        doc    3L
+ExtremeFinderCycle.__call__                               doc    6L
+ExtremeFinderCycle.__call__#with:np.errstate(invalid='ignore') lead   6L
+ExtremeFinderCycle._adjust_extremes#if:self.lon_cycle     lead   1L

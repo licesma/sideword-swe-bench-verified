@@ -1,27 +1,12 @@
-"""
-===================================
-Scatter plot with pie chart markers
-===================================
-
-This example makes custom 'pie charts' as the markers for a scatter plot.
-
-Thanks to Manuel Metz for the example
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# first define the ratios
-r1 = 0.2       # 20%
-r2 = r1 + 0.4  # 40%
+r1 = 0.2
+r2 = r1 + 0.4
 
-# define some sizes of the scatter marker
 sizes = np.array([60, 80, 120])
 
-# calculate the points of the first pie marker
-#
-# these are just the origin (0,0) +
-# some points on a circle cos,sin
 x = [0] + np.cos(np.linspace(0, 2 * np.pi * r1, 10)).tolist()
 y = [0] + np.sin(np.linspace(0, 2 * np.pi * r1, 10)).tolist()
 xy1 = np.column_stack([x, y])
@@ -47,15 +32,6 @@ ax.scatter(range(3), range(3), marker=xy3,
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.scatter

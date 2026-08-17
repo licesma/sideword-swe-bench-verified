@@ -1,0 +1,43 @@
+sideword/1  lib/matplotlib/bezier.py  42 records  ~1640 tok
+<module>                                                  doc     3L
+get_intersection                                          lead    1L
+get_intersection                                          doc     4L
+get_intersection#assign:line1_rhs                         lead    2L
+get_intersection#assign:a, b                              lead    1L
+get_intersection#assign:a_, b_                            lead    1L
+get_normal_points                                         doc     5L
+_de_casteljau1                                            lead~1  1L
+_de_casteljau1                                            lead~2  2L
+split_de_casteljau                                        doc     4L
+find_bezier_t_intersecting_with_closedpath                doc     13L
+find_bezier_t_intersecting_with_closedpath#param:bezier_point_at_t post    1L
+find_bezier_t_intersecting_with_closedpath#while:True/if:np.hypot(start[0] - end[0], start[1] - end[1]) < tolerance lead    1L
+find_bezier_t_intersecting_with_closedpath#while:True/assign:middle_t lead    1L
+BezierSegment                                             doc     3L
+BezierSegment._binom_coeff                                lead    2L
+BezierSegment.__init__                                    doc     5L
+BezierSegment.point_at_t                                  doc     1L
+split_bezier_intersecting_with_closedpath                 doc     5L
+find_r_to_boundary_of_closedpath                          doc     9L
+split_path_inout#decorator:cbook._rename_parameter        lead    1L
+split_path_inout                                          doc     3L
+split_path_inout#assign:begin_inside/arg:ctl_points[-2:]  trail   1L
+get_cos_sin                                               lead    1L
+get_cos_sin#if:d == 0                                     lead    1L
+check_if_parallel                                         doc     5L
+get_parallels                                             doc     5L
+get_parallels#assign:c1x, c1y                             lead    4L
+get_parallels#if:parallel_test == -1/else/assign:cos_t1, sin_t1 lead    2L
+get_parallels#assign:c1x_left, c1y_left, c1x_right, c1y_right lead    4L
+get_parallels#if:parallel_test != 0                       lead    3L
+get_parallels#if:parallel_test != 0/assign:cmx_left, cmy_left lead    2L
+get_parallels#assign:path_left                            lead    2L
+find_control_points                                       doc     4L
+make_wedged_bezier2                                       doc     5L
+make_wedged_bezier2#assign:c1x, c1y                       lead    1L
+make_wedged_bezier2#assign:cos_t1, sin_t1                 lead    2L
+make_wedged_bezier2#assign:c1x_left, c1y_left, c1x_right, c1y_right lead    4L
+make_wedged_bezier2#assign:c12x, c12y                     lead    2L
+make_wedged_bezier2#assign:cos_t123, sin_t123             lead    1L
+make_path_regular                                         doc     5L
+concatenate_paths                                         doc     1L

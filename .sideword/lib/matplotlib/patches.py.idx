@@ -1,0 +1,346 @@
+sideword/1  lib/matplotlib/patches.py  345 records  ~17660 tok
+Patch                                                     doc    6L
+Patch._edge_default                                       lead   2L
+Patch.__init__                                            doc    5L
+Patch._fill                                               trail  1L
+Patch._us_dashes                                          lead   1L
+Patch.get_verts                                           doc    7L
+Patch.contains                                            doc    7L
+Patch.contains#if:codes is not None/assign:idxs,~1        lead   2L
+Patch.contains#if:codes is not None/assign:idxs~2         lead   1L
+Patch.contains_point                                      doc    6L
+Patch.contains_points                                     doc    8L
+Patch.update_from                                         doc    3L
+Patch._edgecolor                                          lead   2L
+Patch.update_from#assign:self._us_dashes                  lead   1L
+Patch.update_from#call:self.set_linewidth/arg:other._linewidth trail  1L
+Patch._transformSet                                       lead   2L
+Patch.get_extents                                         doc    4L
+Patch.get_transform                                       doc    4L
+Patch.get_data_transform                                  doc    4L
+Patch.get_patch_transform                                 doc    8L
+Patch.get_antialiased                                     doc    3L
+Patch.get_edgecolor                                       doc    3L
+Patch.get_facecolor                                       doc    3L
+Patch.get_linewidth                                       doc    3L
+Patch.get_linestyle                                       doc    3L
+Patch.set_antialiased                                     doc    7L
+Patch.set_edgecolor                                       doc    7L
+Patch.set_facecolor                                       doc    7L
+Patch.set_color                                           doc    12L
+Patch.set_alpha                                           doc    7L
+Patch.set_alpha#call:self._set_edgecolor/arg:self._original_edgecolor post   1L
+Patch.set_linewidth                                       doc    7L
+Patch.set_linewidth#assign:offset, ls                     lead   1L
+Patch.set_linestyle                                       doc    23L
+Patch.set_linestyle#assign:offset, ls                     lead   1L
+Patch.set_linestyle#assign:self._dashoffset, self._dashes lead   1L
+Patch.set_fill                                            doc    7L
+Patch.get_fill                                            doc    1L
+Patch.fill                                                lead   3L
+Patch.set_capstyle                                        doc    7L
+Patch.get_capstyle                                        doc    1L
+Patch.set_joinstyle                                       doc    7L
+Patch.get_joinstyle                                       doc    1L
+Patch.set_hatch                                           doc    27L
+Patch.get_hatch                                           doc    1L
+Patch._bind_draw_path_function                            doc    8L
+Patch._bind_draw_path_function#if:self._hatch/try/except:AttributeError/call:cbook.warn_deprecated lead   1L
+Patch._bind_draw_path_function#yield                      lead   4L
+Patch.draw                                                doc    1L
+Patch.draw#with:cbook._setattr_cm(self, _dashoffset=0), self._bind_draw_path_function(renderer) lead   1L
+Patch.draw#with:cbook._setattr_cm(self, _dashoffset=0), self._bind_draw_path_function(renderer)/call:draw_path/arg:self._facecolor if self._facecolor[3] else None lead   3L
+Patch.get_path                                            doc    3L
+Patch._convert_xy_units                                   doc    3L
+<module>#call:docstring.dedent_interpd                    lead   1L
+Shadow.__init__                                           doc    9L
+Shadow._update#call:self.set_zorder                       lead   1L
+Rectangle                                                 doc    4L
+Rectangle.__init__                                        doc    19L
+Rectangle._rect_transform                                 lead   1L
+Rectangle.get_path                                        doc    3L
+Rectangle._update_patch_transform                         doc    5L
+Rectangle._convert_units                                  doc    3L
+Rectangle.get_x                                           doc    1L
+Rectangle.get_y                                           doc    1L
+Rectangle.get_xy                                          doc    1L
+Rectangle.get_width                                       doc    1L
+Rectangle.get_height                                      doc    1L
+Rectangle.set_x                                           doc    1L
+Rectangle.set_y                                           doc    1L
+Rectangle.set_xy                                          doc    7L
+Rectangle.set_width                                       doc    1L
+Rectangle.set_height                                      doc    1L
+Rectangle.set_bounds                                      doc    5L
+RegularPolygon                                            doc    3L
+RegularPolygon.__init__                                   doc    18L
+PathPatch                                                 doc    3L
+PathPatch.__init__                                        doc    6L
+Polygon                                                   doc    3L
+Polygon.__init__                                          doc    9L
+Polygon.get_path                                          doc    9L
+Polygon.get_closed                                        doc    8L
+Polygon.set_closed                                        doc    8L
+Polygon.get_xy                                            doc    8L
+Polygon.set_xy                                            doc    8L
+Wedge                                                     doc    3L
+Wedge.__init__                                            doc    10L
+Wedge._recompute_path#if:abs((self.theta2 - self.theta1) - 360) <= 1e-12 lead   1L
+Wedge._recompute_path#assign:arc                          lead   1L
+Wedge._recompute_path#if:self.width is not None/assign:v1 lead   2L
+Wedge._recompute_path#if:self.width is not None/else/assign:v lead   1L
+Wedge._recompute_path#assign:v~1                          lead   1L
+Arrow                                                     lead   1L
+Arrow                                                     doc    3L
+Arrow.__init__                                            doc    29L
+Arrow.__init__#if:L != 0/else/assign:cx, sx               lead   1L
+FancyArrow                                                doc    3L
+FancyArrow.__init__#if:not length/assign:verts/arg:[0, 2]/item:0 trail  1L
+FancyArrow.__init__#if:not length/else/assign:hw, hl, hs, lw lead   1L
+FancyArrow.__init__#if:not length/else/assign:left_half_arrow/arg:[ [0.0, 0.0], [-hl, -hw / 2], [-hl * (1 - hs), -lw / 2], [-length, -lw / 2], [-length, 0], ]/item:[0.0, 0.0]/item:0.0~1 trail  1L
+FancyArrow.__init__#if:not length/else/assign:left_half_arrow/arg:[ [0.0, 0.0], [-hl, -hw / 2], [-hl * (1 - hs), -lw / 2], [-length, -lw / 2], [-length, 0], ]/item:[-hl, -hw / 2]/item:-hl trail  1L
+FancyArrow.__init__#if:not length/else/assign:left_half_arrow/arg:[ [0.0, 0.0], [-hl, -hw / 2], [-hl * (1 - hs), -lw / 2], [-length, -lw / 2], [-length, 0], ]/item:[-hl * (1 - hs), -lw / 2]/item:-hl * (1 - hs) trail  1L
+FancyArrow.__init__#if:not length/else/assign:left_half_arrow/arg:[ [0.0, 0.0], [-hl, -hw / 2], [-hl * (1 - hs), -lw / 2], [-length, -lw / 2], [-length, 0], ]/item:[-length, -lw / 2]/item:-length trail  1L
+FancyArrow.__init__#if:not length/else/if:not length_includes_head lead   1L
+FancyArrow.__init__#if:not length/else/if:head_starts_at_zero lead   1L
+FancyArrow.__init__#if:not length/else/if:shape == 'left' lead   1L
+FancyArrow.__init__#if:not length/else/if:shape == 'left'/else/if:shape == 'right'/elif:shape == 'full'/assign:coords lead   3L
+FancyArrow.__init__#if:not length/else/if:distance != 0/else/assign:cx, sx lead   1L
+YAArrow                                                   doc    6L
+YAArrow.__init__                                          doc    25L
+YAArrow.figure                                            lead   2L
+YAArrow.get_path#param:self                               post   2L
+YAArrow.get_path#assign:x1, y1                            lead   1L
+YAArrow.get_path#assign:xm                                lead   1L
+YAArrow.getpoints                                         doc    6L
+CirclePolygon                                             doc    3L
+CirclePolygon.__init__#param:resolution                   trail  1L
+CirclePolygon.__init__                                    doc    10L
+Ellipse                                                   doc    3L
+Ellipse.__init__                                          doc    17L
+Ellipse._patch_transform                                  lead   1L
+Ellipse._recompute_transform                              doc    5L
+Ellipse.get_path                                          doc    3L
+Ellipse.set_center                                        doc    7L
+Ellipse.get_center                                        doc    3L
+Circle                                                    doc    3L
+Circle.__init__                                           doc    10L
+Circle.set_radius                                         doc    7L
+Circle.get_radius                                         doc    3L
+Arc                                                       doc    11L
+Arc.__init__                                              doc    35L
+Arc.draw                                                  doc    48L
+Arc.draw.theta_stretch                                    lead   2L
+Arc.draw#assign:width, height                             lead   1L
+Arc.draw.iter_circle_intersect_on_line#if:discrim == 0.0  lead   1L
+Arc.draw.iter_circle_intersect_on_line#if:discrim == 0.0/elif:discrim > 0.0/if:dy < 0.0 lead   2L
+Arc.draw#assign:box_path~1                                lead   3L
+Arc.draw#for:p0, p1 in zip(box_path.vertices[:-1], box_path.vertices[1:]) lead   1L
+Arc.draw#for:p0, p1 in zip(box_path.vertices[:-1], box_path.vertices[1:])/for:x, y in iter_circle_intersect_on_line_seg(x0, y0, x1, y1)/assign:theta~2 lead   1L
+Arc.draw#assign:path_original                             lead   1L
+Arc.draw#assign:self._path                                lead   1L
+bbox_artist                                               doc    9L
+bbox_artist#assign:props                                  trail  1L
+draw_bbox                                                 doc    6L
+_pprint_table                                             doc    3L
+_pprint_styles                                            doc    5L
+_pprint_styles#for:name, cls in sorted(_styles.items())/call:_table.append lead   1L
+_simpleprint_styles                                       doc    5L
+_Style                                                    doc    5L
+_Style.__new__                                            doc    3L
+_Style.__new__#assign:_list                               lead   2L
+_Style.get_styles                                         doc    3L
+_Style.pprint_styles                                      doc    3L
+_Style.register                                           doc    3L
+_register_style                                           doc    1L
+BoxStyle                                                  doc    32L
+BoxStyle._Base                                            doc    7L
+BoxStyle._Base.transmute                                  lead   3L
+BoxStyle._Base.transmute                                  doc    8L
+BoxStyle._Base.__call__                                   doc    8L
+BoxStyle._Base.__call__#param:aspect_ratio                post   2L
+BoxStyle._Base.__call__#if:aspect_ratio is not None/assign:y0, height lead   1L
+BoxStyle._Base.__call__#if:aspect_ratio is not None/assign:path lead   1L
+BoxStyle._Base.__call__#if:aspect_ratio is not None/assign:vertices[:, 1] lead   1L
+BoxStyle.Square                                           doc    3L
+BoxStyle.Square.__init__                                  doc    4L
+BoxStyle.Square.transmute#assign:width, height            lead   1L
+BoxStyle.Square.transmute#assign:x0, y0                   lead   1L
+BoxStyle.Circle                                           doc    1L
+BoxStyle.Circle.__init__                                  doc    6L
+BoxStyle.Circle.transmute#assign:x0, y0                   lead   1L
+BoxStyle.LArrow                                           doc    3L
+BoxStyle.LArrow.transmute#assign:pad                      lead   1L
+BoxStyle.LArrow.transmute#assign:width, height            lead   1L
+BoxStyle.LArrow.transmute#assign:x0, y0                   lead   1L
+BoxStyle.LArrow.transmute#assign:x0                       lead   1L
+BoxStyle.LArrow.transmute#assign:cp/item:(x0 + dxx, y0 - dxx)/item:x0 + dxx trail  1L
+BoxStyle.RArrow                                           doc    3L
+BoxStyle.DArrow                                           doc    3L
+BoxStyle.DArrow#decorator:_register_style                 post   2L
+BoxStyle.DArrow.transmute#assign:pad                      lead   1L
+BoxStyle.DArrow.transmute#assign:height                   lead   2L
+BoxStyle.DArrow.transmute#assign:x0, y0                   lead   1L
+BoxStyle.DArrow.transmute#assign:x0                       lead   1L
+BoxStyle.DArrow.transmute#assign:cp/item:(x0 + dxx, y0)~1/item:x0 + dxx trail  1L
+BoxStyle.DArrow.transmute#assign:cp/item:(x1, y1 + dxx)/item:x1 trail  1L
+BoxStyle.DArrow.transmute#assign:cp/item:(x1, y1)/item:x1 trail  1L
+BoxStyle.DArrow.transmute#assign:cp/item:(x0 + dxx, y0 - dxx)/item:x0 + dxx trail  1L
+BoxStyle.DArrow.transmute#assign:cp/item:(x0 + dxx, y0)~2/item:x0 + dxx trail  1L
+BoxStyle.Round                                            doc    3L
+BoxStyle.Round.__init__                                   doc    7L
+BoxStyle.Round.transmute#assign:pad                       lead   1L
+BoxStyle.Round.transmute#if:self.rounding_size            lead   1L
+BoxStyle.Round.transmute#assign:cp                        lead   2L
+BoxStyle.Round4                                           doc    3L
+BoxStyle.Round4.__init__                                  doc    7L
+BoxStyle.Round4.transmute#assign:pad                      lead   1L
+BoxStyle.Round4.transmute#if:self.rounding_size           lead   1L
+BoxStyle.Sawtooth                                         doc    3L
+BoxStyle.Sawtooth.__init__                                doc    7L
+BoxStyle.Sawtooth._get_sawtooth_vertices#assign:pad       lead   1L
+BoxStyle.Sawtooth._get_sawtooth_vertices#if:self.tooth_size is None lead   1L
+BoxStyle.Sawtooth._get_sawtooth_vertices#assign:dsx_n     lead   2L
+BoxStyle.Roundtooth                                       doc    1L
+BoxStyle.Roundtooth.__init__                              doc    7L
+BoxStyle.Roundtooth.transmute#assign:saw_vertices~2       lead   1L
+BoxStyle#if:__doc__                                       trail  1L
+FancyBboxPatch                                            doc    8L
+FancyBboxPatch.__init__                                   doc    39L
+FancyBboxPatch.set_boxstyle                               doc    20L
+FancyBboxPatch.set_mutation_scale                         doc    7L
+FancyBboxPatch.get_mutation_scale                         doc    1L
+FancyBboxPatch.set_mutation_aspect                        doc    7L
+FancyBboxPatch.get_mutation_aspect                        doc    1L
+FancyBboxPatch.get_boxstyle                               doc    1L
+FancyBboxPatch.get_path                                   doc    1L
+FancyBboxPatch.get_x                                      lead   1L
+FancyBboxPatch.get_x                                      doc    1L
+FancyBboxPatch.get_y                                      doc    1L
+FancyBboxPatch.get_width                                  doc    1L
+FancyBboxPatch.get_height                                 doc    1L
+FancyBboxPatch.set_x                                      doc    7L
+FancyBboxPatch.set_y                                      doc    7L
+FancyBboxPatch.set_width                                  doc    7L
+FancyBboxPatch.set_height                                 doc    7L
+FancyBboxPatch.set_bounds                                 doc    15L
+FancyBboxPatch.get_bbox                                   doc    1L
+ConnectionStyle                                           doc    38L
+ConnectionStyle._Base                                     doc    11L
+ConnectionStyle._Base._clip                               doc    7L
+ConnectionStyle._Base._shrink                             doc    3L
+ConnectionStyle._Base.__call__                            doc    4L
+ConnectionStyle.Arc3                                      doc    7L
+ConnectionStyle.Arc3.__init__                             doc    4L
+ConnectionStyle.Angle3                                    doc    6L
+ConnectionStyle.Angle3.__init__                           doc    7L
+ConnectionStyle.Angle                                     doc    7L
+ConnectionStyle.Angle.__init__                            doc    10L
+ConnectionStyle.Arc                                       doc    7L
+ConnectionStyle.Arc.__init__                              doc    16L
+ConnectionStyle.Arc.connect#if:self.armA/assign:d~1       lead   1L
+ConnectionStyle.Bar                                       doc    6L
+ConnectionStyle.Bar.__init__                              doc    17L
+ConnectionStyle.Bar.connect#if:self.angle is not None/assign:dx, dy lead   1L
+_point_along_a_line                                       doc    4L
+ArrowStyle                                                doc    35L
+ArrowStyle._Base                                          doc    11L
+ArrowStyle._Base.ensure_quadratic_bezier#decorator:staticmethod lead   3L
+ArrowStyle._Base.ensure_quadratic_bezier                  doc    6L
+ArrowStyle._Base.transmute                                doc    11L
+ArrowStyle._Base.__call__                                 doc    4L
+ArrowStyle._Base.__call__#if:aspect_ratio is not None/assign:vertices, codes lead   1L
+ArrowStyle._Base.__call__#if:aspect_ratio is not None/assign:vertices[:, 1] lead   1L
+ArrowStyle._Base.__call__#if:aspect_ratio is not None/assign:path_mutated, fillable lead   1L
+ArrowStyle._Base.__call__#if:aspect_ratio is not None/if:np.iterable(fillable)/for:p in zip(path_mutated)/assign:v[:, 1] lead   1L
+ArrowStyle._Curve                                         doc    6L
+ArrowStyle._Curve.__init__                                doc    7L
+ArrowStyle._Curve._get_arrow_wedge                        doc    6L
+ArrowStyle._Curve._get_arrow_wedge#assign:dx, dy          lead   1L
+ArrowStyle._Curve._get_arrow_wedge#assign:pad_projected   lead   2L
+ArrowStyle._Curve._get_arrow_wedge#if:cp_distance == 0    lead   1L
+ArrowStyle._Curve._get_arrow_wedge#assign:ddx             lead   1L
+ArrowStyle._Curve._get_arrow_wedge#assign:dx              lead   1L
+ArrowStyle._Curve.transmute#assign:x0, y0                 lead   1L
+ArrowStyle._Curve.transmute#assign:has_begin_arrow        lead   1L
+ArrowStyle._Curve.transmute#assign:x2, y2                 lead   1L
+ArrowStyle._Curve.transmute#assign:has_end_arrow          lead   1L
+ArrowStyle._Curve.transmute#assign:_path                  lead   2L
+ArrowStyle.Curve                                          doc    3L
+ArrowStyle.CurveA                                         doc    3L
+ArrowStyle.CurveA.__init__                                doc    9L
+ArrowStyle.CurveB                                         doc    3L
+ArrowStyle.CurveB.__init__                                doc    9L
+ArrowStyle.CurveAB                                        doc    3L
+ArrowStyle.CurveAB.__init__                               doc    9L
+ArrowStyle.CurveFilledA                                   doc    3L
+ArrowStyle.CurveFilledA.__init__                          doc    9L
+ArrowStyle.CurveFilledB                                   doc    3L
+ArrowStyle.CurveFilledB.__init__                          doc    9L
+ArrowStyle.CurveFilledAB                                  doc    3L
+ArrowStyle.CurveFilledAB.__init__                         doc    9L
+ArrowStyle._Bracket._get_bracket#import:matplotlib.bezier lead   1L
+ArrowStyle.BracketAB                                      doc    3L
+ArrowStyle.BracketAB.__init__                             doc    21L
+ArrowStyle.BracketA                                       doc    3L
+ArrowStyle.BracketA.__init__                              doc    12L
+ArrowStyle.BracketB                                       doc    3L
+ArrowStyle.BracketB.__init__                              doc    12L
+ArrowStyle.BarAB                                          doc    3L
+ArrowStyle.BarAB.__init__                                 doc    15L
+ArrowStyle.Simple                                         doc    3L
+ArrowStyle.Simple.__init__                                doc    12L
+ArrowStyle.Simple.transmute#assign:head_length            lead   1L
+ArrowStyle.Simple.transmute#try/except:NonIntersectingPathException/assign:x0, y0 lead   2L
+ArrowStyle.Simple.transmute#assign:head_width             lead   1L
+ArrowStyle.Simple.transmute#if:arrow_out is not None      lead   1L
+ArrowStyle.Fancy                                          doc    3L
+ArrowStyle.Fancy.__init__                                 doc    12L
+ArrowStyle.Fancy.transmute#assign:head_length             lead   1L
+ArrowStyle.Fancy.transmute#assign:in_f~1                  lead   1L
+ArrowStyle.Fancy.transmute#try/except:NonIntersectingPathException/assign:x0, y0 lead   2L
+ArrowStyle.Fancy.transmute#assign:in_f~2                  lead   1L
+ArrowStyle.Fancy.transmute#assign:head_width              lead   1L
+ArrowStyle.Fancy.transmute#assign:tail_width              lead   1L
+ArrowStyle.Fancy.transmute#assign:in_f~3                  lead   1L
+ArrowStyle.Wedge                                          doc    5L
+ArrowStyle.Wedge.__init__                                 doc    9L
+FancyArrowPatch                                           doc    7L
+FancyArrowPatch.__init__                                  doc    71L
+FancyArrowPatch.set_dpi_cor                               doc    8L
+FancyArrowPatch.get_dpi_cor                               doc    8L
+FancyArrowPatch.set_positions                             doc    9L
+FancyArrowPatch.set_patchA                                doc    8L
+FancyArrowPatch.set_patchB                                doc    8L
+FancyArrowPatch.set_connectionstyle                       doc    18L
+FancyArrowPatch.get_connectionstyle                       doc    3L
+FancyArrowPatch.set_arrowstyle                            doc    18L
+FancyArrowPatch.get_arrowstyle                            doc    3L
+FancyArrowPatch.set_mutation_scale                        doc    7L
+FancyArrowPatch.get_mutation_scale                        doc    7L
+FancyArrowPatch.set_mutation_aspect                       doc    7L
+FancyArrowPatch.get_mutation_aspect                       doc    3L
+FancyArrowPatch.get_path                                  doc    5L
+FancyArrowPatch.get_path_in_displaycoord                  doc    3L
+FancyArrowPatch.get_path_in_displaycoord#return           lead   2L
+FancyArrowPatch.draw#with:cbook._setattr_cm(self, _capstyle='round', _joinstyle='round'), self._bind_draw_path_function(renderer) lead   1L
+FancyArrowPatch.draw#with:cbook._setattr_cm(self, _capstyle='round', _joinstyle='round'), self._bind_draw_path_function(renderer)/call:self.set_dpi_cor lead   2L
+ConnectionPatch                                           doc    4L
+ConnectionPatch.__init__                                  doc    50L
+ConnectionPatch.xy1                                       lead   1L
+ConnectionPatch._annotation_clip                          lead   1L
+ConnectionPatch._get_xy                                   doc    3L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'offset points'/assign:dx, dy~1 lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'offset points'/if:self.xycoords == 'offset points' lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'offset points'/assign:dpi lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'offset points'/assign:x~2 lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'figure points'/assign:dpi lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'figure pixels'/assign:l, b, w, h lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'figure fraction'/assign:trans lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'axes points'/assign:dpi lead   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'axes points'/return/item:x post   1L
+ConnectionPatch._get_xy#if:s == 'data'/elif:s == 'axes fraction'/assign:trans lead   1L
+ConnectionPatch.set_annotation_clip                       doc    9L
+ConnectionPatch.get_annotation_clip                       doc    4L
+ConnectionPatch.get_path_in_displaycoord                  doc    3L
+ConnectionPatch._check_xy                                 doc    1L

@@ -1,0 +1,10 @@
+sideword/1  examples/ticks_and_spines/spine_placement_demo.py  9 records  ~290 tok
+<module>                                                  doc    7L
+fig                                                       lead   1L
+adjust_spines                                             lead   2L
+adjust_spines#for:loc, spine in ax.spines.items()/if:loc in spines/call:spine.set_position/arg:('outward', 10)/item:'outward' trail  1L
+adjust_spines#for:loc, spine in ax.spines.items()/if:loc in spines/else/call:spine.set_color/arg:'none' trail  1L
+adjust_spines#if:'left' in spines                         lead   1L
+adjust_spines#if:'left' in spines/else/call:ax.yaxis.set_ticks lead   1L
+adjust_spines#if:'bottom' in spines/else/call:ax.xaxis.set_ticks lead   1L
+<module>#assign:fig~2                                     lead   2L

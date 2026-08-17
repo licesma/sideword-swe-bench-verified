@@ -1,0 +1,5 @@
+sideword/1  examples/pyplots/whats_new_98_4_fancy.py  4 records  ~170 tok
+<module>                                                  doc    7L
+make_arrowstyles#for:i, (stylename, styleclass) in enumerate(sorted(styles.items()))/assign:y trail  1L
+make_arrowstyles#for:i, (stylename, styleclass) in enumerate(sorted(styles.items()))/call:ax.annotate/arg:ha lead   1L
+<module>#import:matplotlib                                lead   9L

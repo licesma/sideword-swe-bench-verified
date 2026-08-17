@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/joinstyle.py  4 records  ~300 tok
+<module>                    doc   12L
+<module>#import:numpy       lead  9L
+<module>#assign:fig, ax~2   lead  9L
+<module>#import:matplotlib  lead  9L

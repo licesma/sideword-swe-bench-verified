@@ -1,0 +1,6 @@
+sideword/1  lib/matplotlib/sphinxext/mathmpl.py  5 records  ~90 tok
+latex_math                    lead  1L
+latex2png                     lead  1L
+latex2html                    lead  1L
+setup.visit_latex_math_html   lead  1L
+setup.visit_latex_math_latex  lead  1L

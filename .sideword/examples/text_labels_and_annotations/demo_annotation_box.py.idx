@@ -1,0 +1,11 @@
+sideword/1  examples/text_labels_and_annotations/demo_annotation_box.py  10 records  ~320 tok
+<module>                                           doc   10L
+xy                                                 lead  1L
+offsetbox                                          lead  1L
+<module>#assign:offsetbox~2                        lead  1L
+<module>#assign:xy~2                               lead  1L
+da                                                 lead  1L
+arr                                                lead  1L
+<module>#with:get_sample_data("grace_hopper.png")  lead  1L
+<module>#call:ax.set_xlim                          lead  1L
+<module>#expr:Circle                               lead  9L

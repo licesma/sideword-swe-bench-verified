@@ -1,0 +1,8 @@
+sideword/1  examples/lines_bars_and_markers/barchart.py  7 records  ~220 tok
+<module>                                                  doc    8L
+x#arg:len(labels)/arg:labels                              trail  1L
+width                                                     trail  1L
+<module>#call:ax.set_ylabel                               lead   1L
+autolabel                                                 doc    1L
+autolabel#for:rect in rects/call:ax.annotate/arg:xytext/item:0 trail  1L
+<module>#expr:matplotlib.axes.Axes.bar                    lead   9L

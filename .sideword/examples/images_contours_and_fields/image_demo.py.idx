@@ -1,0 +1,11 @@
+sideword/1  examples/images_contours_and_fields/image_demo.py  10 records  ~900 tok
+<module>                                        doc     11L
+delta                                           lead    2L
+<module>#with:cbook.get_sample_data('ada.png')  lead~1  2L
+<module>#with:cbook.get_sample_data('ada.png')  lead~2  1L
+<module>#call:ax.axis/arg:'off'                 trail   1L
+<module>#assign:w, h                            lead    1L
+<module>#assign:A~3                             lead    46L
+x                                               lead    7L
+<module>#assign:delta~2                         lead    2L
+<module>#import:matplotlib                      lead    9L

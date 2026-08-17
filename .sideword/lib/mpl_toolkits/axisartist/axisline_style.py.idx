@@ -1,0 +1,12 @@
+sideword/1  lib/mpl_toolkits/axisartist/axisline_style.py  11 records  ~510 tok
+_FancyAxislineStyle.SimpleArrow                           doc    3L
+_FancyAxislineStyle.SimpleArrow._extend_path              doc    3L
+_FancyAxislineStyle.SimpleArrow.draw                      doc    7L
+_FancyAxislineStyle.SimpleArrow.draw#assign:mutation_size trail  1L
+_FancyAxislineStyle.FilledArrow                           doc    3L
+AxislineStyle                                             doc    23L
+AxislineStyle._Base.__init__                              lead   3L
+AxislineStyle._Base.__init__                              doc    3L
+AxislineStyle._Base.__call__                              doc    4L
+AxislineStyle.SimpleArrow                                 doc    3L
+AxislineStyle.SimpleArrow.__init__                        doc    4L

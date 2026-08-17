@@ -1,0 +1,135 @@
+sideword/1  lib/matplotlib/contour.py  134 records  ~7880 tok
+<module>                                                  doc     3L
+<module>#import:matplotlib.blocking_input                 lead    1L
+ClabelText                                                lead    6L
+ClabelText                                                doc     5L
+ContourLabeler                                            doc     1L
+ContourLabeler.clabel                                     doc~1   87L
+ContourLabeler.clabel                                     doc~2   12L
+ContourLabeler.labelManual                                lead    1L
+ContourLabeler.print_label                                doc     1L
+ContourLabeler.too_close                                  doc     1L
+ContourLabeler.get_label_coords                           doc     10L
+ContourLabeler.get_label_width                            doc     3L
+ContourLabeler.get_label_width#if:ismath == 'TeX'/elif:ismath/assign:lw trail   1L
+ContourLabeler.get_label_width#if:ismath == 'TeX'/else/assign:lw lead    1L
+ContourLabeler.set_label_props                            doc     1L
+ContourLabeler.get_text                                   doc     1L
+ContourLabeler.locate_label                               doc     3L
+ContourLabeler.locate_label#assign:nsize                  lead    1L
+ContourLabeler.locate_label#assign:yfirst                 lead    1L
+ContourLabeler.locate_label#with:np.errstate(divide='ignore', invalid='ignore') lead    1L
+ContourLabeler.locate_label#assign:lc                     lead    1L
+ContourLabeler.calc_label_rot_and_inline                  doc     17L
+ContourLabeler.calc_label_rot_and_inline#assign:hlw       lead    1L
+ContourLabeler.calc_label_rot_and_inline#assign:closed    lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:closed~1/if:len(lc) trail   1L
+ContourLabeler.calc_label_rot_and_inline#assign:pl~1      lead    1L
+ContourLabeler.calc_label_rot_and_inline#assign:xi        lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:closed~2      trail   1L
+ContourLabeler.calc_label_rot_and_inline#assign:(dx,), (dy,) lead    2L
+ContourLabeler.calc_label_rot_and_inline#if:self.rightside_up/assign:rotation lead    1L
+ContourLabeler.calc_label_rot_and_inline#assign:nlc       lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/assign:xi lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/assign:I~1 lead    2L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/if:closed lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/if:closed/if:all(i != -1 for i in I) lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/if:closed/else/if:I[0] != -1 lead    1L
+ContourLabeler.calc_label_rot_and_inline#if:len(lc)/if:closed/else post    4L
+ContourLabeler._get_label_clabeltext#assign:transDataInv  lead    4L
+ContourLabeler._add_label#call:self.ax.add_artist         lead    1L
+ContourLabeler.add_label                                  doc     3L
+ContourLabeler.add_label_clabeltext                       doc     3L
+ContourLabeler.add_label_clabeltext#param:self            post    4L
+ContourLabeler.add_label_near                             doc     20L
+ContourLabeler.add_label_near#assign:conmin, segmin, imin, xmin, ymin lead    1L
+ContourLabeler.add_label_near#assign:paths~1              lead~1  2L
+ContourLabeler.add_label_near#assign:paths~1              lead~2  1L
+ContourLabeler.add_label_near#assign:active_path          lead    1L
+ContourLabeler.add_label_near#assign:lc~1                 lead    1L
+ContourLabeler.add_label_near#assign:xcmin                lead    1L
+ContourLabeler.add_label_near#if:not np.allclose(xcmin, lc[imin]) lead    1L
+ContourLabeler.add_label_near#if:not np.allclose(xcmin, lc[imin])/assign:lc lead    1L
+ContourLabeler.add_label_near#if:not np.allclose(xcmin, lc[imin])/assign:paths[segmin] lead    1L
+ContourLabeler.add_label_near#assign:lmin                 lead    1L
+ContourLabeler.add_label_near#assign:paths~2              lead    1L
+ContourLabeler.add_label_near#assign:slc                  lead    1L
+ContourLabeler.add_label_near#assign:lw~1                 lead    1L
+ContourLabeler.add_label_near#assign:lw~2                 lead    1L
+ContourLabeler.add_label_near#assign:lw~2                 trail   1L
+ContourLabeler.add_label_near#assign:lw~2                 post    1L
+ContourLabeler.add_label_near#if:inline~1                 lead    1L
+ContourLabeler.add_label_near#if:inline~2/call:paths.pop  lead    1L
+ContourLabeler.add_label_near#if:inline~2/for:n in nlc    lead    1L
+ContourLabeler.pop_label                                  doc     1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/assign:lw~2 trail   1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/assign:lc trail   1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/assign:slc0/arg:lc trail   1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:_is_closed_polygon(lc) lead    4L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:self.print_label(slc, lw) lead    1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:self.print_label(slc, lw)/call:add_label lead    1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:self.print_label(slc, lw)/if:inline~2 lead    1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:self.print_label(slc, lw)/if:inline~2/for:n in new/if:len(n) > 1 lead    1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/for:segNum, linepath in enumerate(paths)/if:self.print_label(slc, lw)/else trail   1L
+ContourLabeler.labels#for:icon, lev, fsize, cvalue in zip( self.labelIndiceList, self.labelLevelList, self.labelFontSizeList, self.labelCValueList)/if:inline lead    2L
+_find_closest_point_on_leg                                doc     1L
+_find_closest_point_on_leg#if:np.all(p2 == p1)            lead    1L
+_find_closest_point_on_leg#assign:proj                    lead    1L
+_find_closest_point_on_leg#assign:d                       lead    1L
+_is_closed_polygon                                        doc     5L
+_find_closest_point_on_path                               doc     6L
+_find_closest_point_on_path#assign:ds                     lead    1L
+_find_closest_point_on_path#assign:legs                   lead    1L
+ContourSet                                                doc     55L
+ContourSet.__init__                                       doc     44L
+ContourSet.__init__#if:self.antialiased is None and self.filled/assign:self.antialiased trail   1L
+ContourSet.__init__#if:self.antialiased is None and self.filled/assign:self.antialiased post~1  1L
+ContourSet.__init__#if:self.antialiased is None and self.filled/assign:self.antialiased post~2  2L
+ContourSet.__init__#if:self.colors is not None/assign:extend_min lead    2L
+ContourSet.__init__#if:self.colors is not None/assign:total_levels lead    4L
+ContourSet.labelTexts                                     lead    1L
+ContourSet.__init__#call:cm.ScalarMappable.__init__       lead    1L
+ContourSet.__init__#if:self.filled~2/assign:lowers, uppers lead    1L
+ContourSet.__init__#if:self.filled~2/if:self.allkinds is None lead    1L
+ContourSet.__init__#if:self.filled~2/assign:zorder        lead    1L
+ContourSet.__init__#if:self.filled~2/else/assign:zorder   lead    1L
+ContourSet.__init__#call:self.changed                     trail   1L
+ContourSet.get_transform                                  doc     4L
+ContourSet.__getstate__#assign:state['_contour_generator'] lead    3L
+ContourSet.legend_elements                                doc     24L
+ContourSet.legend_elements#if:self.filled/else/for:collection, level in zip(self.collections, self.levels)/assign:level lead    1L
+ContourSet._process_args                                  doc     6L
+ContourSet._process_args#if:self.filled                   lead    1L
+ContourSet._process_args#if:self.allkinds is not None and len(self.allkinds) != len(self.allsegs) lead    1L
+ContourSet._process_args#assign:flatseglist               lead    1L
+ContourSet._get_allsegs_and_allkinds                      doc     4L
+ContourSet._get_lowers_and_uppers                         doc     3L
+ContourSet._get_lowers_and_uppers#if:self.zmin == lowers[0]/assign:lowers lead    1L
+ContourSet._get_lowers_and_uppers#if:self.zmin == lowers[0]/assign:lowers trail   1L
+ContourSet.changed#for:color, hatch, collection in zip(tcolors, hatches, self.collections)/if:self.filled/call:collection.set_hatch lead    1L
+ContourSet.changed#call:cm.ScalarMappable.changed         lead    1L
+ContourSet._autolev                                       doc     13L
+ContourSet._autolev#assign:under                          lead    1L
+ContourSet._contour_level_args                            doc     3L
+ContourSet._contour_level_args#if:self.levels is None/if:len(args) == 0/assign:levels_arg trail   1L
+ContourSet._process_levels                                doc     8L
+ContourSet._levels                                        lead    3L
+ContourSet._process_levels#if:self.logscale~2             lead    1L
+ContourSet._process_levels#if:self.logscale~2/assign:self.layers lead    1L
+ContourSet._process_colors                                doc     22L
+ContourSet._process_colors#if:self.colors is not None/assign:i0, i1 lead    1L
+ContourSet._process_colors#if:self.colors is not None/if:self.filled/if:self.extend in ('both', 'min') lead    1L
+ContourSet._process_colors#if:self.extend in ('both', 'max', 'min') post    1L
+ContourSet.get_alpha                                      doc     1L
+ContourSet.set_alpha                                      doc     4L
+ContourSet.find_nearest_contour                           doc     20L
+ContourSet.find_nearest_contour#if:indices is None        lead    7L
+ContourSet.find_nearest_contour#for:icon in indices/for:segNum, linepath in enumerate(paths)/if:pixel lead    1L
+QuadContourSet                                            doc     20L
+QuadContourSet._process_args                              doc     3L
+QuadContourSet._process_args#if:isinstance(args[0], QuadContourSet)/else/if:t != self.ax.transData and any(t.contains_branch_seperately(self.ax.transData)) lead    2L
+QuadContourSet._get_allsegs_and_allkinds                  doc     1L
+QuadContourSet._check_xyz                                 doc     8L
+QuadContourSet._initialize_x_y                            doc     12L
+QuadContourSet._initialize_x_y#if:self.origin is None     trail   1L
+QuadContourSet._initialize_x_y#if:self.extent is None     lead    1L

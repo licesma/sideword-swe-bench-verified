@@ -1,0 +1,4 @@
+sideword/1  lib/matplotlib/backends/backend_gtk3agg.py  3 records  ~100 tok
+FigureCanvasGTK3Agg.on_draw_event         doc   2L
+FigureCanvasGTK3Agg.blit#if:bbox is None  lead  2L
+FigureCanvasGTK3Agg.print_png#assign:agg  lead  1L

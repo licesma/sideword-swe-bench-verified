@@ -1,9 +1,3 @@
-"""
-==========================
-Axis Direction Demo Step01
-==========================
-
-"""
 import matplotlib.pyplot as plt
 import mpl_toolkits.axisartist as axisartist
 

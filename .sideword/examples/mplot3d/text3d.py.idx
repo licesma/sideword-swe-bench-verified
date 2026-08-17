@@ -1,0 +1,7 @@
+sideword/1  examples/mplot3d/text3d.py  6 records  ~220 tok
+<module>                              doc   17L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+zdirs                                 lead  1L
+<module>#call:ax.text                 lead  1L
+<module>#call:ax.text2D               lead  2L
+<module>#call:ax.set_xlim             lead  1L

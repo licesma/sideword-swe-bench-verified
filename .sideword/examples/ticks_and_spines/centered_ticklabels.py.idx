@@ -1,0 +1,6 @@
+sideword/1  examples/ticks_and_spines/centered_ticklabels.py  5 records  ~270 tok
+<module>                                         doc    18L
+<module>#with:cbook.get_sample_data('aapl.npz')  lead   1L
+<module>#assign:r                                trail  1L
+date                                             lead   2L
+<module>#call:ax.xaxis.set_minor_locator         lead   1L

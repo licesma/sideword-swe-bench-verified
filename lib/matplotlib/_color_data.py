@@ -12,7 +12,6 @@ BASE_COLORS = {
     'w': (1, 1, 1)}
 
 
-# These colors are from Tableau
 TABLEAU_COLORS = (
     ('blue', '#1f77b4'),
     ('orange', '#ff7f0e'),
@@ -26,17 +25,9 @@ TABLEAU_COLORS = (
     ('cyan', '#17becf'),
 )
 
-# Normalize name to "tab:<name>" to avoid name collisions.
 TABLEAU_COLORS = OrderedDict(
     ('tab:' + name, value) for name, value in TABLEAU_COLORS)
 
-# This mapping of color names -> hex values is taken from
-# a survey run by Randall Munroe see:
-# http://blog.xkcd.com/2010/05/03/color-survey-results/
-# for more details.  The results are hosted at
-# https://xkcd.com/color/rgb.txt
-#
-# License: http://creativecommons.org/publicdomain/zero/1.0/
 XKCD_COLORS = {
     'cloudy blue': '#acc2d9',
     'dark pastel green': '#56ae57',
@@ -988,11 +979,9 @@ XKCD_COLORS = {
     'green': '#15b01a',
     'purple': '#7e1e9c'}
 
-# Normalize name to "xkcd:<name>" to avoid name collisions.
 XKCD_COLORS = {'xkcd:' + name: value for name, value in XKCD_COLORS.items()}
 
 
-# https://drafts.csswg.org/css-color-4/#named-colors
 CSS4_COLORS = {
     'aliceblue':            '#F0F8FF',
     'antiquewhite':         '#FAEBD7',

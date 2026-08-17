@@ -1,0 +1,71 @@
+sideword/1  lib/matplotlib/mlab.py  70 records  ~6610 tok
+<module>                                                  doc     54L
+window_hanning                                            doc     7L
+window_none                                               doc     7L
+apply_window                                              doc     19L
+detrend                                                   doc     25L
+detrend#try                                               lead    2L
+demean                                                    doc     17L
+detrend_mean                                              doc     19L
+detrend_none                                              doc     18L
+detrend_linear                                            doc     18L
+detrend_linear#assign:y                                   lead    1L
+detrend_linear#if:not y.ndim                              lead    1L
+stride_windows                                            doc     32L
+stride_windows#assign:noverlap                            lead    2L
+stride_repeat                                             doc     26L
+stride_repeat#assign:n                                    lead    2L
+_spectral_helper                                          doc     5L
+_spectral_helper#if:y is None/assign:same_data            lead    1L
+_spectral_helper#if:y is None/else/assign:same_data       lead    3L
+_spectral_helper#if:NFFT is None                          lead    1L
+_spectral_helper#assign:x                                 lead    2L
+_spectral_helper#if:len(x) < NFFT                         lead    1L
+_spectral_helper#if:sides == 'twosided'~1                 lead    1L
+_spectral_helper#if:not same_data~2/assign:resultY~1      lead    1L
+_spectral_helper#if:not same_data~2/elif:mode == 'angle' or mode == 'phase'/assign:result lead    1L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2         lead~1  3L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2         lead~2  1L
+_spectral_helper#if:mode == 'psd'/if:not NFFT % 2/else    lead    1L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq        lead    3L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq/assign:result~2 lead    2L
+_spectral_helper#if:mode == 'psd'/if:scale_by_freq/else/assign:result lead    1L
+_spectral_helper#if:sides == 'twosided'~2/assign:freqs    lead    1L
+_spectral_helper#if:sides == 'twosided'~2/elif:not pad_to % 2/assign:freqs[-1] lead    1L
+_spectral_helper#if:mode == 'phase'                       lead    1L
+_single_spectrum_helper                                   doc     5L
+<module>#call:docstring.interpd.update~1                  lead    1L
+psd                                                       doc     48L
+csd                                                       doc     45L
+complex_spectrum                                          doc     33L
+magnitude_spectrum                                        doc     35L
+angle_spectrum                                            doc     33L
+phase_spectrum                                            doc     33L
+specgram                                                  doc     63L
+specgram#if:noverlap is None/assign:noverlap              trail   1L
+specgram#if:NFFT is None/assign:NFFT                      trail   1L
+specgram#if:mode != 'complex'/assign:spec                 trail   1L
+cohere                                                    doc     34L
+_csv2rec                                                  doc     51L
+_csv2rec.FH                                               doc     7L
+_csv2rec.ismissing                                        doc     1L
+_csv2rec.mydateparser#assign:d                            lead    1L
+_csv2rec.mydate#assign:d                                  lead    1L
+_csv2rec.get_func#assign:funcs                            lead    1L
+_csv2rec#assign:itemd                                     lead    1L
+_csv2rec.get_converters#for:row in reader/for:j, (name, item) in enumerate(zip(names, row))/if:func is None~2/else/assign:func lead    1L
+_csv2rec#assign:needheader                                lead    1L
+_csv2rec#if:needheader~1/assign:delete                    lead    1L
+_csv2rec#assign:converters                                lead    1L
+_csv2rec#call:fh.seek                                     lead    1L
+_csv2rec#if:needheader~2/while:True/assign:row            lead    1L
+_csv2rec#assign:rows                                      lead    2L
+_csv2rec#for:i, row in enumerate(reader)/call:row.extend  lead    1L
+GaussianKDE                                               doc     47L
+GaussianKDE.__init__                                      lead    2L
+GaussianKDE.factor                                        lead    2L
+GaussianKDE.__init__#if:not hasattr(self, '_data_inv_cov') lead    1L
+GaussianKDE#assign:covariance_factor                      lead    1L
+GaussianKDE.evaluate                                      doc     19L
+GaussianKDE.evaluate#if:num_m >= self.num_dp/for:i in range(self.num_dp) lead    1L
+GaussianKDE.evaluate#if:num_m >= self.num_dp/else/for:i in range(num_m) lead    1L

@@ -1,0 +1,12 @@
+sideword/1  examples/statistics/errorbars_and_boxes.py  11 records  ~450 tok
+<module>                                                  doc   22L
+n                                                         lead  1L
+<module>#call:np.random.seed                              lead  1L
+xerr                                                      lead  1L
+make_error_boxes#assign:errorboxes                        lead  1L
+make_error_boxes#for:x, y, xe, ye in zip(xdata, ydata, xerror.T, yerror.T) lead  1L
+make_error_boxes#assign:pc                                lead  1L
+make_error_boxes#call:ax.add_collection                   lead  1L
+make_error_boxes#assign:artists                           lead  1L
+<module>#assign:fig, ax                                   lead  1L
+_                                                         lead  1L

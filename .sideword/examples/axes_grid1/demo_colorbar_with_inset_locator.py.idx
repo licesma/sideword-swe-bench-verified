@@ -1,0 +1,7 @@
+sideword/1  examples/axes_grid1/demo_colorbar_with_inset_locator.py  6 records  ~240 tok
+<module>           doc    13L
+axins1#arg:width   trail  1L
+axins1#arg:height  trail  1L
+axins#arg:width    trail  1L
+axins#arg:height   trail  1L
+im                 lead   3L

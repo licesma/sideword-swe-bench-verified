@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/category.py  21 records  ~1080 tok
+<module>                                                  doc   12L
+StrCategoryConverter.convert                              doc   18L
+StrCategoryConverter.convert#assign:values                lead  1L
+StrCategoryConverter.convert#if:all((units.ConversionInterface.is_numlike(v) and not isinstance(v, (str, bytes))) for v in values) lead  1L
+StrCategoryConverter.convert#call:unit.update             lead  1L
+StrCategoryConverter.axisinfo                             doc   16L
+StrCategoryConverter.axisinfo#assign:majloc               lead  2L
+StrCategoryConverter.default_units                        doc   13L
+StrCategoryConverter.default_units#if:axis.units is None  lead  2L
+StrCategoryLocator                                        doc   1L
+StrCategoryLocator.__init__                               doc   6L
+StrCategoryFormatter                                      doc   1L
+StrCategoryFormatter.__init__                             doc   6L
+StrCategoryFormatter._text                                doc   2L
+UnitData.__init__                                         doc   8L
+UnitData._str_is_convertible                              doc   4L
+UnitData.update                                           doc   12L
+UnitData.update#assign:convertible                        lead  1L
+UnitData.update#for:val in OrderedDict.fromkeys(data)/if:not isinstance(val, (str, bytes)) lead  1L
+UnitData.update#for:val in OrderedDict.fromkeys(data)/if:convertible/assign:convertible lead  1L
+<module>#assign:units.registry[str]                       lead  1L

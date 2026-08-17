@@ -1,13 +1,3 @@
-"""
-Provides classes of simple units that will be used with AxesDivider
-class (or others) to determine the size of each axes. The unit
-classes define `get_size` method that returns a tuple of two floats,
-meaning relative and absolute sizes, respectively.
-
-Note that this class is nothing more than a simple tuple of two
-floats. Take a look at the Divider class to see how these two
-values are used.
-"""
 
 from numbers import Number
 
@@ -16,10 +6,9 @@ from matplotlib.axes import Axes
 
 
 class _Base(object):
-    "Base class"
 
     def __rmul__(self, other):
-        float(other)  # just to check if number if given
+        float(other)
         return Fraction(other, self)
 
     def __add__(self, other):
@@ -53,9 +42,6 @@ class AddList(_Base):
 
 
 class Fixed(_Base):
-    """
-    Simple fixed size with absolute part = *fixed_size* and relative part = 0.
-    """
     def __init__(self, fixed_size):
         self.fixed_size = fixed_size
 
@@ -66,10 +52,6 @@ class Fixed(_Base):
 
 
 class Scaled(_Base):
-    """
-    Simple scaled(?) size with absolute part = 0 and
-    relative part = *scalable_size*.
-    """
 
     def __init__(self, scalable_size):
         self._scalable_size = scalable_size
@@ -84,7 +66,6 @@ Scalable = Scaled
 
 def _get_axes_aspect(ax):
     aspect = ax.get_aspect()
-    # when aspec is "auto", consider it as 1.
     if aspect in ('normal', 'auto'):
         aspect = 1.
     elif aspect == "equal":
@@ -96,10 +77,6 @@ def _get_axes_aspect(ax):
 
 
 class AxesX(_Base):
-    """
-    Scaled size whose relative part corresponds to the data width
-    of the *axes* multiplied by the *aspect*.
-    """
     def __init__(self, axes, aspect=1., ref_ax=None):
         self._axes = axes
         self._aspect = aspect
@@ -121,10 +98,6 @@ class AxesX(_Base):
 
 
 class AxesY(_Base):
-    """
-    Scaled size whose relative part corresponds to the data height
-    of the *axes* multiplied by the *aspect*.
-    """
     def __init__(self, axes, aspect=1., ref_ax=None):
         self._axes = axes
         self._aspect = aspect
@@ -147,10 +120,6 @@ class AxesY(_Base):
 
 
 class MaxExtent(_Base):
-    """
-    Size whose absolute part is the largest width (or height) of
-    the given *artist_list*.
-    """
     def __init__(self, artist_list, w_or_h):
         self._artist_list = artist_list
 
@@ -179,10 +148,6 @@ class MaxExtent(_Base):
 
 
 class MaxWidth(_Base):
-    """
-    Size whose absolute part is the largest width of
-    the given *artist_list*.
-    """
     def __init__(self, artist_list):
         self._artist_list = artist_list
 
@@ -202,10 +167,6 @@ class MaxWidth(_Base):
 
 
 class MaxHeight(_Base):
-    """
-    Size whose absolute part is the largest height of
-    the given *artist_list*.
-    """
     def __init__(self, artist_list):
         self._artist_list = artist_list
 
@@ -247,10 +208,6 @@ class Fraction(_Base):
 
 
 class Padded(_Base):
-    """
-    Return a instance where the absolute part of *size* is
-    increase by the amount of *pad*.
-    """
     def __init__(self, size, pad):
         self._size = size
         self._pad = pad

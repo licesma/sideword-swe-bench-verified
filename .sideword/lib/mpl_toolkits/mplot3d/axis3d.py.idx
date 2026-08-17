@@ -1,0 +1,43 @@
+sideword/1  lib/mpl_toolkits/mplot3d/axis3d.py  42 records  ~1390 tok
+<module>                                                  lead    3L
+move_from_center                                          doc     1L
+tick_update_position                                      doc     1L
+Axis                                                      doc     1L
+Axis._PLANES                                              lead    1L
+Axis._PLANES#item:(0, 3, 7, 4)/item:0                     trail   1L
+Axis._PLANES#item:(0, 1, 5, 4)/item:0                     trail   1L
+Axis._PLANES#item:(0, 1, 2, 3)/item:0                     trail   1L
+Axis._AXINFO                                              lead    1L
+Axis.adir                                                 lead    1L
+Axis._axinfo                                              lead    2L
+Axis.__init__#assign:self.d_interval                      lead    1L
+Axis.pane                                                 lead    1L
+Axis.init3d#assign:self.label._transform                  lead    1L
+Axis.set_pane_color                                       doc     1L
+Axis.set_rotate_label                                     doc     4L
+Axis.draw#assign:minmax                                   lead    1L
+Axis.draw#assign:juggled                                  lead    1L
+Axis.draw#assign:xyz0                                     lead    1L
+Axis.draw#assign:peparray                                 lead    1L
+Axis.draw#assign:dx, dy                                   lead    7L
+Axis.draw#assign:ax_scale                                 lead    1L
+Axis.draw#if:juggled[2] == 2                              lead~1  1L
+Axis.draw#if:juggled[2] == 2                              lead~2  2L
+Axis.draw#call:self.offsetText.set_rotation_mode          lead    2L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex] lead    15L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/if:centpt[index] <= peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/if:centpt[index] <= peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0/if:highs.tolist() == [False, True, True] and index in (1, 2) lead    2L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/if:centpt[index] <= peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0/else/assign:align lead    1L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/else/if:centpt[index] > peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/else/if:centpt[index] > peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0/if:index == 2 lead    1L
+Axis.draw#if:centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]/else/if:centpt[index] > peparray[index, outerindex] and len(highs.nonzero()[0]) % 2 == 0/else/assign:align lead    1L
+Axis.draw#if:len(xyz0) > 0                                lead    1L
+Axis.draw#if:len(xyz0) > 0/assign:xyz1                    lead    1L
+Axis.draw#if:len(xyz0) > 0/assign:xyz2                    lead    1L
+Axis.draw#assign:tickdir                                  lead    1L
+Axis.draw#for:tick in ticks~2/assign:pos~1                lead    1L
+Axis.draw#for:tick in ticks~2/assign:default_offset       lead    1L
+Axis.draw#for:tick in ticks~2/assign:default_offset       trail   1L
+Axis.get_tightbbox                                        lead    2L
+Axis.get_tightbbox#return                                 lead    2L
+XAxis                                                     lead    1L

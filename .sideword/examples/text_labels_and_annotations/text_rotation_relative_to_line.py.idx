@@ -1,0 +1,7 @@
+sideword/1  examples/text_labels_and_annotations/text_rotation_relative_to_line.py  6 records  ~240 tok
+<module>                doc   15L
+h                       lead  1L
+<module>#call:plt.xlim  lead  1L
+l1                      lead  1L
+angle                   lead  1L
+th1                     lead  1L

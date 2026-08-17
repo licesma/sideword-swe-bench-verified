@@ -1,0 +1,29 @@
+sideword/1  lib/matplotlib/axes/_subplots.py  28 records  ~1180 tok
+SubplotBase                                               doc     5L
+SubplotBase.__init__                                      doc     12L
+SubplotBase.__init__#if:len(args) == 1/if:isinstance(args[0], SubplotSpec)/else/assign:self._subplotspec post    1L
+SubplotBase.__init__#if:len(args) == 1/elif:len(args) == 3/if:isinstance(num, tuple) and len(num) == 2/else/assign:self._subplotspec post    1L
+SubplotBase.__init__#call:self._axes_class.__init__       lead    1L
+SubplotBase.__init__#if:self._subplotspec._layoutbox is None lead    3L
+SubplotBase.__reduce__#assign:axes_class                  lead    1L
+SubplotBase.get_geometry                                  doc     1L
+SubplotBase.get_geometry#return/item:rows                 trail   1L
+SubplotBase.change_geometry                               lead    1L
+SubplotBase.change_geometry                               doc     1L
+SubplotBase.get_subplotspec                               doc     1L
+SubplotBase.set_subplotspec                               doc     1L
+SubplotBase.get_gridspec                                  doc     1L
+SubplotBase.update_params                                 doc     1L
+SubplotBase.label_outer                                   lead    1L
+SubplotBase.label_outer                                   doc     5L
+SubplotBase._make_twin_axes                               doc     3L
+SubplotBase._make_twin_axes#if:'sharex' in kwargs and 'sharey' in kwargs/if:kwargs["sharex"] is not self and kwargs["sharey"] is not self lead    2L
+SubplotBase._make_twin_axes#assign:sentinel               lead    4L
+SubplotBase._make_twin_axes#if:self._layoutbox is not None and twin._layoutbox is not None/call:twin._layoutbox.constrain_same lead    1L
+_subplot_classes                                          lead~1  2L
+_subplot_classes                                          lead~2  3L
+_subplot_classes                                          lead~3  2L
+subplot_class_factory                                     doc     7L
+subplot_class_factory#try/return                          lead    3L
+Subplot                                                   lead    1L
+_picklable_subplot_class_constructor                      doc     4L

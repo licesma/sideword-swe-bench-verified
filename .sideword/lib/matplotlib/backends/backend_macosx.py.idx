@@ -1,0 +1,12 @@
+sideword/1  lib/matplotlib/backends/backend_macosx.py  11 records  ~640 tok
+TimerMac                                                  lead   6L
+TimerMac                                                  doc    17L
+TimerMac                                                  post   1L
+FigureCanvasMac                                           doc    15L
+FigureCanvasMac.draw#call:self.invalidate                 lead   1L
+FigureCanvasMac.draw_idle#call:self.invalidate            lead   1L
+FigureCanvasMac.new_timer#return                          lead   1L
+FigureManagerMac                                          doc    3L
+NavigationToolbar2Mac.save_figure#if:filename is None     trail  1L
+_BackendMac#decorator:_Backend.export                     lead   5L
+_BackendMac.trigger_manager_draw#call:manager.canvas.invalidate lead   5L

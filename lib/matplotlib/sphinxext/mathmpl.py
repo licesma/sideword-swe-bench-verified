@@ -13,7 +13,6 @@ rcParams['mathtext.fontset'] = 'cm'
 mathtext_parser = MathTextParser("Bitmap")
 
 
-# Define LaTeX math node:
 class latex_math(nodes.General, nodes.Element):
     pass
 
@@ -58,7 +57,6 @@ class MathDirective(Directive):
         return [node]
 
 
-# This uses mathtext to render the expression
 def latex2png(latex, filename, fontset='cm'):
     latex = "$%s$" % latex
     orig_fontset = rcParams['mathtext.fontset']
@@ -78,7 +76,6 @@ def latex2png(latex, filename, fontset='cm'):
     return depth
 
 
-# LaTeX to HTML translation stuff:
 def latex2html(node, source):
     inline = isinstance(node.parent, nodes.TextElement)
     latex = node['latex']
@@ -107,7 +104,6 @@ def latex2html(node, source):
 def setup(app):
     setup.app = app
 
-    # Add visit/depart methods to HTML-Translator:
     def visit_latex_math_html(self, node):
         source = self.document.attributes['source']
         self.body.append(latex2html(node, source))
@@ -115,7 +111,6 @@ def setup(app):
     def depart_latex_math_html(self, node):
         pass
 
-    # Add visit/depart methods to LaTeX-Translator:
     def visit_latex_math_latex(self, node):
         inline = isinstance(node.parent, nodes.TextElement)
         if inline:

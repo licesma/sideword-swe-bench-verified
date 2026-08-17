@@ -1,0 +1,9 @@
+sideword/1  examples/misc/multipage_pdf.py  8 records  ~330 tok
+<module>                                                  doc    12L
+<module>#with:PdfPages('multipage_pdf.pdf')               lead   3L
+<module>#with:PdfPages('multipage_pdf.pdf')/call:pdf.savefig~1 trail  1L
+<module>#with:PdfPages('multipage_pdf.pdf')/call:plt.rc~1 lead   1L
+<module>#with:PdfPages('multipage_pdf.pdf')/call:pdf.attach_note/arg:"plot of sin(x)" trail  1L
+<module>#with:PdfPages('multipage_pdf.pdf')/call:pdf.attach_note/arg:"plot of sin(x)" post   1L
+<module>#with:PdfPages('multipage_pdf.pdf')/call:pdf.savefig~3/arg:fig trail  1L
+d                                                         lead   1L

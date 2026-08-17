@@ -26,23 +26,15 @@ _log = logging.getLogger(__name__)
 
 
 def _get_xdg_cache_dir():
-    """
-    Return the XDG cache directory.
-
-    See https://standards.freedesktop.org/basedir-spec/basedir-spec-latest.html
-    """
     cache_dir = os.environ.get('XDG_CACHE_HOME')
     if not cache_dir:
         cache_dir = os.path.expanduser('~/.cache')
-        if cache_dir.startswith('~/'):  # Expansion failed.
+        if cache_dir.startswith('~/'):
             return None
     return os.path.join(cache_dir, 'matplotlib')
 
 
 def get_fd_hash(fd):
-    """
-    Compute the sha256 hash of the bytes in a file-like
-    """
     BLOCKSIZE = 1 << 16
     hasher = hashlib.sha256()
     old_pos = fd.tell()
@@ -56,22 +48,6 @@ def get_fd_hash(fd):
 
 
 def download_or_cache(url, sha):
-    """
-    Get bytes from the given url or local cache.
-
-    Parameters
-    ----------
-    url : str
-        The url to download
-
-    sha : str
-        The sha256 of the file
-
-    Returns
-    -------
-    BytesIO
-        The file loaded into memory.
-    """
     cache_dir = _get_xdg_cache_dir()
 
     def get_from_cache(local_fn):
@@ -99,9 +75,6 @@ def download_or_cache(url, sha):
     except Exception:
         pass
 
-    # jQueryUI's website blocks direct downloads from urllib.request's
-    # default User-Agent, but not (for example) wget; so I don't feel too
-    # bad passing in an empty User-Agent.
     with urllib.request.urlopen(
             Request(url, headers={"User-Agent": ""})) as req:
         file_contents = BytesIO(req.read())
@@ -124,7 +97,6 @@ def download_or_cache(url, sha):
     return file_contents
 
 
-# SHA256 hashes of the FreeType tarballs
 _freetype_hashes = {
     '2.6.1': '0a3c7dfbda6da1e8fce29232e8e96d987ababbbf71ebc8c75659e4132c367014',
     '2.6.2': '8da42fc4904e600be4b692555ae1dcbf532897da9c5b9fb5ebd3758c77e5c2d4',
@@ -136,15 +108,10 @@ _freetype_hashes = {
     '2.8': '33a28fabac471891d0523033e99c0005b95e5618dc8ffa7fa47f9dadcacb1c9b',
     '2.8.1': '876711d064a6a1bd74beb18dd37f219af26100f72daaebd2d86cb493d7cd7ec6',
 }
-# This is the version of FreeType to use when building a local
-# version.  It must match the value in
-# lib/matplotlib.__init__.py and also needs to be changed below in the
-# embedded windows build script (grep for "REMINDER" in this file)
 LOCAL_FREETYPE_VERSION = '2.6.1'
 LOCAL_FREETYPE_HASH = _freetype_hashes.get(LOCAL_FREETYPE_VERSION, 'unknown')
 
 
-# matplotlib build options, which can be altered using setup.cfg
 options = {
     'display_status': True,
     'backend': None,
@@ -172,13 +139,9 @@ options['local_freetype'] = lft or options.get('local_freetype', False)
 
 
 def is_min_version(found, minversion):
-    """
-    Returns whether *found* is a version at least as high as *minversion*.
-    """
     return version.LooseVersion(found) >= version.LooseVersion(minversion)
 
 
-# Define the display functions only if display_status is True.
 if options['display_status']:
     def print_line(char='='):
         print(char * 80)
@@ -215,10 +178,8 @@ def get_buffer_hash(fd):
 
 
 class PkgConfig(object):
-    """This is a class for communicating with pkg-config."""
 
     def __init__(self):
-        """Determines whether pkg-config exists on this machine."""
         self.pkg_config = None
         if sys.platform != 'win32':
             pkg_config = os.environ.get('PKG_CONFIG', 'pkg-config')
@@ -247,9 +208,7 @@ class PkgConfig(object):
     def setup_extension(
             self, ext, package,
             atleast_version=None, alt_exec=None, default_libraries=()):
-        """Add parameters to the given *ext* for the given *package*."""
 
-        # First, try to get the flags from pkg-config.
 
         cmd = ([self.pkg_config, package] if self.pkg_config else alt_exec)
         if cmd is not None:
@@ -257,10 +216,6 @@ class PkgConfig(object):
                 if self.pkg_config and atleast_version:
                     subprocess.check_call(
                         [*cmd, f"--atleast-version={atleast_version}"])
-                # Use sys.getfilesystemencoding() to allow round-tripping
-                # when passed back to later subprocess calls; do not use
-                # locale.getpreferredencoding() which universal_newlines=True
-                # would do.
                 cflags = shlex.split(
                     os.fsdecode(subprocess.check_output([*cmd, "--cflags"])))
                 libs = shlex.split(
@@ -272,31 +227,23 @@ class PkgConfig(object):
                 ext.extra_link_args.extend(libs)
                 return
 
-        # If that fails, fall back on the defaults.
 
-        # conda Windows header and library paths.
-        # https://github.com/conda/conda/issues/2312 re: getting the env dir.
         if sys.platform == 'win32':
-            conda_env_path = (os.getenv('CONDA_PREFIX')  # conda >= 4.1
-                              or os.getenv('CONDA_DEFAULT_ENV'))  # conda < 4.1
+            conda_env_path = (os.getenv('CONDA_PREFIX')
+                              or os.getenv('CONDA_DEFAULT_ENV'))
             if conda_env_path and os.path.isdir(conda_env_path):
                 ext.include_dirs.append(os.fspath(
                     pathlib.Path(conda_env_path, "Library/include")))
                 ext.library_dirs.append(os.fspath(
                     pathlib.Path(conda_env_path, "Library/lib")))
 
-        # Default linked libs.
         ext.libraries.extend(default_libraries)
 
 
-# The PkgConfig class should be used through this singleton
 pkg_config = PkgConfig()
 
 
 class CheckFailed(Exception):
-    """
-    Exception thrown when a `SetupPackage.check` method fails.
-    """
     pass
 
 
@@ -312,98 +259,33 @@ class SetupPackage(object):
         }
 
     def check(self):
-        """
-        Checks whether the build dependencies are met.  Should raise a
-        `CheckFailed` exception if the dependency could not be met, otherwise
-        return a string indicating a version number or some other message
-        indicating what was found.
-        """
         pass
 
     def get_packages(self):
-        """
-        Get a list of package names to add to the configuration.
-        These are added to the `packages` list passed to
-        `distutils.setup`.
-        """
         return []
 
     def get_namespace_packages(self):
-        """
-        Get a list of namespace package names to add to the configuration.
-        These are added to the `namespace_packages` list passed to
-        `distutils.setup`.
-        """
         return []
 
     def get_py_modules(self):
-        """
-        Get a list of top-level modules to add to the configuration.
-        These are added to the `py_modules` list passed to
-        `distutils.setup`.
-        """
         return []
 
     def get_package_data(self):
-        """
-        Get a package data dictionary to add to the configuration.
-        These are merged into to the `package_data` list passed to
-        `distutils.setup`.
-        """
         return {}
 
     def get_extension(self):
-        """
-        Get a list of C extensions (`distutils.core.Extension`
-        objects) to add to the configuration.  These are added to the
-        `extensions` list passed to `distutils.setup`.
-        """
         return None
 
     def get_install_requires(self):
-        """
-        Get a list of Python packages that we require.
-        pip/easy_install will attempt to download and install this
-        package if it is not installed.
-        """
         return []
 
     def get_setup_requires(self):
-        """
-        Get a list of Python packages that we require at build time.
-        pip/easy_install will attempt to download and install this
-        package if it is not installed.
-        """
         return []
 
     def do_custom_build(self):
-        """
-        If a package needs to do extra custom things, such as building a
-        third-party library, before building an extension, it should
-        override this method.
-        """
         pass
 
     def install_help_msg(self):
-        """
-        Do not override this method !
-
-        Generate the help message to show if the package is not installed.
-        To use this in subclasses, simply add the dictionary `pkg_names` as
-        a class variable:
-
-        pkg_names = {
-            "apt-get": <Name of the apt-get package>,
-            "yum": <Name of the yum package>,
-            "dnf": <Name of the dnf package>,
-            "brew": <Name of the brew package>,
-            "port": <Name of the port package>,
-            "windows_url": <The url which has installation instructions>
-            }
-
-        All the dictionary keys are optional. If a key is not present or has
-        the value `None` no message is provided for that platform.
-        """
         def _try_managers(*managers):
             for manager in managers:
                 pkg_name = self.pkg_names.get(manager, None)
@@ -443,12 +325,6 @@ class OptionalPackage(SetupPackage):
 
     @classmethod
     def get_config(cls):
-        """
-        Look at `setup.cfg` and return one of ["auto", True, False] indicating
-        if the package is at default state ("auto"), forced by the user (case
-        insensitively defined as 1, true, yes, on for True) or opted-out (case
-        insensitively defined as 0, false, no, off for False).
-        """
         conf = cls.default_config
         if config is not None and config.has_option(cls.config_category, cls.name):
             try:
@@ -458,46 +334,24 @@ class OptionalPackage(SetupPackage):
         return conf
 
     def check(self):
-        """
-        Do not override this method!
-
-        For custom dependency checks override self.check_requirements().
-        Two things are checked: Configuration file and requirements.
-        """
-        # Check configuration file
         conf = self.get_config()
-        # Default "auto" state or install forced by user
         if conf in [True, 'auto']:
             message = "installing"
-            # Set non-optional if user sets `True` in config
             if conf is True:
                 self.optional = False
-        # Configuration opt-out by user
         else:
-            # Some backend extensions (e.g. Agg) need to be built for certain
-            # other GUI backends (e.g. TkAgg) even when manually disabled
             if self.force is True:
                 message = "installing forced (config override)"
             else:
                 raise CheckFailed("skipping due to configuration")
 
-        # Check requirements and add extra information (if any) to message.
-        # If requirements are not met a CheckFailed should be raised in there.
         additional_info = self.check_requirements()
         if additional_info:
             message += ", " + additional_info
 
-        # No CheckFailed raised until now, return install message.
         return message
 
     def check_requirements(self):
-        """
-        Override this method to do custom dependency checks.
-
-         - Raise CheckFailed() if requirements are not met.
-         - Return message with additional information, or an empty string
-           (or None) for no additional information.
-        """
         return ""
 
 
@@ -520,7 +374,6 @@ class Python(SetupPackage):
 
 
 def _pkg_data_helper(pkg, subdir):
-    """Glob "lib/$pkg/$subdir/**/*", returning paths relative to "lib/$pkg"."""
     base = pathlib.Path("lib", pkg)
     return [str(path.relative_to(base)) for path in (base / subdir).rglob("*")]
 
@@ -561,10 +414,6 @@ class Matplotlib(SetupPackage):
 
 
 class SampleData(OptionalPackage):
-    """
-    This handles the sample data that ships with matplotlib.  It is
-    technically optional, though most often will be desired.
-    """
     name = "sample_data"
 
     def get_package_data(self):
@@ -607,12 +456,9 @@ class Numpy(SetupPackage):
         import numpy as np
         ext.include_dirs.append(np.get_include())
         ext.define_macros.extend([
-            # Ensure that PY_ARRAY_UNIQUE_SYMBOL is uniquely defined for each
-            # extension.
             ('PY_ARRAY_UNIQUE_SYMBOL',
              'MPL_' + ext.name.replace('.', '_') + '_ARRAY_API'),
             ('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'),
-            # Allow NumPy's printf format specifiers in C++.
             ('__STDC_FORMAT_MACROS', 1),
         ])
 
@@ -627,8 +473,6 @@ class LibAgg(SetupPackage):
     name = 'libagg'
 
     def add_flags(self, ext, add_sources=True):
-        # We need a patched Agg not available elsewhere, so always use the
-        # vendored version.
         ext.include_dirs.insert(0, 'extern/agg24-svn/include')
         if add_sources:
             agg_sources = [
@@ -645,11 +489,6 @@ class LibAgg(SetupPackage):
                                for x in agg_sources)
 
 
-# For FreeType2 and libpng, we add a separate checkdep_foo.c source to at the
-# top of the extension sources.  This file is compiled first and immediately
-# aborts the compilation either with "foo.h: No such file or directory" if the
-# header is not found, or an appropriate error message if the header indicates
-# a too-old version.
 
 
 class FreeType(SetupPackage):
@@ -668,8 +507,6 @@ class FreeType(SetupPackage):
         if options.get('local_freetype'):
             src_path = os.path.join(
                 'build', 'freetype-{0}'.format(LOCAL_FREETYPE_VERSION))
-            # Statically link to the locally-built freetype.
-            # This is certainly broken on Windows.
             ext.include_dirs.insert(0, os.path.join(src_path, 'include'))
             if sys.platform == 'win32':
                 libfreetype = 'libfreetype.lib'
@@ -680,9 +517,6 @@ class FreeType(SetupPackage):
             ext.define_macros.append(('FREETYPE_BUILD_TYPE', 'local'))
         else:
             pkg_config.setup_extension(
-                # FreeType 2.3 has libtool version 9.11.3 as can be checked
-                # from the tarball.  For FreeType>=2.4, there is a conversion
-                # table in docs/VERSIONS.txt in the FreeType source tree.
                 ext, 'freetype2',
                 atleast_version='9.11.3',
                 alt_exec=['freetype-config'],
@@ -690,25 +524,21 @@ class FreeType(SetupPackage):
             ext.define_macros.append(('FREETYPE_BUILD_TYPE', 'system'))
 
     def do_custom_build(self):
-        # We're using a system freetype
         if not options.get('local_freetype'):
             return
 
         src_path = os.path.join(
             'build', 'freetype-{0}'.format(LOCAL_FREETYPE_VERSION))
 
-        # We've already built freetype
         if sys.platform == 'win32':
             libfreetype = 'libfreetype.lib'
         else:
             libfreetype = 'libfreetype.a'
 
-        # bailing because it is already built
         if os.path.isfile(os.path.join(
                 src_path, 'objs', '.libs', libfreetype)):
             return
 
-        # do we need to download / load the source from cache?
         if not os.path.exists(src_path):
             os.makedirs('build', exist_ok=True)
 
@@ -740,7 +570,6 @@ class FreeType(SetupPackage):
                                   target_urls=target_urls, src_path=src_path))
 
             print("Extracting {}".format(tarball))
-            # just to be sure
             tar_contents.seek(0)
             with tarfile.open(tarball, mode="r:gz",
                               fileobj=tar_contents) as tgz:
@@ -748,7 +577,6 @@ class FreeType(SetupPackage):
 
         print("Building freetype in {}".format(src_path))
         if sys.platform != 'win32':
-            # compilation on all other platforms than windows
             env = {**os.environ,
                    "CFLAGS": "{} -fPIC".format(os.environ.get("CFLAGS", ""))}
             subprocess.check_call(
@@ -757,7 +585,6 @@ class FreeType(SetupPackage):
                 env=env, cwd=src_path)
             subprocess.check_call(["make"], env=env, cwd=src_path)
         else:
-            # compilation on windows
             shutil.rmtree(str(pathlib.Path(src_path, "objs")),
                           ignore_errors=True)
             FREETYPE_BUILD_CMD = r"""
@@ -769,7 +596,6 @@ set MSBUILD=C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe
     /t:Clean;Build /p:Configuration="Release";Platform={WinXX}
 """
             import distutils.msvc9compiler as msvc
-            # Note: freetype has no build profile for 2014, so we don't bother...
             vc = 'vc2010'
             WinXX = 'x64' if platform.architecture()[0] == '64bit' else 'Win32'
             xXX = 'x64' if platform.architecture()[0] == '64bit' else 'x86'
@@ -781,9 +607,7 @@ set MSBUILD=C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe
                 vc20xx=vc, WinXX=WinXX, xXX=xXX, vcvarsall=vcvarsall))
             subprocess.check_call([str(cmdfile.resolve())],
                                   shell=True, cwd=src_path)
-            # Move to the corresponding Unix build path.
             pathlib.Path(src_path, "objs/.libs").mkdir()
-            # Be robust against change of FreeType version.
             lib_path, = (pathlib.Path(src_path, "objs", vc, xXX)
                          .glob("freetype*.lib"))
             shutil.copy2(
@@ -839,9 +663,6 @@ class Qhull(SetupPackage):
     name = "qhull"
 
     def add_flags(self, ext):
-        # Qhull doesn't distribute pkg-config info, so we have no way of
-        # knowing whether a system install is recent enough.  Thus, always use
-        # the vendored version.
         ext.include_dirs.insert(0, 'extern')
         ext.sources.extend(sorted(glob.glob('extern/libqhull/*.c')))
         if sysconfig.get_config_var('LIBM') == '-lm':
@@ -977,8 +798,6 @@ class BackendTkAgg(OptionalBackendPackage):
     def add_flags(self, ext):
         ext.include_dirs.insert(0, 'src')
         if sys.platform == 'win32':
-            # psapi library needed for finding Tcl/Tk at run time.
-            # user32 library needed for window manipulation functions.
             ext.libraries.extend(['psapi', 'user32'])
             ext.extra_link_args.extend(["-mwindows"])
         elif sys.platform == 'linux':
@@ -1011,10 +830,6 @@ class OptionalPackageData(OptionalPackage):
 
 
 class Dlls(OptionalPackageData):
-    """
-    On Windows, this packages any DLL files that can be found in the
-    lib/matplotlib/* directories.
-    """
     name = "dlls"
 
     def check_requirements(self):
@@ -1026,12 +841,7 @@ class Dlls(OptionalPackageData):
 
     @classmethod
     def get_config(cls):
-        """
-        Look at `setup.cfg` and return one of ["auto", True, False] indicating
-        if the package is at default state ("auto"), forced by the user (True)
-        or opted-out (False).
-        """
         try:
             return config.getboolean(cls.config_category, cls.name)
         except Exception:
-            return False  # <-- default
+            return False

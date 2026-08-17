@@ -1,0 +1,87 @@
+sideword/1  lib/matplotlib/backend_tools.py  86 records  ~3010 tok
+<module>                                                  doc    12L
+Cursors                                                   doc    1L
+_views_positions                                          lead   1L
+ToolBase                                                  doc    16L
+ToolBase._make_classic_style_pseudo_toolbar               doc    6L
+ToolBase.set_figure                                       doc    7L
+ToolBase.trigger                                          doc    15L
+ToolBase.name                                             doc    1L
+ToolBase.destroy                                          doc    6L
+ToolToggleBase                                            doc    13L
+ToolToggleBase.trigger                                    doc    1L
+ToolToggleBase.enable                                     doc    5L
+ToolToggleBase.disable                                    doc    12L
+ToolToggleBase.toggled                                    doc    1L
+ToolToggleBase.set_figure#if:toggled~1/if:self.figure/else/assign:self._toggled lead   2L
+ToolToggleBase.set_figure#if:toggled~2/if:figure/else/assign:self._toggled lead   2L
+SetCursorBase                                             doc    6L
+SetCursorBase.__init__#for:tool in self.toolmanager.tools.values() lead   1L
+SetCursorBase._add_tool                                   doc    1L
+SetCursorBase._add_tool_cbk                               doc    1L
+SetCursorBase.set_cursor                                  doc    5L
+ToolCursorPosition                                        doc    5L
+ToolCursorPosition.send_message                           doc    1L
+RubberbandBase                                            doc    1L
+RubberbandBase.trigger                                    doc    1L
+RubberbandBase.draw_rubberband                            doc    5L
+RubberbandBase.remove_rubberband                          doc    5L
+ToolQuit                                                  doc    1L
+ToolQuitAll                                               doc    1L
+ToolEnableAllNavigation                                   doc    1L
+ToolEnableNavigation                                      doc    1L
+_ToolGridBase                                             doc    1L
+_ToolGridBase._get_uniform_grid_state                     doc    6L
+ToolGrid                                                  doc    1L
+ToolGrid._get_next_grid_states#if:None in map(self._get_uniform_grid_state, [ax.xaxis.minorTicks, ax.yaxis.minorTicks])/raise:ValueError lead   1L
+ToolGrid._get_next_grid_states#assign:x_state, y_state~2  lead   1L
+ToolMinorGrid                                             doc    1L
+ToolMinorGrid._get_next_grid_states#if:None in map(self._get_uniform_grid_state, [ax.xaxis.majorTicks, ax.yaxis.majorTicks])/raise:ValueError lead   1L
+ToolMinorGrid._get_next_grid_states#assign:x_state, y_state~2 lead   1L
+ToolFullScreen                                            doc    1L
+AxisScaleBase                                             doc    1L
+ToolYScale                                                doc    1L
+ToolXScale                                                doc    1L
+ToolViewsPositions                                        doc    12L
+ToolViewsPositions.add_figure                             doc    1L
+ToolViewsPositions.add_figure#if:figure not in self.views/call:self.push_current lead   1L
+ToolViewsPositions.add_figure#if:figure not in self.views/call:figure.add_axobserver lead   1L
+ToolViewsPositions.clear                                  doc    1L
+ToolViewsPositions.update_view                            doc    6L
+ToolViewsPositions.update_view#if:set(all_axes).issubset(pos)/for:a in all_axes/call:a._set_position~1 lead   1L
+ToolViewsPositions.push_current                           doc    3L
+ToolViewsPositions._axes_pos                              doc    13L
+ToolViewsPositions.update_home_views                      doc    4L
+ToolViewsPositions.refresh_locators                       doc    1L
+ToolViewsPositions.home                                   doc    1L
+ToolViewsPositions.back                                   doc    1L
+ToolViewsPositions.forward                                doc    1L
+ViewsPositionsBase                                        doc    1L
+ToolHome                                                  doc    1L
+ToolBack                                                  doc    1L
+ToolForward                                               doc    1L
+ConfigureSubplotsBase                                     doc    1L
+SaveFigureBase                                            doc    1L
+ZoomPanBase                                               doc    1L
+ZoomPanBase.scrollthresh                                  trail  1L
+ZoomPanBase.enable                                        doc    1L
+ZoomPanBase.disable                                       doc    1L
+ZoomPanBase.scroll_zoom#if:event.inaxes is None           lead   1L
+ZoomPanBase.scroll_zoom#if:event.button == 'up'/assign:scl lead   1L
+ZoomPanBase.scroll_zoom#if:event.button == 'up'/elif:event.button == 'down'/assign:scl lead   1L
+ZoomPanBase.scroll_zoom#if:event.button == 'up'/else/assign:scl lead   1L
+ZoomPanBase.scroll_zoom#if:(time.time()-self.lastscroll) < self.scrollthresh lead   2L
+ZoomPanBase.scroll_zoom#call:self.figure.canvas.draw_idle trail  1L
+ToolZoom                                                  doc    1L
+ToolZoom._press                                           doc    1L
+ToolZoom._press#if:self._ids_zoom != []                   lead   2L
+ToolZoom._mouse_move                                      doc    1L
+ToolZoom._release                                         doc    1L
+ToolZoom._release#for:cur_xypress in self._xypress/if:abs(x - lastx) < 5 or abs(y - lasty) < 5 lead   1L
+ToolZoom._release#for:cur_xypress in self._xypress/assign:twinx, twiny lead   1L
+ToolPan                                                   doc    1L
+ToolPan._mouse_move#for:a, _ind in self._xypress/call:a.drag_pan lead   2L
+ToolHelpBase.format_shortcut                              doc    4L
+ToolCopyToClipboardBase                                   doc    1L
+add_tools_to_manager                                      doc    11L
+add_tools_to_container                                    doc    13L

@@ -1,21 +1,3 @@
-"""
-===========
-Cursor Demo
-===========
-
-This example shows how to use Matplotlib to provide a data cursor.  It uses
-Matplotlib to draw the cursor and may be a slow since this requires redrawing
-the figure with every mouse move.
-
-Faster cursoring is possible using native GUI drawing, as in
-:doc:`/gallery/user_interfaces/wxcursor_demo_sgskip`.
-
-The mpldatacursor__ and mplcursors__ third-party packages can be used to
-achieve a similar effect.
-
-__ https://github.com/joferkington/mpldatacursor
-__ https://github.com/anntzer/mplcursors
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -24,10 +6,9 @@ import numpy as np
 class Cursor(object):
     def __init__(self, ax):
         self.ax = ax
-        self.lx = ax.axhline(color='k')  # the horiz line
-        self.ly = ax.axvline(color='k')  # the vert line
+        self.lx = ax.axhline(color='k')
+        self.ly = ax.axvline(color='k')
 
-        # text location in axes coords
         self.txt = ax.text(0.7, 0.9, '', transform=ax.transAxes)
 
     def mouse_move(self, event):
@@ -35,7 +16,6 @@ class Cursor(object):
             return
 
         x, y = event.xdata, event.ydata
-        # update the line positions
         self.lx.set_ydata(y)
         self.ly.set_xdata(x)
 
@@ -44,18 +24,13 @@ class Cursor(object):
 
 
 class SnaptoCursor(object):
-    """
-    Like Cursor but the crosshair snaps to the nearest x, y point.
-    For simplicity, this assumes that *x* is sorted.
-    """
 
     def __init__(self, ax, x, y):
         self.ax = ax
-        self.lx = ax.axhline(color='k')  # the horiz line
-        self.ly = ax.axvline(color='k')  # the vert line
+        self.lx = ax.axhline(color='k')
+        self.ly = ax.axvline(color='k')
         self.x = x
         self.y = y
-        # text location in axes coords
         self.txt = ax.text(0.7, 0.9, '', transform=ax.transAxes)
 
     def mouse_move(self, event):
@@ -66,7 +41,6 @@ class SnaptoCursor(object):
         indx = min(np.searchsorted(self.x, x), len(self.x) - 1)
         x = self.x[indx]
         y = self.y[indx]
-        # update the line positions
         self.lx.set_ydata(y)
         self.ly.set_xdata(x)
 

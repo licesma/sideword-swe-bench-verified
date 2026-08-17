@@ -1,0 +1,10 @@
+sideword/1  examples/specialty_plots/topographic_hillshading.py  9 records  ~580 tok
+<module>                                                  doc   18L
+<module>#with:np.load(get_sample_data('jacksboro_fault_dem.npz'))/assign:dx, dy lead  10L
+dx                                                        post  1L
+ls                                                        lead  1L
+<module>#for:col, ve in zip(axes.T, [0.1, 1, 10])         lead  1L
+<module>#for:col, ve in zip(axes.T, [0.1, 1, 10])/call:col[0].imshow lead  1L
+<module>#for:col, ve in zip(axes.T, [0.1, 1, 10])/for:ax, mode in zip(col[1:], ['hsv', 'overlay', 'soft']) lead  1L
+<module>#for:ax, ve in zip(axes[0], [0.1, 1, 10])         lead  1L
+<module>#call:axes[0, 1].annotate                         lead  1L

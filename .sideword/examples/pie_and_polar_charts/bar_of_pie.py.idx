@@ -1,0 +1,10 @@
+sideword/1  examples/pie_and_polar_charts/bar_of_pie.py  9 records  ~260 tok
+<module>                        doc   11L
+fig                             lead  1L
+ratios                          lead  1L
+angle                           lead  1L
+xpos                            lead  1L
+<module>#assign:theta1, theta2  lead  2L
+x                               lead  1L
+<module>#assign:x~2             lead  1L
+<module>#import:matplotlib      lead  9L

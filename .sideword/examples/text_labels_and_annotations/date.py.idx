@@ -1,0 +1,10 @@
+sideword/1  examples/text_labels_and_annotations/date.py  9 records  ~370 tok
+<module>                                         doc    17L
+years                                            trail  1L
+months                                           trail  1L
+<module>#with:cbook.get_sample_data('goog.npz')  lead   4L
+<module>#call:ax.xaxis.set_major_locator         lead   1L
+datemin                                          lead   1L
+<module>#assign:ax.format_xdata                  lead   1L
+<module>#assign:ax.format_ydata                  trail  1L
+<module>#call:fig.autofmt_xdate                  lead   2L

@@ -1,0 +1,23 @@
+sideword/1  examples/specialty_plots/skewt.py  22 records  ~980 tok
+<module>                                                  doc   14L
+SkewXTick                                                 lead  2L
+SkewXTick.draw#with:ExitStack()                           lead  4L
+SkewXAxis                                                 lead  2L
+SkewSpine                                                 lead  3L
+SkewXAxes                                                 lead  3L
+SkewXAxes.name                                            lead  3L
+SkewXAxes.xaxis                                           lead  1L
+SkewXAxes._set_lim_and_transforms                         doc   4L
+SkewXAxes._set_lim_and_transforms#call:super()._set_lim_and_transforms lead  1L
+SkewXAxes.transDataToAxes                                 lead  5L
+SkewXAxes.transData                                       lead  1L
+SkewXAxes._xaxis_transform                                lead  2L
+<module>#call:register_projection                         lead  1L
+<module>#if:__name__ == '__main__'/import:io              lead  1L
+data_txt                                                  lead  1L
+sound_data                                                lead  1L
+fig                                                       lead  1L
+<module>#if:__name__ == '__main__'/call:ax.semilogy~1     lead  2L
+l                                                         lead  1L
+<module>#if:__name__ == '__main__'/call:ax.yaxis.set_major_formatter lead  1L
+<module>#import:matplotlib                                lead  9L

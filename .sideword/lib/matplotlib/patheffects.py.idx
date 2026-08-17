@@ -1,0 +1,40 @@
+sideword/1  lib/matplotlib/patheffects.py  39 records  ~1920 tok
+<module>                                                  doc   5L
+AbstractPathEffect                                        doc   7L
+AbstractPathEffect.__init__                               doc   6L
+AbstractPathEffect._offset_transform                      doc   1L
+AbstractPathEffect._update_gc                             doc   6L
+AbstractPathEffect.draw_path                              doc   6L
+AbstractPathEffect.draw_path#if:isinstance(renderer, PathEffectRenderer) lead  1L
+PathEffectRenderer                                        doc   12L
+PathEffectRenderer.__init__                               doc   8L
+PathEffectRenderer.new_gc#return                          lead  1L
+PathEffectRenderer.draw_markers#if:len(self._path_effects) == 1 lead  3L
+PathEffectRenderer.draw_markers#if:len(self._path_effects) == 1/return lead  2L
+PathEffectRenderer.draw_markers#for:path_effect in self._path_effects/call:renderer.draw_markers lead  2L
+PathEffectRenderer.draw_path_collection#if:len(self._path_effects) == 1 lead  3L
+PathEffectRenderer.draw_path_collection#if:len(self._path_effects) == 1/return lead  2L
+PathEffectRenderer.draw_path_collection#for:path_effect in self._path_effects/call:renderer.draw_path_collection lead  2L
+PathEffectRenderer.points_to_pixels#return                lead  1L
+PathEffectRenderer._draw_text_as_path#assign:path, transform lead  1L
+Normal                                                    doc   6L
+Stroke                                                    doc   1L
+Stroke.__init__                                           doc   5L
+Stroke.draw_path                                          doc   3L
+Stroke.draw_path#param:self                               post  1L
+withStroke                                                doc   5L
+SimplePatchShadow                                         doc   1L
+SimplePatchShadow.__init__                                doc   19L
+SimplePatchShadow._gc                                     lead  1L
+SimplePatchShadow.draw_path                               doc   5L
+SimplePatchShadow.draw_path#assign:affine0                lead  1L
+SimplePatchShadow.draw_path#if:self._shadow_rgbFace is None/assign:shadow_rgbFace lead  1L
+withSimplePatchShadow                                     doc   5L
+SimpleLineShadow                                          doc   1L
+SimpleLineShadow.__init__                                 doc   19L
+SimpleLineShadow._gc                                      lead  1L
+SimpleLineShadow.draw_path                                doc   5L
+SimpleLineShadow.draw_path#assign:affine0                 lead  1L
+SimpleLineShadow.draw_path#if:self._shadow_color is None/assign:shadow_rgbFace lead  1L
+PathPatchEffect                                           doc   5L
+PathPatchEffect.__init__                                  doc   11L

@@ -1,0 +1,191 @@
+sideword/1  lib/matplotlib/text.py  190 records  ~8800 tok
+<module>                                                  doc    3L
+<module>#import:.textpath/item:TextPath                   trail  1L
+_wrap_text                                                doc    2L
+get_rotation                                              lead   1L
+get_rotation                                              doc    5L
+_get_textbox                                              doc    5L
+_get_textbox#param:text                                   post   5L
+Text                                                      doc    1L
+Text.__init__#param:color                                 trail  1L
+Text.__init__#param:fontproperties                        trail  1L
+Text.__init__#param:usetex                                trail  1L
+Text.__init__                                             doc    6L
+Text._bbox_patch                                          trail  1L
+Text.__init__#if:linespacing is None/assign:linespacing   trail  1L
+Text.update                                               doc    3L
+Text.update#assign:sentinel                               lead   1L
+Text.update#assign:sentinel                               trail  1L
+Text.__getstate__#assign:d['_renderer']                   lead   1L
+Text.contains                                             doc    9L
+Text.contains#if:self._bbox_patch                         lead   2L
+Text._get_xy_display                                      doc    3L
+Text.get_rotation                                         doc    1L
+Text.get_rotation#return/arg:self._rotation               trail  1L
+Text.set_rotation_mode                                    doc    10L
+Text.get_rotation_mode                                    doc    1L
+Text.update_from                                          doc    1L
+Text._get_layout                                          doc    5L
+Text._get_layout#assign:lines/arg:"\n"                    trail  1L
+Text._get_layout#assign:_, lp_h, lp_d                     lead   1L
+Text._get_layout#for:i, line in enumerate(lines)/assign:h lead   3L
+Text._get_layout#for:i, line in enumerate(lines)/assign:baseline lead   1L
+Text._get_layout#for:i, line in enumerate(lines)/if:i == 0/assign:thisy lead   1L
+Text._get_layout#for:i, line in enumerate(lines)/if:i == 0/else/assign:thisy lead   1L
+Text._get_layout#for:i, line in enumerate(lines)/call:xs.append/arg:thisx trail  1L
+Text._get_layout#assign:descent                           lead   1L
+Text._get_layout#assign:width~1                           lead   1L
+Text._get_layout#assign:ymin~1                            trail  1L
+Text._get_layout#assign:M                                 lead   1L
+Text._get_layout#assign:malign                            lead   1L
+Text._get_layout#assign:corners_horiz                     lead   1L
+Text._get_layout#assign:corners_rotated                   lead   1L
+Text._get_layout#assign:xmin~2                            lead   1L
+Text._get_layout#assign:halign                            lead   2L
+Text._get_layout#if:rotation_mode != "anchor"/if:halign == 'center' lead   2L
+Text._get_layout#assign:xys                               lead   1L
+Text.set_bbox                                             doc    15L
+Text.set_bbox#if:rectprops is not None/if:boxstyle is None/if:pad is None/assign:pad trail  1L
+Text.set_bbox#if:rectprops is not None/if:boxstyle is None/assign:pad trail  1L
+Text.set_bbox#if:rectprops is not None/if:isinstance(boxstyle, str) and "pad" not in boxstyle lead   1L
+Text.get_bbox_patch                                       doc    4L
+Text.update_bbox_position_size                            doc    6L
+Text.update_bbox_position_size#if:self._bbox_patch/assign:posx lead   2L
+Text._draw_bbox                                           doc    4L
+Text.set_clip_box#call:super().set_clip_box               lead   1L
+Text.set_clip_path#call:super().set_clip_path             lead   1L
+Text.set_clip_on#call:super().set_clip_on                 lead   1L
+Text.get_wrap                                             doc    1L
+Text.set_wrap                                             doc    6L
+Text._get_wrap_line_width                                 doc    4L
+Text._get_wrap_line_width#assign:alignment                lead   1L
+Text._get_dist_to_box                                     doc    4L
+Text._get_rendered_text_width                             doc    3L
+Text._get_wrapped_text                                    doc    4L
+Text._get_wrapped_text#if:self.get_usetex()               lead   2L
+Text._get_wrapped_text#assign:line_width                  lead   1L
+Text._get_wrapped_text#for:word in self.get_text().split(' ')/assign:sub_words lead   2L
+Text._get_wrapped_text#for:word in self.get_text().split(' ')/for:i in range(len(sub_words))/if:current_width > line_width or i > 0 lead   1L
+Text.draw                                                 doc    3L
+Text.draw#with:_wrap_text(self)/assign:posx               lead   2L
+Text.draw#with:_wrap_text(self)/if:textobj._bbox_patch    lead   1L
+Text.get_color                                            doc    1L
+Text.get_fontproperties                                   doc    1L
+Text.get_fontfamily                                       doc    7L
+Text.get_fontname                                         doc    7L
+Text.get_fontstyle                                        doc    7L
+Text.get_fontsize                                         doc    7L
+Text.get_fontvariant                                      doc    7L
+Text.get_fontweight                                       doc    7L
+Text.get_stretch                                          doc    7L
+Text.get_horizontalalignment                              doc    4L
+Text.get_unitless_position                                doc    1L
+Text.get_unitless_position#assign:x                       lead   2L
+Text.get_position                                         doc    1L
+Text.get_position#return                                  lead   2L
+Text.get_prop_tup                                         doc    7L
+Text.get_text                                             doc    1L
+Text.get_verticalalignment                                doc    4L
+Text.get_window_extent                                    doc    20L
+Text.get_window_extent#if:not self.get_visible()          lead   1L
+Text.set_backgroundcolor                                  doc    11L
+Text.set_color                                            doc    7L
+Text.set_color#try                                        lead   1L
+Text.set_horizontalalignment                              doc    7L
+Text.set_multialignment                                   doc    10L
+Text.set_linespacing                                      doc    8L
+Text.set_fontfamily                                       doc    20L
+Text.set_fontvariant                                      doc    11L
+Text.set_fontstyle                                        doc    11L
+Text.set_fontsize                                         doc    13L
+Text.set_fontweight                                       doc    13L
+Text.set_fontstretch                                      doc    13L
+Text.set_position                                         doc    7L
+Text.set_x                                                doc    7L
+Text.set_y                                                doc    7L
+Text.set_rotation                                         doc    7L
+Text.set_verticalalignment                                doc    7L
+Text.set_text                                             doc    11L
+Text.is_math_text                                         doc    7L
+Text.is_math_text#if:usetex is None                       lead   2L
+Text._preprocess_math                                     doc    11L
+Text.set_fontproperties                                   doc    7L
+Text.set_usetex                                           doc    7L
+Text.get_usetex                                           doc    1L
+Text.set_fontname                                         doc    15L
+TextWithDash                                              doc    53L
+TextWithDash.__init__#param:color                         trail  1L
+TextWithDash.__init__#param:fontproperties                trail  1L
+TextWithDash.dashline                                     lead   3L
+TextWithDash._dashpush                                    post   1L
+TextWithDash.get_unitless_position                        doc    1L
+TextWithDash.get_unitless_position#assign:x               lead   2L
+TextWithDash.get_position                                 doc    1L
+TextWithDash.get_position#return                          lead   2L
+TextWithDash.get_prop_tup                                 doc    7L
+TextWithDash.draw                                         doc    3L
+TextWithDash.update_coords                                doc    6L
+TextWithDash.update_coords#if:dashlength == 0.0           lead   1L
+TextWithDash.update_coords#assign:cxy                     lead   2L
+TextWithDash.update_coords#assign:we~1                    lead   14L
+TextWithDash.update_coords#if:sin_theta == 0.0            lead   1L
+TextWithDash.update_coords#assign:we~2                    lead   2L
+TextWithDash.update_coords#call:Text.set_horizontalalignment lead   1L
+TextWithDash.get_window_extent                            doc    14L
+TextWithDash.get_dashlength                               doc    3L
+TextWithDash.set_dashlength                               doc    7L
+TextWithDash.get_dashdirection                            doc    3L
+TextWithDash.set_dashdirection                            doc    9L
+TextWithDash.get_dashrotation                             doc    3L
+TextWithDash.set_dashrotation                             doc    7L
+TextWithDash.get_dashpad                                  doc    3L
+TextWithDash.set_dashpad                                  doc    8L
+TextWithDash.get_dashpush                                 doc    4L
+TextWithDash.set_dashpush                                 doc    8L
+TextWithDash.set_position                                 doc    7L
+TextWithDash.set_x                                        doc    7L
+TextWithDash.set_y                                        doc    7L
+TextWithDash.set_transform                                doc    8L
+TextWithDash.get_figure                                   doc    1L
+TextWithDash.set_figure                                   doc    7L
+OffsetFrom                                                doc    1L
+OffsetFrom.__init__                                       doc    19L
+OffsetFrom.set_unit                                       doc    7L
+OffsetFrom.get_unit                                       doc    1L
+OffsetFrom.__call__                                       doc    14L
+_AnnotationBase._get_xy_transform#if:bbox_name == "figure" lead   1L
+_AnnotationBase._get_xy_transform#if:bbox_name == "figure"/elif:bbox_name == "axes" post   5L
+_AnnotationBase._get_xy_transform#if:xy0 is not None/assign:ref_x, ref_y lead   1L
+_AnnotationBase._get_xy_transform#if:xy0 is not None/if:unit == "points"/assign:dpp lead   1L
+_AnnotationBase._get_ref_xy                               doc    4L
+_AnnotationBase._get_ref_xy#if:isinstance(self.xycoords, tuple)/else post   1L
+_AnnotationBase.set_annotation_clip                       lead   9L
+_AnnotationBase.set_annotation_clip                       doc    9L
+_AnnotationBase.get_annotation_clip                       doc    4L
+_AnnotationBase._get_position_xy                          doc    1L
+_AnnotationBase._check_xy                                 doc    4L
+_AnnotationBase._check_xy#if:b or (b is None and self.xycoords == "data")/if:not self.axes.contains_point(xy_pixel) lead   1L
+_AnnotationBase.draggable                                 doc    13L
+_AnnotationBase.draggable#if:state is None                lead   1L
+Annotation                                                doc    13L
+Annotation.__init__#if:xytext is None and textcoords is not None and textcoords != xycoords lead   1L
+Annotation.__init__#if:textcoords is None                 lead   1L
+Annotation.__init__#if:xytext is None                     lead   1L
+Annotation.__init__#if:arrowprops is not None/if:"arrowstyle" in arrowprops/else/assign:shapekeys lead   1L
+Annotation.__init__#if:arrowprops is not None/if:"arrowstyle" in arrowprops/else/for:key, val in self.arrowprops.items()/if:key not in shapekeys/assign:arrowprops[key] trail  1L
+Annotation.xyann~1                                        doc    5L
+Annotation.anncoords~1                                    doc    1L
+Annotation.update_positions                               doc    1L
+Annotation._update_position_xytext                        doc    3L
+Annotation._update_position_xytext#call:self.set_transform lead   1L
+Annotation._update_position_xytext#if:self.arrowprops is not None/if:"arrowstyle" not in d/assign:shrink lead   2L
+Annotation._update_position_xytext#if:self.arrowprops is not None/if:"arrowstyle" not in d/assign:frac lead   1L
+Annotation._update_position_xytext#if:self.arrowprops is not None/if:"arrowstyle" not in d/assign:stylekw lead   1L
+Annotation._update_position_xytext#if:self.arrowprops is not None/if:"arrowstyle" not in d/assign:xpos lead   3L
+Annotation._update_position_xytext#if:self.arrowprops is not None/assign:relpos lead   3L
+Annotation._update_position_xytext#if:self.arrowprops is not None/call:self.arrow_patch.set_positions lead   5L
+Annotation.draw                                           doc    3L
+Annotation.draw#if:self.arrow_patch is not None           trail  1L
+Annotation.draw#call:Text.draw                            lead   2L
+Annotation.get_window_extent                              doc    12L
+Annotation.get_window_extent#if:not self.get_visible()    lead   2L

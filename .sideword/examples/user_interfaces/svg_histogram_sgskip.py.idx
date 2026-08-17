@@ -1,0 +1,16 @@
+sideword/1  examples/user_interfaces/svg_histogram_sgskip.py  15 records  ~680 tok
+<module>                                             doc     34L
+<module>#call:ET.register_namespace                  lead    3L
+<module>#call:np.random.seed                         lead    1L
+<module>#call:plt.figure                             lead    1L
+hist_patches                                         lead    1L
+<module>#for:i, t in enumerate(leg.get_patches())~1  lead    1L
+<module>#for:i, t in enumerate(leg.get_texts())~1    lead    1L
+f                                                    lead    1L
+<module>#assign:tree, xmlid                          lead    1L
+<module>#for:i, t in enumerate(leg.get_patches())~2  lead~1  1L
+<module>#for:i, t in enumerate(leg.get_patches())~2  lead~2  1L
+<module>#for:i, t in enumerate(leg.get_texts())~2    lead    1L
+script                                               lead    5L
+css                                                  lead    1L
+<module>#call:tree.insert                            lead    1L

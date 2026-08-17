@@ -1,0 +1,7 @@
+sideword/1  examples/recipes/create_subplots.py  6 records  ~270 tok
+<module>                                       doc     9L
+fig                                            lead    1L
+<module>#assign:fig, ((ax1, ax2), (ax3, ax4))  lead~1  5L
+<module>#assign:fig, ((ax1, ax2), (ax3, ax4))  lead~2  1L
+<module>#assign:fig, axs                       lead~1  3L
+<module>#assign:fig, axs                       lead~2  1L

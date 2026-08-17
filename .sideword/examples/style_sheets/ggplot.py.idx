@@ -1,0 +1,7 @@
+sideword/1  examples/style_sheets/ggplot.py  6 records  ~220 tok
+<module>                                                  doc   16L
+<module>#call:np.random.seed                              lead  1L
+<module>#assign:x, y                                      lead  1L
+L                                                         lead  1L
+<module>#assign:x~2                                       lead  1L
+<module>#for:i, color in enumerate(plt.rcParams['axes.prop_cycle']) lead  1L

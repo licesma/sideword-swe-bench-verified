@@ -1,0 +1,10 @@
+sideword/1  examples/user_interfaces/canvasagg.py  9 records  ~430 tok
+<module>                    doc     20L
+canvas                      lead    3L
+ax                          lead    1L
+<module>#call:fig.savefig   lead    2L
+<module>#call:canvas.draw   lead    1L
+X                           lead    1L
+<module>#import:PIL         lead    1L
+<module>#import:matplotlib  lead~1  2L
+<module>#import:matplotlib  lead~2  9L

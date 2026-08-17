@@ -1,11 +1,3 @@
-"""
-==========
-Hatch Demo
-==========
-
-Hatching (pattern filled polygons) is supported currently in the PS,
-PDF, SVG and Agg backends only.
-"""
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse, Polygon
 
@@ -34,15 +26,6 @@ ax3.set_ylim((0, 2.5))
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.patches

@@ -1,0 +1,5 @@
+sideword/1  examples/ticks_and_spines/multiple_yaxis_with_spines.py  4 records  ~270 tok
+<module>                                         doc   14L
+<module>#call:par2.spines["right"].set_position  lead  2L
+<module>#call:make_patch_spines_invisible        lead  3L
+<module>#call:par2.spines["right"].set_visible   lead  1L

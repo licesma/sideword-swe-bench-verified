@@ -1,0 +1,118 @@
+sideword/1  lib/matplotlib/image.py  117 records  ~6460 tok
+<module>                                                  doc     4L
+<module>#import:matplotlib._image~1                       lead    1L
+<module>#import:matplotlib._image~2                       lead    2L
+_interpd_                                                 lead    1L
+_interpd_#key:none                                        trail   1L
+composite_images                                          doc     27L
+_draw_list_compositing_images                             doc     8L
+_draw_list_compositing_images#assign:not_composite        lead    1L
+_draw_list_compositing_images#if:not_composite or not has_images/else/assign:image_group lead    1L
+_rgb_to_rgba                                              doc     4L
+_ImageBase.__init__                                       doc     13L
+_ImageBase.__getstate__#assign:state['_imcache']          lead    1L
+_ImageBase.get_size                                       doc     1L
+_ImageBase.set_alpha                                      doc     7L
+_ImageBase.changed                                        doc     4L
+_ImageBase._make_image                                    doc     28L
+_ImageBase._make_image#if:self.origin == 'upper'/assign:t0 lead    3L
+_ImageBase._make_image#if:t.is_affine and round_to_pixel_border and (out_width_base % 1.0 != 0.0 or out_height_base % 1.0 != 0.0) lead    4L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:inp_dtype lead~1  5L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:inp_dtype lead~2  1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:a_min is np.ma.masked lead    4L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:a_min is np.ma.masked/assign:a_min, a_max lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:inp_dtype.kind == 'f'/if:A.dtype not in (np.float32, np.float16) lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:inp_dtype.kind == 'f'/else/assign:da lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:inp_dtype.kind == 'f'/else/if:da > 1e8/assign:scaled_dtype lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:A_scaled~1 lead    7L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/call:self.norm.autoscale_None lead    5L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:a_min~2 lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/call:_image.resample~1 lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/del:A_scaled lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:A_resampled~2 lead    5L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:isinstance(self.norm, mcolors.NoNorm) lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/if:A.mask.shape == A.shape/assign:mask[:] lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:out_mask~1 lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/del:mask lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/del:mask post    7L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/assign:output lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/else/if:A.shape[2] == 3 lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/else/assign:alpha_channel lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/else/assign:A lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~1/else/assign:output[..., 3] lead    1L
+_ImageBase._make_image#if:not unsampled/assign:output     lead    3L
+_ImageBase._make_image#if:not unsampled/assign:output/arg:output post    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2~2  lead    1L
+_ImageBase._make_image#if:not unsampled/else/assign:subset lead    2L
+_ImageBase.make_image                                     doc     17L
+_ImageBase._draw_unsampled_image                          doc     4L
+_ImageBase._check_unsampled_image                         doc     4L
+_ImageBase.draw#if:not self.get_visible()                 lead    1L
+_ImageBase.draw#if:self.get_array().size == 0             lead    1L
+_ImageBase.draw#assign:gc                                 lead    1L
+_ImageBase.contains                                       doc     3L
+_ImageBase.contains#if:self.axes is not mouseevent.inaxes lead    5L
+_ImageBase.contains#assign:x, y                           lead    4L
+_ImageBase.write_png                                      doc     1L
+_ImageBase.set_data                                       doc     9L
+_ImageBase.set_data#try/else/if:isinstance(A, Image.Image)/assign:A/arg:A trail   1L
+_ImageBase.set_data#if:self._A.ndim == 3/assign:high      lead    4L
+_ImageBase.set_data#if:self._A.ndim == 3/if:self._A.dtype != np.uint8 and np.issubdtype(self._A.dtype, np.integer) lead    1L
+_ImageBase.set_array                                      doc     7L
+_ImageBase.set_array#call:self.set_data                   lead    2L
+_ImageBase.get_interpolation                              doc     8L
+_ImageBase.set_interpolation                              doc     15L
+_ImageBase.can_composite                                  doc     1L
+_ImageBase.set_resample                                   doc     8L
+_ImageBase.get_resample                                   doc     1L
+_ImageBase.set_filternorm                                 doc     9L
+_ImageBase.get_filternorm                                 doc     1L
+_ImageBase.set_filterrad                                  doc     8L
+_ImageBase.get_filterrad                                  doc     1L
+AxesImage.__init__                                        doc     13L
+AxesImage.make_image#assign:trans                         lead    1L
+AxesImage.make_image#assign:x1, x2, y1, y2                lead    1L
+AxesImage._check_unsampled_image                          doc     3L
+AxesImage.set_extent                                      doc     8L
+AxesImage.get_extent                                      doc     1L
+AxesImage.get_cursor_data                                 doc     8L
+AxesImage.get_cursor_data#if:not (0 <= i < arr.shape[0]) or not (0 <= j < arr.shape[1]) lead    1L
+NonUniformImage.__init__                                  doc     5L
+NonUniformImage._check_unsampled_image                    doc     3L
+NonUniformImage.make_image#if:self._A is None             lead    1L
+NonUniformImage.set_data                                  doc     10L
+NonUniformImage.set_interpolation                         doc     6L
+PcolorImage                                               doc     6L
+PcolorImage.__init__                                      doc     8L
+PcolorImage.make_image#if:self._A is None                 lead    1L
+PcolorImage.make_image#assign:width~2                     lead    1L
+PcolorImage.set_data                                      doc     13L
+PcolorImage.set_data#if:x[-1] < x[0]                      lead    1L
+PcolorImage.get_cursor_data#assign:x, y                   lead    1L
+FigureImage.__init__                                      doc     6L
+FigureImage.get_extent                                    doc     1L
+FigureImage.make_image#assign:fac                         lead    1L
+FigureImage.make_image#assign:bbox                        lead    3L
+FigureImage.set_data                                      doc     1L
+BboxImage                                                 doc     1L
+BboxImage.__init__                                        doc     6L
+BboxImage.contains                                        doc     1L
+BboxImage.contains#if:not self.get_visible()              trail   1L
+BboxImage.make_image#assign:width, height                 lead    1L
+imread                                                    doc     31L
+imread#if:format is None/if:isinstance(fname, str)/if:len(parsed.scheme) > 1 lead    1L
+imread#if:ext not in handlers                             trail   1L
+imread#if:isinstance(fname, str)                          lead    3L
+imread#if:isinstance(fname, str)/if:len(parsed.scheme) > 1 lead    1L
+imsave                                                    doc     33L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/assign:fig lead    1L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/assign:sm lead    2L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:format == "png"/else/if:format in ["jpg", "jpeg"]/assign:format trail   1L
+pil_to_array                                              doc     15L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/return lead    1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/elif:pilImage.mode.startswith('I;16')/assign:raw lead    1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/else trail   1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/else/return/arg:pilImage trail   1L
+thumbnail                                                 doc     35L
+thumbnail#assign:dpi                                      lead    1L
+thumbnail#if:preview/import:matplotlib.pyplot             lead    1L

@@ -1,0 +1,26 @@
+sideword/1  examples/text_labels_and_annotations/annotation_demo.py  25 records  ~1400 tok
+<module>                                             doc     11L
+<module>#assign:fig, ax~1                            lead~1  35L
+<module>#assign:fig, ax~1                            lead~2  1L
+<module>#assign:line,~1                              lead    1L
+<module>#call:ax.annotate~4                          lead    1L
+<module>#call:ax.annotate~6                          lead    3L
+<module>#assign:fig, ax~2                            lead    12L
+<module>#call:ax.annotate~7/arg:xy/item:thistheta    trail   1L
+<module>#call:ax.annotate~7/arg:xytext/item:0.05~1   trail   1L
+el                                                   lead    3L
+<module>#call:ax.annotate~8/arg:xy/item:np.pi/2.     trail   1L
+<module>#call:ax.annotate~8/arg:xytext/item:np.pi/3  trail   1L
+<module>#call:ax.annotate~8/arg:clip_on              trail   1L
+<module>#assign:fig, ax~4                            lead    7L
+ann                                                  lead    1L
+<module>#assign:fig, ax~5                            lead    1L
+<module>#call:ax.annotate~19/arg:arrowprops          lead    1L
+<module>#call:ax.annotate~20/arg:arrowprops          lead    1L
+<module>#call:ax.annotate~21/arg:arrowprops          lead    1L
+<module>#assign:fig, (ax1, ax2)                      lead    6L
+<module>#call:ax1.annotate~1                         lead    2L
+an1                                                  lead~1  1L
+an1#arg:ha                                           lead    1L
+an1                                                  lead~2  1L
+text                                                 lead    1L

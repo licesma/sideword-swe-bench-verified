@@ -1,0 +1,6 @@
+sideword/1  examples/shapes_and_collections/arrow_guide.py  5 records  ~680 tok
+<module>                    doc   26L
+<module>#assign:fig, axs~1  lead  12L
+<module>#assign:fig, axs~2  lead  13L
+<module>#assign:fig, axs~3  lead  8L
+<module>#call:plt.show      lead  1L

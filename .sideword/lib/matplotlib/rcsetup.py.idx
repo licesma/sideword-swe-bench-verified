@@ -1,0 +1,211 @@
+sideword/1  lib/matplotlib/rcsetup.py  210 records  ~5480 tok
+<module>                                                  doc    15L
+<module>#import:cycler                                    lead   1L
+interactive_bk                                            lead   2L
+ValidateInStrings.__init__                                doc    1L
+_listify_validator.f#if:isinstance(s, str)/try/except:Exception/if:allow_stringlist/return lead   2L
+_listify_validator.f#if:isinstance(s, str)/elif:isinstance(s, Iterable) and not isinstance(s, Mapping) lead   4L
+_listify_validator.f#if:isinstance(s, str)/elif:isinstance(s, Iterable) and not isinstance(s, Mapping)/return lead   4L
+_listify_validator#try/except:AttributeError              trail  1L
+validate_path_exists                                      doc    1L
+validate_bool                                             doc    1L
+validate_bool_maybe_none                                  doc    1L
+validate_float                                            doc    1L
+validate_float_or_None                                    doc    1L
+validate_float_or_None#if:s is None or s == 'None'        lead   5L
+validate_string_or_None                                   doc    1L
+validate_dpi                                              doc    1L
+validate_int                                              doc    1L
+validate_int_or_None                                      doc    1L
+validate_fonttype                                         doc    4L
+validate_nseq_float.__call__                              doc    1L
+validate_nseq_int.__call__                                doc    1L
+validate_color_or_inherit                                 doc    1L
+validate_color_for_prop_cycle#if:isinstance(s, bytes)     lead   2L
+validate_color                                            doc    1L
+validate_color#assign:colorarg                            lead   1L
+validate_color#if:s.find(',') >= 0/assign:stmp            lead   1L
+validate_string#if:isinstance(s, str)/return              lead   1L
+update_savefig_format#assign:value                        lead   2L
+validate_markevery                                        doc    14L
+validate_markevery#if:isinstance(s, slice)                lead   1L
+validate_markevery#if:isinstance(s, tuple)                lead   1L
+validate_markevery#if:isinstance(s, tuple)/elif:isinstance(s, list) lead   1L
+validate_markevery#if:isinstance(s, tuple)/elif:not isinstance(s, (float, int)) lead   1L
+validate_bbox#if:isinstance(s, str)/elif:s is not None/raise:ValueError lead   1L
+ValidateInterval                                          doc    3L
+validate_hatch                                            doc    6L
+cycler#for:prop, vals in pairs/call:validated.append      lead   2L
+validate_cycler                                           doc    1L
+validate_cycler#if:isinstance(s, str)/try/if:'.__' in s.replace(' ', '') lead   14L
+validate_cycler#if:isinstance(s, Cycler)                  lead   2L
+validate_cycler#assign:checker                            lead   2L
+validate_cycler#assert:len(checker) == len(cycler_inst.keys) lead   2L
+validate_cycler#for:prop in cycler_inst.keys~2            lead   1L
+validate_animation_writer_path#if:not isinstance(p, str)  lead   3L
+validate_animation_writer_path#if:"matplotlib.animation" in modules lead   4L
+_validate_named_linestyle                                 lead   2L
+_validate_linestyle                                       doc    4L
+_validate_linestyle#if:isinstance(ls, (str, bytes, bytearray)) lead   5L
+_validate_linestyle#try                                   lead   2L
+_validate_linestyle#try/except:(ValueError, TypeError)/raise:ValueError lead   2L
+defaultParams                                             lead   1L
+defaultParams#key:datapath/item:None                      trail  1L
+defaultParams#key:datapath/item:None                      post   1L
+defaultParams#key:verbose.level                           lead   1L
+defaultParams#key:lines.linewidth                         lead   1L
+defaultParams#key:lines.linewidth/item:1.5                trail  1L
+defaultParams#key:lines.linestyle/item:'-'                trail  1L
+defaultParams#key:lines.color/item:'C0'                   trail  1L
+defaultParams#key:lines.marker/item:'None'                trail  1L
+defaultParams#key:lines.markerfacecolor/item:'auto'       trail  1L
+defaultParams#key:lines.markeredgecolor/item:'auto'       trail  1L
+defaultParams#key:lines.markersize/item:6                 trail  1L
+defaultParams#key:lines.antialiased/item:True             trail  1L
+defaultParams#key:markers.fillstyle                       lead   1L
+defaultParams#key:patch.linewidth                         lead   1L
+defaultParams#key:patch.linewidth/item:1.0                trail  1L
+defaultParams#key:patch.facecolor/item:'C0'               trail  1L
+defaultParams#key:patch.antialiased/item:True             trail  1L
+defaultParams#key:hatch.color                             lead   1L
+defaultParams#key:hist.bins                               lead   1L
+defaultParams#key:boxplot.notch                           lead   1L
+defaultParams#key:font.family                             lead   1L
+defaultParams#key:font.family/item:['sans-serif']/item:'sans-serif' trail  1L
+defaultParams#key:font.size/item:10                       trail  1L
+defaultParams#key:text.color                              lead   1L
+defaultParams#key:image.aspect/item:'equal'               trail  1L
+defaultParams#key:image.cmap/item:'viridis'               trail  1L
+defaultParams#key:image.lut/item:256                      trail  1L
+defaultParams#key:image.composite_image                   lead   2L
+defaultParams#key:contour.negative_linestyle              lead   1L
+defaultParams#key:errorbar.capsize                        lead   1L
+defaultParams#key:axes.axisbelow                          lead   1L
+defaultParams#key:axes.facecolor/item:'white'             trail  1L
+defaultParams#key:axes.edgecolor/item:'black'             trail  1L
+defaultParams#key:axes.linewidth/item:0.8                 trail  1L
+defaultParams#key:axes.spines.left/item:True              trail  1L
+defaultParams#key:axes.spines.right/item:True             trail  1L
+defaultParams#key:axes.spines.bottom/item:True            trail  1L
+defaultParams#key:axes.spines.top/item:True               trail  1L
+defaultParams#key:axes.titlesize/item:'large'             trail  1L
+defaultParams#key:axes.titlesize/item:'large'             post   1L
+defaultParams#key:axes.titleweight/item:'normal'          trail  1L
+defaultParams#key:axes.titlepad/item:6.0                  trail  1L
+defaultParams#key:axes.grid/item:False                    trail  1L
+defaultParams#key:axes.grid.which/item:'major'            trail  1L
+defaultParams#key:axes.grid.which/item:'major'            post   3L
+defaultParams#key:axes.grid.axis/item:'both'              trail  1L
+defaultParams#key:axes.grid.axis/item:'both'              post   1L
+defaultParams#key:axes.labelsize/item:'medium'            trail  1L
+defaultParams#key:axes.labelsize/item:'medium'            post   1L
+defaultParams#key:axes.labelpad/item:4.0                  trail  1L
+defaultParams#key:axes.labelweight/item:'normal'          trail  1L
+defaultParams#key:axes.labelcolor/item:'black'            trail  1L
+defaultParams#key:axes.formatter.limits/item:[-7, 7]/item:-7 post   3L
+defaultParams#key:axes.formatter.use_locale/item:False    post   1L
+defaultParams#key:axes.formatter.min_exponent/item:0      trail  1L
+defaultParams#key:axes.prop_cycle                         lead   3L
+defaultParams#key:axes.autolimit_mode                     lead   2L
+defaultParams#key:axes.xmargin/item:ValidateInterval(0, 1, closedmin=True, closedmax=True)/arg:closedmax trail  1L
+defaultParams#key:axes.ymargin/item:ValidateInterval(0, 1, closedmin=True, closedmax=True)/arg:closedmax trail  1L
+defaultParams#key:polaraxes.grid/item:True                trail  1L
+defaultParams#key:polaraxes.grid/item:True                post   1L
+defaultParams#key:axes3d.grid/item:True                   trail  1L
+defaultParams#key:scatter.marker                          lead   1L
+defaultParams#key:date.autoformatter.year                 lead   1L
+defaultParams#key:legend.fancybox                         lead   1L
+defaultParams#key:legend.numpoints                        lead   1L
+defaultParams#key:legend.scatterpoints                    lead   1L
+defaultParams#key:legend.title_fontsize/item:None         post   1L
+defaultParams#key:legend.shadow/item:False                post   1L
+defaultParams#key:legend.frameon/item:True                post   1L
+defaultParams#key:legend.borderpad                        lead   1L
+defaultParams#key:legend.borderpad/item:0.4               trail  1L
+defaultParams#key:legend.labelspacing                     lead   1L
+defaultParams#key:legend.handlelength                     lead   1L
+defaultParams#key:legend.handleheight                     lead   1L
+defaultParams#key:legend.handletextpad                    lead   1L
+defaultParams#key:legend.borderaxespad                    lead   1L
+defaultParams#key:legend.columnspacing                    lead   1L
+defaultParams#key:xtick.top                               lead   1L
+defaultParams#key:xtick.top/item:False                    trail  1L
+defaultParams#key:xtick.bottom/item:True                  trail  1L
+defaultParams#key:xtick.labeltop/item:False               trail  1L
+defaultParams#key:xtick.labelbottom/item:True             trail  1L
+defaultParams#key:xtick.major.size/item:3.5               trail  1L
+defaultParams#key:xtick.minor.size/item:2                 trail  1L
+defaultParams#key:xtick.major.width/item:0.8              trail  1L
+defaultParams#key:xtick.minor.width/item:0.6              trail  1L
+defaultParams#key:xtick.major.pad/item:3.5                trail  1L
+defaultParams#key:xtick.minor.pad/item:3.4                trail  1L
+defaultParams#key:xtick.color/item:'black'                trail  1L
+defaultParams#key:xtick.minor.visible/item:False          trail  1L
+defaultParams#key:xtick.minor.top/item:True               trail  1L
+defaultParams#key:xtick.minor.bottom/item:True            trail  1L
+defaultParams#key:xtick.major.top/item:True               trail  1L
+defaultParams#key:xtick.major.bottom/item:True            trail  1L
+defaultParams#key:xtick.labelsize                         lead   1L
+defaultParams#key:xtick.direction/item:'out'              trail  1L
+defaultParams#key:ytick.left/item:True                    trail  1L
+defaultParams#key:ytick.right/item:False                  trail  1L
+defaultParams#key:ytick.labelleft/item:True               trail  1L
+defaultParams#key:ytick.labelright/item:False             trail  1L
+defaultParams#key:ytick.major.size/item:3.5               trail  1L
+defaultParams#key:ytick.minor.size/item:2                 trail  1L
+defaultParams#key:ytick.major.width/item:0.8              trail  1L
+defaultParams#key:ytick.minor.width/item:0.6              trail  1L
+defaultParams#key:ytick.major.pad/item:3.5                trail  1L
+defaultParams#key:ytick.minor.pad/item:3.4                trail  1L
+defaultParams#key:ytick.color/item:'black'                trail  1L
+defaultParams#key:ytick.minor.visible/item:False          trail  1L
+defaultParams#key:ytick.minor.left/item:True              trail  1L
+defaultParams#key:ytick.minor.right/item:True             trail  1L
+defaultParams#key:ytick.major.left/item:True              trail  1L
+defaultParams#key:ytick.major.right/item:True             trail  1L
+defaultParams#key:ytick.labelsize                         lead   1L
+defaultParams#key:ytick.direction/item:'out'              trail  1L
+defaultParams#key:grid.color/item:'#b0b0b0'               trail  1L
+defaultParams#key:grid.linestyle/item:'-'                 trail  1L
+defaultParams#key:grid.linewidth/item:0.8                 trail  1L
+defaultParams#key:figure.titlesize                        lead   2L
+defaultParams#key:figure.figsize                          lead   1L
+defaultParams#key:figure.dpi/item:100                     trail  1L
+defaultParams#key:figure.constrained_layout.use           lead   1L
+defaultParams#key:figure.constrained_layout.hspace        lead   3L
+defaultParams#key:figure.constrained_layout.h_pad         lead   1L
+defaultParams#key:savefig.dpi                             lead   1L
+defaultParams#key:savefig.dpi/item:'figure'               trail  1L
+defaultParams#key:savefig.format                          lead   1L
+defaultParams#key:savefig.bbox                            lead   1L
+defaultParams#key:savefig.directory                       lead   1L
+defaultParams#key:tk.window_focus                         lead   1L
+defaultParams#key:ps.papersize                            lead   1L
+defaultParams#key:ps.usedistiller                         lead   1L
+defaultParams#key:ps.distiller.res/item:6000              trail  1L
+defaultParams#key:ps.fonttype/item:3                      trail  1L
+defaultParams#key:pdf.compression                         lead   1L
+defaultParams#key:pdf.inheritcolor                        lead   1L
+defaultParams#key:pdf.use14corefonts                      lead   1L
+defaultParams#key:pdf.fonttype/item:3                     trail  1L
+defaultParams#key:pgf.debug/item:False                    trail  1L
+defaultParams#key:pgf.texsystem                           lead   1L
+defaultParams#key:pgf.rcfonts                             lead   1L
+defaultParams#key:pgf.preamble                            lead   1L
+defaultParams#key:svg.image_inline                        lead   1L
+defaultParams#key:svg.fonttype                            lead   1L
+defaultParams#key:docstring.hardcopy                      lead   1L
+defaultParams#key:agg.path.chunksize/item:0               trail  1L
+defaultParams#key:keymap.fullscreen                       lead   1L
+defaultParams#key:examples.directory                      lead   1L
+defaultParams#key:animation.html                          lead   1L
+defaultParams#key:animation.embed_limit                   lead   2L
+defaultParams#key:animation.frame_format                  lead   1L
+defaultParams#key:animation.html_args                     lead   1L
+defaultParams#key:animation.ffmpeg_path                   lead   1L
+defaultParams#key:animation.ffmpeg_args                   lead   1L
+defaultParams#key:animation.avconv_path                   lead   1L
+defaultParams#key:animation.avconv_args                   lead   1L
+defaultParams#key:animation.avconv_args/item:[]           post   1L
+defaultParams#key:animation.convert_path/item:'convert'   post   1L
+defaultParams#key:_internal.classic_mode                  lead   4L

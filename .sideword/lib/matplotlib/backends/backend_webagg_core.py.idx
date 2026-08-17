@@ -1,0 +1,35 @@
+sideword/1  lib/matplotlib/backends/backend_webagg_core.py  34 records  ~1360 tok
+<module>                                                  doc    3L
+<module>                                                  lead   8L
+_SHIFT_LUT                                                lead   1L
+_handle_key                                               doc    1L
+_handle_key#if:65 <= code <= 90                           lead   1L
+_handle_key#if:65 <= code <= 90/elif:48 <= code <= 57     lead   1L
+_handle_key#if:65 <= code <= 90/elif:112 <= code <= 123   lead   1L
+_handle_key#if:65 <= code <= 90/elif:96 <= code <= 105    lead   1L
+_handle_key#if:65 <= code <= 90/elif:code in _SHIFT_LUT and 'shift+' in key lead   1L
+FigureCanvasWebAggCore._png_is_old                        lead   2L
+FigureCanvasWebAggCore._force_full                        lead   2L
+FigureCanvasWebAggCore._current_image_mode                lead   4L
+FigureCanvasWebAggCore._dpi_ratio                         lead   2L
+FigureCanvasWebAggCore.show#import:matplotlib.pyplot      lead   1L
+FigureCanvasWebAggCore.draw#try/finally/call:self.manager.refresh_all trail  1L
+FigureCanvasWebAggCore.set_image_mode                     doc    8L
+FigureCanvasWebAggCore.get_diff_image#if:self._png_is_old/assign:buff~1 lead   3L
+FigureCanvasWebAggCore.get_diff_image#if:self._png_is_old/assign:pixels lead   2L
+FigureCanvasWebAggCore.get_diff_image#if:self._png_is_old/assign:buff~2 lead   2L
+FigureCanvasWebAggCore.get_diff_image#if:self._png_is_old/assign:self._renderer, self._last_renderer lead   1L
+FigureCanvasWebAggCore.get_renderer#assign:_, _, w, h     lead   3L
+FigureCanvasWebAggCore.handle_ack#pass                    lead   6L
+FigureCanvasWebAggCore._handle_mouse#assign:button        lead   2L
+FigureCanvasWebAggCore._handle_mouse#if:button == 2       lead   5L
+FigureCanvasWebAggCore.handle_toolbar_button#call:getattr(self.toolbar, event['name']) lead   1L
+FigureCanvasWebAggCore.handle_resize#call:fig.set_size_inches lead   1L
+FigureCanvasWebAggCore.handle_resize#assign:self._png_is_old lead   3L
+FigureCanvasWebAggCore.handle_send_image_mode#call:self.send_event lead   1L
+FigureCanvasWebAggCore.handle_set_dpi_ratio#if:dpi_ratio != self._dpi_ratio/if:not hasattr(self.figure, '_original_dpi') lead   1L
+NavigationToolbar2WebAgg.toolitems                        lead   1L
+NavigationToolbar2WebAgg.save_figure                      doc    1L
+FigureManagerWebAgg.add_web_socket                        lead   1L
+FigureManagerWebAgg.get_javascript#for:filetype, ext in sorted(FigureCanvasWebAggCore. get_supported_filetypes_grouped(). items())/if:not ext[0] == 'pgf' trail  1L
+TimerTornado._timer_set_interval#if:self._timer is not None lead   1L

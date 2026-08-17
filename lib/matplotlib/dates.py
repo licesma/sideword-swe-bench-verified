@@ -1,140 +1,3 @@
-"""
-Matplotlib provides sophisticated date plotting capabilities, standing on the
-shoulders of python :mod:`datetime` and the add-on module :mod:`dateutil`.
-
-
-.. _date-format:
-
-Matplotlib date format
-----------------------
-Matplotlib represents dates using floating point numbers specifying the number
-of days since 0001-01-01 UTC, plus 1.  For example, 0001-01-01, 06:00 is 1.25,
-not 0.25. Values < 1, i.e. dates before 0001-01-01 UTC are not supported.
-
-There are a number of helper functions to convert between :mod:`datetime`
-objects and Matplotlib dates:
-
-.. currentmodule:: matplotlib.dates
-
-.. autosummary::
-   :nosignatures:
-
-   datestr2num
-   date2num
-   num2date
-   num2timedelta
-   epoch2num
-   num2epoch
-   mx2num
-   drange
-
-.. note::
-
-   Like Python's datetime, mpl uses the Gregorian calendar for all
-   conversions between dates and floating point numbers. This practice
-   is not universal, and calendar differences can cause confusing
-   differences between what Python and mpl give as the number of days
-   since 0001-01-01 and what other software and databases yield.  For
-   example, the US Naval Observatory uses a calendar that switches
-   from Julian to Gregorian in October, 1582.  Hence, using their
-   calculator, the number of days between 0001-01-01 and 2006-04-01 is
-   732403, whereas using the Gregorian calendar via the datetime
-   module we find::
-
-     In [1]: date(2006, 4, 1).toordinal() - date(1, 1, 1).toordinal()
-     Out[1]: 732401
-
-All the Matplotlib date converters, tickers and formatters are timezone aware.
-If no explicit timezone is provided, the rcParam ``timezone`` is assumed.  If
-you want to use a custom time zone, pass a :class:`datetime.tzinfo` instance
-with the tz keyword argument to :func:`num2date`, :func:`.plot_date`, and any
-custom date tickers or locators you create.
-
-A wide range of specific and general purpose date tick locators and
-formatters are provided in this module.  See
-:mod:`matplotlib.ticker` for general information on tick locators
-and formatters.  These are described below.
-
-The dateutil_ module provides additional code to handle date ticking, making it
-easy to place ticks on any kinds of dates.  See examples below.
-
-.. _dateutil: https://dateutil.readthedocs.io
-
-Date tickers
-------------
-
-Most of the date tickers can locate single or multiple values.  For
-example::
-
-    # import constants for the days of the week
-    from matplotlib.dates import MO, TU, WE, TH, FR, SA, SU
-
-    # tick on mondays every week
-    loc = WeekdayLocator(byweekday=MO, tz=tz)
-
-    # tick on mondays and saturdays
-    loc = WeekdayLocator(byweekday=(MO, SA))
-
-In addition, most of the constructors take an interval argument::
-
-    # tick on mondays every second week
-    loc = WeekdayLocator(byweekday=MO, interval=2)
-
-The rrule locator allows completely general date ticking::
-
-    # tick every 5th easter
-    rule = rrulewrapper(YEARLY, byeaster=1, interval=5)
-    loc = RRuleLocator(rule)
-
-Here are all the date tickers:
-
-    * :class:`MicrosecondLocator`: locate microseconds
-
-    * :class:`SecondLocator`: locate seconds
-
-    * :class:`MinuteLocator`: locate minutes
-
-    * :class:`HourLocator`: locate hours
-
-    * :class:`DayLocator`: locate specified days of the month
-
-    * :class:`WeekdayLocator`: Locate days of the week, e.g., MO, TU
-
-    * :class:`MonthLocator`: locate months, e.g., 7 for july
-
-    * :class:`YearLocator`: locate years that are multiples of base
-
-    * :class:`RRuleLocator`: locate using a `matplotlib.dates.rrulewrapper`.
-      `.rrulewrapper` is a simple wrapper around dateutil_'s `dateutil.rrule`
-      which allow almost arbitrary date tick specifications.  See :doc:`rrule
-      example </gallery/ticks_and_spines/date_demo_rrule>`.
-
-    * :class:`AutoDateLocator`: On autoscale, this class picks the best
-      :class:`DateLocator` (e.g., :class:`RRuleLocator`)
-      to set the view limits and the tick
-      locations.  If called with ``interval_multiples=True`` it will
-      make ticks line up with sensible multiples of the tick intervals.  E.g.
-      if the interval is 4 hours, it will pick hours 0, 4, 8, etc as ticks.
-      This behaviour is not guaranteed by default.
-
-Date formatters
----------------
-
-Here all all the date formatters:
-
-    * :class:`AutoDateFormatter`: attempts to figure out the best format
-      to use.  This is most useful when used with the :class:`AutoDateLocator`.
-
-    * :class:`ConciseDateFormatter`: also attempts to figure out the best
-      format to use, and to make the format as compact as possible while
-      still having complete date information.  This is most useful when used
-      with the :class:`AutoDateLocator`.
-
-    * :class:`DateFormatter`: use :func:`strftime` format strings
-
-    * :class:`IndexDateFormatter`: date plots with implicit *x*
-      indexing.
-"""
 
 import datetime
 import functools
@@ -176,7 +39,6 @@ UTC = datetime.timezone.utc
 
 
 def _get_rc_timezone():
-    """Retrieve the preferred timezone from the rcParams dictionary."""
     s = matplotlib.rcParams['timezone']
     if s == 'UTC':
         return UTC
@@ -187,7 +49,7 @@ def _get_rc_timezone():
 Time-related constants.
 """
 EPOCH_OFFSET = float(datetime.datetime(1970, 1, 1).toordinal())
-JULIAN_OFFSET = 1721424.5                         # Julian date at 0001-01-01
+JULIAN_OFFSET = 1721424.5
 MICROSECONDLY = SECONDLY + 1
 HOURS_PER_DAY = 24.
 MIN_PER_HOUR = 60.
@@ -212,12 +74,6 @@ WEEKDAYS = (MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY)
 
 
 def _to_ordinalf(dt):
-    """
-    Convert :mod:`datetime` or :mod:`date` to the Gregorian date as UTC float
-    days, preserving hours, minutes, seconds and microseconds.  Return value
-    is a :func:`float`.
-    """
-    # Convert to UTC
     tzi = getattr(dt, 'tzinfo', None)
     if tzi is not None:
         dt = dt.astimezone(UTC)
@@ -225,35 +81,22 @@ def _to_ordinalf(dt):
 
     base = float(dt.toordinal())
 
-    # If it's sufficiently datetime-like, it will have a `date()` method
     cdate = getattr(dt, 'date', lambda: None)()
     if cdate is not None:
-        # Get a datetime object at midnight UTC
         midnight_time = datetime.time(0, tzinfo=tzi)
 
         rdt = datetime.datetime.combine(cdate, midnight_time)
 
-        # Append the seconds as a fraction of a day
         base += (dt - rdt).total_seconds() / SEC_PER_DAY
 
     return base
 
 
-# a version of _to_ordinalf that can operate on numpy arrays
 _to_ordinalf_np_vectorized = np.vectorize(_to_ordinalf)
 
 
 def _dt64_to_ordinalf(d):
-    """
-    Convert `numpy.datetime64` or an ndarray of those types to Gregorian
-    date as UTC float.  Roundoff is via float64 precision.  Practically:
-    microseconds for dates between 290301 BC, 294241 AD, milliseconds for
-    larger dates (see `numpy.datetime64`).  Nanoseconds aren't possible
-    because we do times compared to ``0001-01-01T00:00:00`` (plus one day).
-    """
 
-    # the "extra" ensures that we at least allow the dynamic range out to
-    # seconds.  That should get out to +/-2e11 years.
     extra = (d - d.astype('datetime64[s]')).astype('timedelta64[ns]')
     t0 = np.datetime64('0001-01-01T00:00:00', 's')
     dt = (d.astype('datetime64[s]') - t0).astype(np.float64)
@@ -271,15 +114,6 @@ def _dt64_to_ordinalf(d):
 
 
 def _from_ordinalf(x, tz=None):
-    """
-    Convert Gregorian float of the date, preserving hours, minutes,
-    seconds and microseconds.  Return value is a `.datetime`.
-
-    The input date *x* is a float in ordinal days at UTC, and the output will
-    be the specified `.datetime` object corresponding to that time in
-    timezone *tz*, or if *tz* is ``None``, in the timezone specified in
-    :rc:`timezone`.
-    """
     if tz is None:
         tz = _get_rc_timezone()
 
@@ -291,90 +125,46 @@ def _from_ordinalf(x, tz=None):
                          'expects datetime objects.'.format(ix))
     dt = datetime.datetime.fromordinal(ix).replace(tzinfo=UTC)
 
-    # Since the input date `x` float is unable to preserve microsecond
-    # precision of time representation in non-antique years, the
-    # resulting datetime is rounded to the nearest multiple of
-    # `musec_prec`. A value of 20 is appropriate for current dates.
     musec_prec = 20
     remainder_musec = int(round(remainder * MUSECONDS_PER_DAY / musec_prec)
                           * musec_prec)
 
-    # For people trying to plot with full microsecond precision, enable
-    # an early-year workaround
     if x < 30 * 365:
         remainder_musec = int(round(remainder * MUSECONDS_PER_DAY))
 
-    # add hours, minutes, seconds, microseconds
     dt += datetime.timedelta(microseconds=remainder_musec)
     return dt.astimezone(tz)
 
 
-# a version of _from_ordinalf that can operate on numpy arrays
 _from_ordinalf_np_vectorized = np.vectorize(_from_ordinalf)
 
 
 @cbook.deprecated(
     "3.1", alternative="time.strptime or dateutil.parser.parse or datestr2num")
 class strpdate2num(object):
-    """
-    Use this class to parse date strings to matplotlib datenums when
-    you know the date format string of the date you are parsing.
-    """
     def __init__(self, fmt):
-        """ fmt: any valid strptime format is supported """
         self.fmt = fmt
 
     def __call__(self, s):
-        """s : string to be converted
-           return value: a date2num float
-        """
         return date2num(datetime.datetime(*time.strptime(s, self.fmt)[:6]))
 
 
 @cbook.deprecated(
     "3.1", alternative="time.strptime or dateutil.parser.parse or datestr2num")
 class bytespdate2num(strpdate2num):
-    """
-    Use this class to parse date strings to matplotlib datenums when
-    you know the date format string of the date you are parsing.  See
-    :doc:`/gallery/misc/load_converter.py`.
-    """
     def __init__(self, fmt, encoding='utf-8'):
-        """
-        Args:
-            fmt: any valid strptime format is supported
-            encoding: encoding to use on byte input (default: 'utf-8')
-        """
         super().__init__(fmt)
         self.encoding = encoding
 
     def __call__(self, b):
-        """
-        Args:
-            b: byte input to be converted
-        Returns:
-            A date2num float
-        """
         s = b.decode(self.encoding)
         return super().__call__(s)
 
 
-# a version of dateutil.parser.parse that can operate on numpy arrays
 _dateutil_parser_parse_np_vectorized = np.vectorize(dateutil.parser.parse)
 
 
 def datestr2num(d, default=None):
-    """
-    Convert a date string to a datenum using :func:`dateutil.parser.parse`.
-
-    Parameters
-    ----------
-    d : string or sequence of strings
-        The dates to convert.
-
-    default : datetime instance, optional
-        The default date to use when fields are missing in *d*.
-    """
     if isinstance(d, str):
         dt = dateutil.parser.parse(d, default=default)
         return date2num(dt)
@@ -388,27 +178,7 @@ def datestr2num(d, default=None):
 
 
 def date2num(d):
-    """
-    Convert datetime objects to Matplotlib dates.
-
-    Parameters
-    ----------
-    d : `datetime.datetime` or `numpy.datetime64` or sequences of these
-
-    Returns
-    -------
-    float or sequence of floats
-        Number of days (fraction part represents hours, minutes, seconds, ms)
-        since 0001-01-01 00:00:00 UTC, plus one.
-
-    Notes
-    -----
-    The addition of one here is a historical artifact. Also, note that the
-    Gregorian calendar is assumed; this is not universal practice.
-    For details see the module docstring.
-    """
     if hasattr(d, "values"):
-        # this unpacks pandas series or dataframes...
         d = d.values
     if not np.iterable(d):
         if (isinstance(d, np.datetime64) or
@@ -427,69 +197,18 @@ def date2num(d):
 
 
 def julian2num(j):
-    """
-    Convert a Julian date (or sequence) to a Matplotlib date (or sequence).
-
-    Parameters
-    ----------
-    j : float or sequence of floats
-        Julian date(s)
-
-    Returns
-    -------
-    float or sequence of floats
-        Matplotlib date(s)
-    """
     if np.iterable(j):
         j = np.asarray(j)
     return j - JULIAN_OFFSET
 
 
 def num2julian(n):
-    """
-    Convert a Matplotlib date (or sequence) to a Julian date (or sequence).
-
-    Parameters
-    ----------
-    n : float or sequence of floats
-        Matplotlib date(s)
-
-    Returns
-    -------
-    float or sequence of floats
-        Julian date(s)
-    """
     if np.iterable(n):
         n = np.asarray(n)
     return n + JULIAN_OFFSET
 
 
 def num2date(x, tz=None):
-    """
-    Convert Matplotlib dates to `~datetime.datetime` objects.
-
-    Parameters
-    ----------
-    x : float or sequence of floats
-        Number of days (fraction part represents hours, minutes, seconds)
-        since 0001-01-01 00:00:00 UTC, plus one.
-    tz : string, optional
-        Timezone of *x* (defaults to rcparams ``timezone``).
-
-    Returns
-    -------
-    `~datetime.datetime` or sequence of `~datetime.datetime`
-        Dates are returned in timezone *tz*.
-
-        If *x* is a sequence, a sequence of :class:`datetime` objects will
-        be returned.
-
-    Notes
-    -----
-    The addition of one here is a historical artifact. Also, note that the
-    Gregorian calendar is assumed; this is not universal practice.
-    For details, see the module docstring.
-    """
     if tz is None:
         tz = _get_rc_timezone()
     if not np.iterable(x):
@@ -509,22 +228,6 @@ _ordinalf_to_timedelta_np_vectorized = np.vectorize(_ordinalf_to_timedelta)
 
 
 def num2timedelta(x):
-    """
-    Convert number of days to a `~datetime.timedelta` object.
-
-    If *x* is a sequence, a sequence of `~datetime.timedelta` objects will
-    be returned.
-
-    Parameters
-    ----------
-    x : float, sequence of floats
-        Number of days. The fraction part represents hours, minutes, seconds.
-
-    Returns
-    -------
-    `datetime.timedelta` or list[`datetime.timedelta`]
-
-    """
     if not np.iterable(x):
         return _ordinalf_to_timedelta(x)
     else:
@@ -535,62 +238,28 @@ def num2timedelta(x):
 
 
 def drange(dstart, dend, delta):
-    """
-    Return a sequence of equally spaced Matplotlib dates.
-
-    The dates start at *dstart* and reach up to, but not including *dend*.
-    They are spaced by *delta*.
-
-    Parameters
-    ----------
-    dstart, dend : `~datetime.datetime`
-        The date limits.
-    delta : `datetime.timedelta`
-        Spacing of the dates.
-
-    Returns
-    -------
-    drange : `numpy.array`
-        A list floats representing Matplotlib dates.
-
-    """
     f1 = date2num(dstart)
     f2 = date2num(dend)
     step = delta.total_seconds() / SEC_PER_DAY
 
-    # calculate the difference between dend and dstart in times of delta
     num = int(np.ceil((f2 - f1) / step))
 
-    # calculate end of the interval which will be generated
     dinterval_end = dstart + num * delta
 
-    # ensure, that an half open interval will be generated [dstart, dend)
     if dinterval_end >= dend:
-        # if the endpoint is greater than dend, just subtract one delta
         dinterval_end -= delta
         num -= 1
 
-    f2 = date2num(dinterval_end)  # new float-endpoint
+    f2 = date2num(dinterval_end)
     return np.linspace(f1, f2, num + 1)
 
-## date tickers and formatters ###
 
 
 class DateFormatter(ticker.Formatter):
-    """
-    Format a tick (in seconds since the epoch) with a `strftime` format string.
-    """
 
     illegal_s = re.compile(r"((^|[^%])(%%)*%s)")
 
     def __init__(self, fmt, tz=None):
-        """
-        Parameters
-        ----------
-        fmt : str
-            `strftime` format string
-        tz : `tzinfo`
-        """
         if tz is None:
             tz = _get_rc_timezone()
         self.fmt = fmt
@@ -609,15 +278,6 @@ class DateFormatter(ticker.Formatter):
 
     @cbook.deprecated("3.0")
     def _replace_common_substr(self, s1, s2, sub1, sub2, replacement):
-        """Helper function for replacing substrings sub1 and sub2
-        located at the same indexes in strings s1 and s2 respectively,
-        with the string replacement.  It is expected that sub1 and sub2
-        have the same length.  Returns the pair s1, s2 after the
-        substitutions.
-        """
-        # Find common indexes of substrings sub1 in s1 and sub2 in s2
-        # and make substitutions inplace. Because this is inplace,
-        # it is okay if len(replacement) != len(sub1), len(sub2).
         i = 0
         while True:
             j = s1.find(sub1, i)
@@ -635,52 +295,23 @@ class DateFormatter(ticker.Formatter):
 
     @cbook.deprecated("3.0")
     def strftime_pre_1900(self, dt, fmt=None):
-        """Call time.strftime for years before 1900 by rolling
-        forward a multiple of 28 years.
-
-        *fmt* is a :func:`strftime` format string.
-
-        Dalke: I hope I did this math right.  Every 28 years the
-        calendar repeats, except through century leap years excepting
-        the 400 year leap years.  But only if you're using the Gregorian
-        calendar.
-        """
         if fmt is None:
             fmt = self.fmt
 
-        # Since python's time module's strftime implementation does not
-        # support %f microsecond (but the datetime module does), use a
-        # regular expression substitution to replace instances of %f.
-        # Note that this can be useful since python's floating-point
-        # precision representation for datetime causes precision to be
-        # more accurate closer to year 0 (around the year 2000, precision
-        # can be at 10s of microseconds).
         fmt = re.sub(r'((^|[^%])(%%)*)%f',
                      r'\g<1>{0:06d}'.format(dt.microsecond), fmt)
 
         year = dt.year
-        # For every non-leap year century, advance by
-        # 6 years to get into the 28-year repeat cycle
         delta = 2000 - year
         off = 6 * (delta // 100 + delta // 400)
         year = year + off
 
-        # Move to between the years 1973 and 2000
         year1 = year + ((2000 - year) // 28) * 28
         year2 = year1 + 28
         timetuple = dt.timetuple()
-        # Generate timestamp string for year and year+28
         s1 = time.strftime(fmt, (year1,) + timetuple[1:])
         s2 = time.strftime(fmt, (year2,) + timetuple[1:])
 
-        # Replace instances of respective years (both 2-digit and 4-digit)
-        # that are located at the same indexes of s1, s2 with dt's year.
-        # Note that C++'s strftime implementation does not use padded
-        # zeros or padded whitespace for %y or %Y for years before 100, but
-        # uses padded zeros for %x. (For example, try the runnable examples
-        # with .tm_year in the interval [-1900, -1800] on
-        # http://en.cppreference.com/w/c/chrono/strftime.) For ease of
-        # implementation, we always use padded zeros for %y, %Y, and %x.
         s1, s2 = self._replace_common_substr(s1, s2,
                                              "{0:04d}".format(year1),
                                              "{0:04d}".format(year2),
@@ -693,38 +324,18 @@ class DateFormatter(ticker.Formatter):
 
     @cbook.deprecated("3.0")
     def strftime(self, dt, fmt=None):
-        """
-        Refer to documentation for :meth:`datetime.datetime.strftime`
-
-        *fmt* is a :meth:`datetime.datetime.strftime` format string.
-
-        Warning: For years before 1900, depending upon the current
-        locale it is possible that the year displayed with %x might
-        be incorrect. For years before 100, %y and %Y will yield
-        zero-padded strings.
-        """
         if fmt is None:
             fmt = self.fmt
         fmt = self.illegal_s.sub(r"\1", fmt)
         fmt = fmt.replace("%s", "s")
         if dt.year >= 1900:
-            # Note: in python 3.3 this is okay for years >= 1000,
-            # refer to http://bugs.python.org/issue1777412
             return cbook.unicode_safe(dt.strftime(fmt))
 
         return self.strftime_pre_1900(dt, fmt)
 
 
 class IndexDateFormatter(ticker.Formatter):
-    """
-    Use with :class:`~matplotlib.ticker.IndexLocator` to cycle format
-    strings by index.
-    """
     def __init__(self, t, fmt, tz=None):
-        """
-        *t* is a sequence of dates (floating point days).  *fmt* is a
-        :func:`strftime` format string.
-        """
         if tz is None:
             tz = _get_rc_timezone()
         self.t = t
@@ -732,7 +343,6 @@ class IndexDateFormatter(ticker.Formatter):
         self.tz = tz
 
     def __call__(self, x, pos=0):
-        'Return the label for time *x* at position *pos*'
         ind = int(np.round(x))
         if ind >= len(self.t) or ind <= 0:
             return ''
@@ -811,43 +421,30 @@ class ConciseDateFormatter(ticker.Formatter):
 
     def __init__(self, locator, tz=None, formats=None, offset_formats=None,
                  zero_formats=None, show_offset=True):
-        """
-        Autoformat the date labels.  The default format is used to form an
-        initial string, and then redundant elements are removed.
-        """
         self._locator = locator
         self._tz = tz
         self.defaultfmt = '%Y'
-        # there are 6 levels with each level getting a specific format
-        # 0: mostly years,  1: months,  2: days,
-        # 3: hours, 4: minutes, 5: seconds
         if formats:
             if len(formats) != 6:
                 raise ValueError('formats argument must be a list of '
                                  '6 format strings (or None)')
             self.formats = formats
         else:
-            self.formats = ['%Y',  # ticks are mostly years
-                            '%b',          # ticks are mostly months
-                            '%d',          # ticks are mostly days
-                            '%H:%M',       # hrs
-                            '%H:%M',       # min
-                            '%S.%f',       # secs
+            self.formats = ['%Y',
+                            '%b',
+                            '%d',
+                            '%H:%M',
+                            '%H:%M',
+                            '%S.%f',
                             ]
-        # fmt for zeros ticks at this level.  These are
-        # ticks that should be labeled w/ info the level above.
-        # like 1 Jan can just be labled "Jan".  02:02:00 can
-        # just be labeled 02:02.
         if zero_formats:
             if len(formats) != 6:
                 raise ValueError('zero_formats argument must be a list of '
                                  '6 format strings (or None)')
             self.zero_formats = zero_formats
         elif formats:
-            # use the users formats for the zero tick formats
             self.zero_formats = [''] + self.formats[:-1]
         else:
-            # make the defaults a bit nicer:
             self.zero_formats = [''] + self.formats[:-1]
             self.zero_formats[3] = '%b-%d'
 
@@ -874,28 +471,14 @@ class ConciseDateFormatter(ticker.Formatter):
         tickdatetime = [num2date(value) for value in values]
         tickdate = np.array([tdt.timetuple()[:6] for tdt in tickdatetime])
 
-        # basic algorithm:
-        # 1) only display a part of the date if it changes over the ticks.
-        # 2) don't display the smaller part of the date if:
-        #    it is always the same or if it is the start of the
-        #    year, month, day etc.
-        # fmt for most ticks at this level
         fmts = self.formats
-        # format beginnings of days, months, years, etc...
         zerofmts = self.zero_formats
-        # offset fmt are for the offset in the upper left of the
-        # or lower right of the axis.
         offsetfmts = self.offset_formats
 
-        # determine the level we will label at:
-        # mostly 0: years,  1: months,  2: days,
-        # 3: hours, 4: minutes, 5: seconds, 6: microseconds
         for level in range(5, -1, -1):
             if len(np.unique(tickdate[:, level])) > 1:
                 break
 
-        # level is the basic level we will label at.
-        # now loop through and decide the actual ticklabels
         zerovals = [0, 1, 1, 0, 0, 0, 0]
         labels = [''] * len(tickdate)
         for nn in range(len(tickdate)):
@@ -905,7 +488,6 @@ class ConciseDateFormatter(ticker.Formatter):
                 else:
                     fmt = fmts[level]
             else:
-                # special handling for seconds + microseconds
                 if (tickdatetime[nn].second == tickdatetime[nn].microsecond
                         == 0):
                     fmt = zerofmts[level]
@@ -913,11 +495,6 @@ class ConciseDateFormatter(ticker.Formatter):
                     fmt = fmts[level]
             labels[nn] = tickdatetime[nn].strftime(fmt)
 
-        # special handling of seconds and microseconds:
-        # strip extra zeros and decimal if possible.
-        # this is complicated by two factors.  1) we have some level-4 strings
-        # here (i.e. 03:00, '0.50000', '1.000') 2) we would like to have the
-        # same number of decimals for each string (i.e. 0.5 and 1.0).
         if level >= 5:
             trailing_zeros = min(
                 (len(s) - len(s.rstrip('0')) for s in labels if '.' in s),
@@ -928,7 +505,6 @@ class ConciseDateFormatter(ticker.Formatter):
                         labels[nn] = labels[nn][:-trailing_zeros].rstrip('.')
 
         if self.show_offset:
-            # set the offset string:
             self.offset_string = tickdatetime[-1].strftime(offsetfmts[level])
 
         return labels
@@ -988,23 +564,10 @@ class AutoDateFormatter(ticker.Formatter):
         >>> formatter.scaled[1/(24.*60.)] = FuncFormatter(my_format_function)
     """
 
-    # This can be improved by providing some user-level direction on
-    # how to choose the best format (precedence, etc...)
 
-    # Perhaps a 'struct' that has a field for each time-type where a
-    # zero would indicate "don't show" and a number would indicate
-    # "show" with some sort of priority.  Same priorities could mean
-    # show all with the same priority.
 
-    # Or more simply, perhaps just a format string for each
-    # possibility...
 
     def __init__(self, locator, tz=None, defaultfmt='%Y-%m-%d'):
-        """
-        Autoformat the date labels.  The default format is the one to use
-        if none of the values in ``self.scaled`` are greater than the unit
-        returned by ``locator._get_unit()``.
-        """
         self._locator = locator
         self._tz = tz
         self.defaultfmt = defaultfmt
@@ -1028,7 +591,6 @@ class AutoDateFormatter(ticker.Formatter):
             locator_unit_scale = float(self._locator._get_unit())
         except AttributeError:
             locator_unit_scale = 1
-        # Pick the first scale which is greater than the locator unit.
         fmt = next((fmt for scale, fmt in sorted(self.scaled.items())
                     if scale >= locator_unit_scale),
                    self.defaultfmt)
@@ -1059,9 +621,6 @@ class rrulewrapper(object):
     def _update_rrule(self, **kwargs):
         tzinfo = self._base_tzinfo
 
-        # rrule does not play nicely with time zones - especially pytz time
-        # zones, it's best to use naive zones and attach timezones once the
-        # datetimes are returned
         if 'dtstart' in kwargs:
             dtstart = kwargs['dtstart']
             if dtstart.tzinfo is not None:
@@ -1088,20 +647,15 @@ class rrulewrapper(object):
         self._rrule = rrule(**self._construct)
 
     def _attach_tzinfo(self, dt, tzinfo):
-        # pytz zones are attached by "localizing" the datetime
         if hasattr(tzinfo, 'localize'):
             return tzinfo.localize(dt, is_dst=True)
 
         return dt.replace(tzinfo=tzinfo)
 
     def _aware_return_wrapper(self, f, returns_list=False):
-        """Decorator function that allows rrule methods to handle tzinfo."""
-        # This is only necessary if we're actually attaching a tzinfo
         if self._tzinfo is None:
             return f
 
-        # All datetime arguments must be naive. If they are not naive, they are
-        # converted to the _tzinfo zone before dropping the zone.
         def normalize_arg(arg):
             if isinstance(arg, datetime.datetime) and arg.tzinfo is not None:
                 if arg.tzinfo is not self._tzinfo:
@@ -1117,8 +671,6 @@ class rrulewrapper(object):
 
             return args, kwargs
 
-        # There are two kinds of functions we care about - ones that return
-        # dates and ones that return lists of dates.
         if not returns_list:
             def inner_func(*args, **kwargs):
                 args, kwargs = normalize_args(args, kwargs)
@@ -1150,32 +702,17 @@ class rrulewrapper(object):
 
 
 class DateLocator(ticker.Locator):
-    """
-    Determines the tick locations when plotting dates.
-
-    This class is subclassed by other Locators and
-    is not meant to be used on its own.
-    """
     hms0d = {'byhour': 0, 'byminute': 0, 'bysecond': 0}
 
     def __init__(self, tz=None):
-        """
-        *tz* is a :class:`tzinfo` instance.
-        """
         if tz is None:
             tz = _get_rc_timezone()
         self.tz = tz
 
     def set_tzinfo(self, tz):
-        """
-        Set time zone info.
-        """
         self.tz = tz
 
     def datalim_to_dt(self):
-        """
-        Convert axis data interval to datetime objects.
-        """
         dmin, dmax = self.axis.get_data_interval()
         if dmin > dmax:
             dmin, dmax = dmax, dmin
@@ -1188,9 +725,6 @@ class DateLocator(ticker.Locator):
         return num2date(dmin, self.tz), num2date(dmax, self.tz)
 
     def viewlim_to_dt(self):
-        """
-        Converts the view interval to datetime objects.
-        """
         vmin, vmax = self.axis.get_view_interval()
         if vmin > vmax:
             vmin, vmax = vmax, vmin
@@ -1203,24 +737,12 @@ class DateLocator(ticker.Locator):
         return num2date(vmin, self.tz), num2date(vmax, self.tz)
 
     def _get_unit(self):
-        """
-        Return how many days a unit of the locator is; used for
-        intelligent autoscaling.
-        """
         return 1
 
     def _get_interval(self):
-        """
-        Return the number of units for each tick.
-        """
         return 1
 
     def nonsingular(self, vmin, vmax):
-        """
-        Given the proposed upper and lower extent, adjust the range
-        if it is too close to being singular (i.e. a range of ~0).
-
-        """
         unit = self._get_unit()
         interval = self._get_interval()
         if abs(vmax - vmin) < 1e-6:
@@ -1230,14 +752,12 @@ class DateLocator(ticker.Locator):
 
 
 class RRuleLocator(DateLocator):
-    # use the dateutil rrule instance
 
     def __init__(self, o, tz=None):
         DateLocator.__init__(self, tz)
         self.rule = o
 
     def __call__(self):
-        # if no data have been set, this will tank with a ValueError
         try:
             dmin, dmax = self.viewlim_to_dt()
         except ValueError:
@@ -1248,7 +768,6 @@ class RRuleLocator(DateLocator):
     def tick_values(self, vmin, vmax):
         delta = relativedelta(vmax, vmin)
 
-        # We need to cap at the endpoints of valid datetime
         try:
             start = vmin - delta
         except (ValueError, OverflowError):
@@ -1257,7 +776,6 @@ class RRuleLocator(DateLocator):
         try:
             stop = vmax + delta
         except (ValueError, OverflowError):
-            # The magic number!
             stop = _from_ordinalf(3652059.9999999)
 
         self.rule.set(dtstart=start, until=stop)
@@ -1268,10 +786,6 @@ class RRuleLocator(DateLocator):
         return self.raise_if_exceeds(date2num(dates))
 
     def _get_unit(self):
-        """
-        Return how many days a unit of the locator is; used for
-        intelligent autoscaling.
-        """
         freq = self.rule._rrule._freq
         return self.get_unit_generic(freq)
 
@@ -1292,20 +806,15 @@ class RRuleLocator(DateLocator):
         elif freq == SECONDLY:
             return 1.0 / SEC_PER_DAY
         else:
-            # error
-            return -1   # or should this just return '1'?
+            return -1
 
     def _get_interval(self):
         return self.rule._rrule._interval
 
     def autoscale(self):
-        """
-        Set the view limits to include the data range.
-        """
         dmin, dmax = self.datalim_to_dt()
         delta = relativedelta(dmax, dmin)
 
-        # We need to cap at the endpoints of valid datetime
         try:
             start = dmin - delta
         except ValueError:
@@ -1314,7 +823,6 @@ class RRuleLocator(DateLocator):
         try:
             stop = dmax + delta
         except ValueError:
-            # The magic number!
             stop = _from_ordinalf(3652059.9999999)
 
         self.rule.set(dtstart=start, until=stop)
@@ -1335,59 +843,8 @@ class RRuleLocator(DateLocator):
 
 
 class AutoDateLocator(DateLocator):
-    """
-    On autoscale, this class picks the best
-    :class:`DateLocator` to set the view limits and the tick
-    locations.
-    """
     def __init__(self, tz=None, minticks=5, maxticks=None,
                  interval_multiples=True):
-        """
-        *minticks* is the minimum number of ticks desired, which is used to
-        select the type of ticking (yearly, monthly, etc.).
-
-        *maxticks* is the maximum number of ticks desired, which controls
-        any interval between ticks (ticking every other, every 3, etc.).
-        For really fine-grained control, this can be a dictionary mapping
-        individual rrule frequency constants (YEARLY, MONTHLY, etc.)
-        to their own maximum number of ticks.  This can be used to keep
-        the number of ticks appropriate to the format chosen in
-        :class:`AutoDateFormatter`. Any frequency not specified in this
-        dictionary is given a default value.
-
-        *tz* is a :class:`tzinfo` instance.
-
-        *interval_multiples* is a boolean that indicates whether ticks
-        should be chosen to be multiple of the interval. This will lock
-        ticks to 'nicer' locations. For example, this will force the
-        ticks to be at hours 0,6,12,18 when hourly ticking is done at
-        6 hour intervals.
-
-        The AutoDateLocator has an interval dictionary that maps the
-        frequency of the tick (a constant from dateutil.rrule) and a
-        multiple allowed for that ticking.  The default looks like this::
-
-          self.intervald = {
-            YEARLY  : [1, 2, 4, 5, 10, 20, 40, 50, 100, 200, 400, 500,
-                      1000, 2000, 4000, 5000, 10000],
-            MONTHLY : [1, 2, 3, 4, 6],
-            DAILY   : [1, 2, 3, 7, 14],
-            HOURLY  : [1, 2, 3, 4, 6, 12],
-            MINUTELY: [1, 5, 10, 15, 30],
-            SECONDLY: [1, 5, 10, 15, 30],
-            MICROSECONDLY: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000,
-                           5000, 10000, 20000, 50000, 100000, 200000, 500000,
-                           1000000],
-            }
-
-        The interval is used to specify multiples that are appropriate for
-        the frequency of ticking. For instance, every 7 days is sensible
-        for daily ticks, but for minutes/seconds, 15 or 30 make sense.
-        You can customize this dictionary by doing::
-
-          locator = AutoDateLocator()
-          locator.intervald[HOURLY] = [3] # only show every 3 hours
-        """
         DateLocator.__init__(self, tz)
         self._locator = YearLocator(tz=tz)
         self._freq = YEARLY
@@ -1401,9 +858,6 @@ class AutoDateLocator(DateLocator):
             try:
                 self.maxticks.update(maxticks)
             except TypeError:
-                # Assume we were given an integer. Use this as the maximum
-                # number of ticks for every frequency and create a
-                # dictionary for this
                 self.maxticks = dict.fromkeys(self._freqs, maxticks)
         self.interval_multiples = interval_multiples
         self.intervald = {
@@ -1418,16 +872,12 @@ class AutoDateLocator(DateLocator):
                             5000, 10000, 20000, 50000, 100000, 200000, 500000,
                             1000000]}
         if interval_multiples:
-            # Swap "3" for "4" in the DAILY list; If we use 3 we get bad
-            # tick loc for months w/ 31 days: 1, 4,..., 28, 31, 1
-            # If we use 4 then we get: 1, 5, ... 25, 29, 1
             self.intervald[DAILY] = [1, 2, 4, 7, 14, 21]
 
         self._byranges = [None, range(1, 13), range(1, 32),
                           range(0, 24), range(0, 60), range(0, 60), None]
 
     def __call__(self):
-        'Return the locations of the ticks'
         self.refresh()
         return self._locator()
 
@@ -1435,8 +885,6 @@ class AutoDateLocator(DateLocator):
         return self.get_locator(vmin, vmax).tick_values(vmin, vmax)
 
     def nonsingular(self, vmin, vmax):
-        # whatever is thrown at us, we can scale the unit.
-        # But default nonsingular date plots at an ~4 year period.
         if vmin == vmax:
             vmin = vmin - DAYS_PER_YEAR * 2
             vmax = vmax + DAYS_PER_YEAR * 2
@@ -1447,7 +895,6 @@ class AutoDateLocator(DateLocator):
         self._locator.set_axis(axis)
 
     def refresh(self):
-        'Refresh internal information based on current limits.'
         dmin, dmax = self.viewlim_to_dt()
         self._locator = self.get_locator(dmin, dmax)
 
@@ -1458,28 +905,21 @@ class AutoDateLocator(DateLocator):
             return RRuleLocator.get_unit_generic(self._freq)
 
     def autoscale(self):
-        'Try to choose the view limits intelligently.'
         dmin, dmax = self.datalim_to_dt()
         self._locator = self.get_locator(dmin, dmax)
         return self._locator.autoscale()
 
     def get_locator(self, dmin, dmax):
-        'Pick the best locator based on a distance.'
         delta = relativedelta(dmax, dmin)
         tdelta = dmax - dmin
 
-        # take absolute difference
         if dmin > dmax:
             delta = -delta
             tdelta = -tdelta
 
-        # The following uses a mix of calls to relativedelta and timedelta
-        # methods because there is incomplete overlap in the functionality of
-        # these similar functions, and it's best to avoid doing our own math
-        # whenever possible.
         numYears = float(delta.years)
         numMonths = numYears * MONTHS_PER_YEAR + delta.months
-        numDays = tdelta.days   # Avoids estimates of days/month, days/year
+        numDays = tdelta.days
         numHours = numDays * HOURS_PER_DAY + delta.hours
         numMinutes = numHours * MIN_PER_HOUR + delta.minutes
         numSeconds = np.floor(tdelta.total_seconds())
@@ -1490,33 +930,17 @@ class AutoDateLocator(DateLocator):
 
         use_rrule_locator = [True] * 6 + [False]
 
-        # Default setting of bymonth, etc. to pass to rrule
-        # [unused (for year), bymonth, bymonthday, byhour, byminute,
-        #  bysecond, unused (for microseconds)]
         byranges = [None, 1, 1, 0, 0, 0, None]
 
-        # Loop over all the frequencies and try to find one that gives at
-        # least a minticks tick positions.  Once this is found, look for
-        # an interval from an list specific to that frequency that gives no
-        # more than maxticks tick positions. Also, set up some ranges
-        # (bymonth, etc.) as appropriate to be passed to rrulewrapper.
         for i, (freq, num) in enumerate(zip(self._freqs, nums)):
-            # If this particular frequency doesn't give enough ticks, continue
             if num < self.minticks:
-                # Since we're not using this particular frequency, set
-                # the corresponding by_ to None so the rrule can act as
-                # appropriate
                 byranges[i] = None
                 continue
 
-            # Find the first available interval that doesn't give too many
-            # ticks
             for interval in self.intervald[freq]:
                 if num <= interval * (self.maxticks[freq] - 1):
                     break
             else:
-                # We went through the whole loop without breaking, default to
-                # the last interval in the list and raise a warning
                 cbook._warn_external('AutoDateLocator was unable to pick an '
                                      'appropriate interval for this date '
                                      'range. It may be necessary to add an '
@@ -1525,14 +949,12 @@ class AutoDateLocator(DateLocator):
                                      'dictionary. Defaulting to {0}.'
                                      .format(interval))
 
-            # Set some parameters as appropriate
             self._freq = freq
 
             if self._byranges[i] and self.interval_multiples:
                 byranges[i] = self._byranges[i][::interval]
                 if i in (DAILY, WEEKLY):
                     if interval == 14:
-                        # just make first and 15th.  Avoids 30th.
                         byranges[i] = [1, 15]
                     elif interval == 7:
                         byranges[i] = [1, 8, 15, 22]
@@ -1572,22 +994,7 @@ class AutoDateLocator(DateLocator):
 
 
 class YearLocator(DateLocator):
-    """
-    Make ticks on a given day of each year that is a multiple of base.
-
-    Examples::
-
-      # Tick every year on Jan 1st
-      locator = YearLocator()
-
-      # Tick every 5 years on July 4th
-      locator = YearLocator(5, month=7, day=4)
-    """
     def __init__(self, base=1, month=1, day=1, tz=None):
-        """
-        Mark years that are multiple of base on a given month and day
-        (default jan 1).
-        """
         DateLocator.__init__(self, tz)
         self.base = ticker._Edge_integer(base, 0)
         self.replaced = {'month':  month,
@@ -1597,12 +1004,9 @@ class YearLocator(DateLocator):
                          'second': 0,
                          }
         if not hasattr(tz, 'localize'):
-            # if tz is pytz, we need to do this w/ the localize fcn,
-            # otherwise datetime.replace works fine...
             self.replaced['tzinfo'] = tz
 
     def __call__(self):
-        # if no data have been set, this will tank with a ValueError
         try:
             dmin, dmax = self.viewlim_to_dt()
         except ValueError:
@@ -1616,7 +1020,6 @@ class YearLocator(DateLocator):
 
         vmin = vmin.replace(year=ymin, **self.replaced)
         if hasattr(self.tz, 'localize'):
-            # look after pytz
             if not vmin.tzinfo:
                 vmin = self.tz.localize(vmin, is_dst=True)
 
@@ -1629,16 +1032,12 @@ class YearLocator(DateLocator):
             year = dt.year + self.base.step
             dt = dt.replace(year=year, **self.replaced)
             if hasattr(self.tz, 'localize'):
-                # look after pytz
                 if not dt.tzinfo:
                     dt = self.tz.localize(dt, is_dst=True)
 
             ticks.append(dt)
 
     def autoscale(self):
-        """
-        Set the view limits to include the data range.
-        """
         dmin, dmax = self.datalim_to_dt()
 
         ymin = self.base.le(dmin.year)
@@ -1654,23 +1053,10 @@ class YearLocator(DateLocator):
 
 
 class MonthLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each month, e.g., 1, 3, 12.
-    """
     def __init__(self, bymonth=None, bymonthday=1, interval=1, tz=None):
-        """
-        Mark every month in *bymonth*; *bymonth* can be an int or
-        sequence.  Default is ``range(1,13)``, i.e. every month.
-
-        *interval* is the interval between each iteration.  For
-        example, if ``interval=2``, mark every second occurrence.
-        """
         if bymonth is None:
             bymonth = range(1, 13)
         elif isinstance(bymonth, np.ndarray):
-            # This fixes a bug in dateutil <= 2.3 which prevents the use of
-            # numpy arrays in (among other things) the bymonthday, byweekday
-            # and bymonth parameters.
             bymonth = [x.item() for x in bymonth.astype(int)]
 
         rule = rrulewrapper(MONTHLY, bymonth=bymonth, bymonthday=bymonthday,
@@ -1679,26 +1065,9 @@ class MonthLocator(RRuleLocator):
 
 
 class WeekdayLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each weekday.
-    """
 
     def __init__(self, byweekday=1, interval=1, tz=None):
-        """
-        Mark every weekday in *byweekday*; *byweekday* can be a number or
-        sequence.
-
-        Elements of *byweekday* must be one of MO, TU, WE, TH, FR, SA,
-        SU, the constants from :mod:`dateutil.rrule`, which have been
-        imported into the :mod:`matplotlib.dates` namespace.
-
-        *interval* specifies the number of weeks to skip.  For example,
-        ``interval=2`` plots every second week.
-        """
         if isinstance(byweekday, np.ndarray):
-            # This fixes a bug in dateutil <= 2.3 which prevents the use of
-            # numpy arrays in (among other things) the bymonthday, byweekday
-            # and bymonth parameters.
             [x.item() for x in byweekday.astype(int)]
 
         rule = rrulewrapper(DAILY, byweekday=byweekday,
@@ -1707,25 +1076,12 @@ class WeekdayLocator(RRuleLocator):
 
 
 class DayLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each day of the month.  For example,
-    1, 15, 30.
-    """
     def __init__(self, bymonthday=None, interval=1, tz=None):
-        """
-        Mark every day in *bymonthday*; *bymonthday* can be an int or
-        sequence.
-
-        Default is to tick every day of the month: ``bymonthday=range(1,32)``
-        """
         if not interval == int(interval) or interval < 1:
             raise ValueError("interval must be an integer greater than 0")
         if bymonthday is None:
             bymonthday = range(1, 32)
         elif isinstance(bymonthday, np.ndarray):
-            # This fixes a bug in dateutil <= 2.3 which prevents the use of
-            # numpy arrays in (among other things) the bymonthday, byweekday
-            # and bymonth parameters.
             bymonthday = [x.item() for x in bymonthday.astype(int)]
 
         rule = rrulewrapper(DAILY, bymonthday=bymonthday,
@@ -1734,17 +1090,7 @@ class DayLocator(RRuleLocator):
 
 
 class HourLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each hour.
-    """
     def __init__(self, byhour=None, interval=1, tz=None):
-        """
-        Mark every hour in *byhour*; *byhour* can be an int or sequence.
-        Default is to tick every hour: ``byhour=range(24)``
-
-        *interval* is the interval between each iteration.  For
-        example, if ``interval=2``, mark every second occurrence.
-        """
         if byhour is None:
             byhour = range(24)
 
@@ -1754,17 +1100,7 @@ class HourLocator(RRuleLocator):
 
 
 class MinuteLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each minute.
-    """
     def __init__(self, byminute=None, interval=1, tz=None):
-        """
-        Mark every minute in *byminute*; *byminute* can be an int or
-        sequence.  Default is to tick every minute: ``byminute=range(60)``
-
-        *interval* is the interval between each iteration.  For
-        example, if ``interval=2``, mark every second occurrence.
-        """
         if byminute is None:
             byminute = range(60)
 
@@ -1774,18 +1110,7 @@ class MinuteLocator(RRuleLocator):
 
 
 class SecondLocator(RRuleLocator):
-    """
-    Make ticks on occurrences of each second.
-    """
     def __init__(self, bysecond=None, interval=1, tz=None):
-        """
-        Mark every second in *bysecond*; *bysecond* can be an int or
-        sequence.  Default is to tick every second: ``bysecond = range(60)``
-
-        *interval* is the interval between each iteration.  For
-        example, if ``interval=2``, mark every second occurrence.
-
-        """
         if bysecond is None:
             bysecond = range(60)
 
@@ -1794,30 +1119,7 @@ class SecondLocator(RRuleLocator):
 
 
 class MicrosecondLocator(DateLocator):
-    """
-    Make ticks on regular intervals of one or more microsecond(s).
-
-    .. note::
-
-        Due to the floating point representation of time in days since
-        0001-01-01 UTC (plus 1), plotting data with microsecond time
-        resolution does not work well with current dates.
-
-        If you want microsecond resolution time plots, it is strongly
-        recommended to use floating point seconds, not datetime-like
-        time representation.
-
-        If you really must use datetime.datetime() or similar and still
-        need microsecond precision, your only chance is to use very
-        early years; using year 0001 is recommended.
-
-    """
     def __init__(self, interval=1, tz=None):
-        """
-        *interval* is the interval between each iteration.  For
-        example, if ``interval=2``, mark every second microsecond.
-
-        """
         self._interval = interval
         self._wrapped_locator = ticker.MultipleLocator(interval)
         self.tz = tz
@@ -1835,7 +1137,6 @@ class MicrosecondLocator(DateLocator):
         return DateLocator.set_data_interval(self, vmin, vmax)
 
     def __call__(self):
-        # if no data have been set, this will tank with a ValueError
         try:
             dmin, dmax = self.viewlim_to_dt()
         except ValueError:
@@ -1852,39 +1153,21 @@ class MicrosecondLocator(DateLocator):
         return ticks
 
     def _get_unit(self):
-        """
-        Return how many days a unit of the locator is; used for
-        intelligent autoscaling.
-        """
         return 1. / MUSECONDS_PER_DAY
 
     def _get_interval(self):
-        """
-        Return the number of units for each tick.
-        """
         return self._interval
 
 
 def epoch2num(e):
-    """
-    Convert an epoch or sequence of epochs to the new date format,
-    that is days since 0001.
-    """
     return EPOCH_OFFSET + np.asarray(e) / SEC_PER_DAY
 
 
 def num2epoch(d):
-    """
-    Convert days since 0001 to epoch.  *d* can be a number or sequence.
-    """
     return (np.asarray(d) - EPOCH_OFFSET) * SEC_PER_DAY
 
 
 def mx2num(mxdates):
-    """
-    Convert mx :class:`datetime` instance (or sequence of mx
-    instances) to the new date format.
-    """
     scalar = False
     if not np.iterable(mxdates):
         scalar = True
@@ -1897,10 +1180,6 @@ def mx2num(mxdates):
 
 
 def date_ticker_factory(span, tz=None, numticks=5):
-    """
-    Create a date locator with *numticks* (approx) and a date formatter
-    for *span* in days.  Return value is (locator, formatter).
-    """
 
     if span == 0:
         span = 1 / HOURS_PER_DAY
@@ -1909,11 +1188,11 @@ def date_ticker_factory(span, tz=None, numticks=5):
     hrs = span * HOURS_PER_DAY
     days = span
     wks = span / DAYS_PER_WEEK
-    months = span / DAYS_PER_MONTH      # Approx
-    years = span / DAYS_PER_YEAR        # Approx
+    months = span / DAYS_PER_MONTH
+    years = span / DAYS_PER_YEAR
 
     if years > numticks:
-        locator = YearLocator(int(years / numticks), tz=tz)  # define
+        locator = YearLocator(int(years / numticks), tz=tz)
         fmt = '%Y'
     elif months > numticks:
         locator = MonthLocator(tz=tz)
@@ -1940,53 +1219,28 @@ def date_ticker_factory(span, tz=None, numticks=5):
 
 @cbook.deprecated("3.1")
 def seconds(s):
-    """
-    Return seconds as days.
-    """
     return s / SEC_PER_DAY
 
 
 @cbook.deprecated("3.1")
 def minutes(m):
-    """
-    Return minutes as days.
-    """
     return m / MINUTES_PER_DAY
 
 
 @cbook.deprecated("3.1")
 def hours(h):
-    """
-    Return hours as days.
-    """
     return h / HOURS_PER_DAY
 
 
 @cbook.deprecated("3.1")
 def weeks(w):
-    """
-    Return weeks as days.
-    """
     return w * DAYS_PER_WEEK
 
 
 class DateConverter(units.ConversionInterface):
-    """
-    Converter for datetime.date and datetime.datetime data,
-    or for date/time data represented as it would be converted
-    by :func:`date2num`.
-
-    The 'unit' tag for such data is None or a tzinfo instance.
-    """
 
     @staticmethod
     def axisinfo(unit, axis):
-        """
-        Return the :class:`~matplotlib.units.AxisInfo` for *unit*.
-
-        *unit* is a tzinfo instance or None.
-        The *axis* argument is required but not used.
-        """
         tz = unit
 
         majloc = AutoDateLocator(tz=tz)
@@ -1999,19 +1253,10 @@ class DateConverter(units.ConversionInterface):
 
     @staticmethod
     def convert(value, unit, axis):
-        """
-        If *value* is not already a number or sequence of numbers,
-        convert it with :func:`date2num`.
-
-        The *unit* and *axis* arguments are not used.
-        """
         return date2num(value)
 
     @staticmethod
     def default_units(x, axis):
-        """
-        Return the tzinfo instance of *x* or of its first element, or None
-        """
         if isinstance(x, np.ndarray):
             x = x.ravel()
 
@@ -2028,13 +1273,6 @@ class DateConverter(units.ConversionInterface):
 
 
 class ConciseDateConverter(DateConverter):
-    """
-    Converter for datetime.date and datetime.datetime data,
-    or for date/time data represented as it would be converted
-    by :func:`date2num`.
-
-    The 'unit' tag for such data is None or a tzinfo instance.
-    """
 
     def __init__(self, formats=None, zero_formats=None, offset_formats=None,
                  show_offset=True):
@@ -2045,12 +1283,6 @@ class ConciseDateConverter(DateConverter):
         super().__init__()
 
     def axisinfo(self, unit, axis):
-        """
-        Return the :class:`~matplotlib.units.AxisInfo` for *unit*.
-
-        *unit* is a tzinfo instance or None.
-        The *axis* argument is required but not used.
-        """
         tz = unit
 
         majloc = AutoDateLocator(tz=tz)

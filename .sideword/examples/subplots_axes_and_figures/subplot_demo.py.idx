@@ -1,0 +1,4 @@
+sideword/1  examples/subplots_axes_and_figures/subplot_demo.py  3 records  ~80 tok
+<module>                         doc   9L
+x1                               lead  1L
+<module>#assign:fig, (ax1, ax2)  lead  1L

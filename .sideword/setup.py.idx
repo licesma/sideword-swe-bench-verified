@@ -1,0 +1,23 @@
+sideword/1  setup.py  22 records  ~940 tok
+<module>                                                  doc   4L
+<module>#import:sys                                       lead  3L
+<module>#try                                              lead  3L
+<module>#import:versioneer                                lead  1L
+mpl_packages                                              lead  2L
+BuildExtraLibraries.build_extensions#try                  lead  2L
+_download_jquery_to#assign:url                            lead  2L
+sdist_with_jquery                                         lead  1L
+install_lib_with_jquery                                   lead  1L
+<module>#if:__name__ == '__main__'                        lead  3L
+packages                                                  lead  2L
+ext_modules                                               lead  2L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv lead  2L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv/else/call:print_line lead  2L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv/else/if:required_failed lead  1L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv/else/for:package in good_packages lead  2L
+data                                                      lead  2L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv/else/with:open('matplotlibrc.template') lead  1L
+<module>#if:__name__ == '__main__'/if:any('--' + opt in sys.argv for opt in Distribution.display_option_names + ['help']) or 'clean' in sys.argv/else/assign:backend_line_idx, lead  1L
+<module>#if:__name__ == '__main__'/call:setup             lead  1L
+<module>#if:__name__ == '__main__'/call:setup/arg:install_requires lead  1L
+<module>#if:__name__ == '__main__'/call:setup/arg:zip_safe lead  3L

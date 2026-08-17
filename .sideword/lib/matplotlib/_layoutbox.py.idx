@@ -1,0 +1,53 @@
+sideword/1  lib/matplotlib/_layoutbox.py  52 records  ~1800 tok
+<module>                                                  doc     16L
+get_renderer                                              lead    1L
+get_renderer#if:fig._cachedRenderer/else/if:canvas and hasattr(canvas, "get_renderer")/else/call:_log.info lead    2L
+LayoutBox                                                 doc     3L
+LayoutBox.__init__#if:parent is None/else/call:parent.add_child lead    1L
+LayoutBox.artist                                          lead    1L
+LayoutBox.pos                                             lead    2L
+LayoutBox.subplot                                         lead    1L
+LayoutBox.top                                             lead    1L
+LayoutBox.left_margin                                     lead    2L
+LayoutBox.left_margin_min                                 lead    1L
+LayoutBox.constrain_margins                               doc     11L
+LayoutBox.constrain_margins#if:not sol.hasEditVariable(self.left_margin_min) lead    1L
+LayoutBox.constrain_margins#if:not sol.hasEditVariable(self.right_margin_min) lead    1L
+LayoutBox.constrain_margins#if:not sol.hasEditVariable(self.bottom_margin_min) lead    1L
+LayoutBox.constrain_margins#if:not sol.hasEditVariable(self.top_margin_min) lead    1L
+LayoutBox.add_constraints#for:i in [self.min_width, self.min_height] lead    1L
+LayoutBox.add_constraints#call:self.hard_constraints      lead    1L
+LayoutBox.add_constraints#if:self.parent                  lead    1L
+LayoutBox.add_constraints#if:self.parent                  post    1L
+LayoutBox.set_parent                                      doc     2L
+LayoutBox.constrain_geometry#for:c in hc                  post    1L
+LayoutBox.constrain_same                                  doc     3L
+LayoutBox.update_variables                                doc     4L
+LayoutBox.edit_height                                     doc     6L
+LayoutBox.constrain_height                                doc     4L
+LayoutBox.constrain_width                                 doc     4L
+LayoutBox._is_subplotspec_layoutbox                       doc     4L
+LayoutBox._is_gridspec_layoutbox                          doc     4L
+LayoutBox.find_child_subplots                             doc     4L
+LayoutBox.layout_from_subplotspec                         doc     8L
+LayoutBox.layout_from_subplotspec#assign:left             lead~1  2L
+LayoutBox.layout_from_subplotspec#assign:left             lead~2  1L
+LayoutBox.layout_from_subplotspec#assign:cellH            lead    1L
+LayoutBox.layout_from_subplotspec#assign:cellW            lead    1L
+LayoutBox.layout_from_subplotspec#if:subspec.num2 is not None post    2L
+hstack                                                    lead    1L
+hstack                                                    doc     4L
+hpack                                                     doc     3L
+vstack                                                    doc     3L
+vpack                                                     doc     3L
+match_heights                                             doc     3L
+match_widths                                              doc     3L
+seq_id                                                    doc     3L
+print_children                                            doc     3L
+nonetree                                                  doc     4L
+nonetree#if:lb is not None/if:lb.parent is None/call:lb.solver.reset lead    1L
+print_tree                                                doc     3L
+plot_children                                             doc     3L
+plot_children#for:child in box.children/call:ax.add_patch/arg:patches.Rectangle( (child.left.value(), child.bottom.value()), child.width.value(), child.height.value(), fc='none', alpha=0.8, ec=colors[level] )/arg:(child.left.value(), child.bottom.value())/item:child.left.value() trail   1L
+plot_children#for:child in box.children/call:ax.add_patch/arg:patches.Rectangle( (child.left.value(), child.bottom.value()), child.width.value(), child.height.value(), fc='none', alpha=0.8, ec=colors[level] )/arg:child.width.value() trail   1L
+plot_children#for:child in box.children/call:ax.add_patch/arg:patches.Rectangle( (child.left.value(), child.bottom.value()), child.width.value(), child.height.value(), fc='none', alpha=0.8, ec=colors[level] )/arg:child.height.value() trail   1L

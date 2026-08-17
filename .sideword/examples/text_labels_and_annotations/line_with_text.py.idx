@@ -1,0 +1,9 @@
+sideword/1  examples/text_labels_and_annotations/line_with_text.py  8 records  ~250 tok
+<module>                                 doc   8L
+MyLine.text                              lead  1L
+MyLine.__init__#call:self.text.set_text  lead  2L
+MyLine.set_transform#assign:texttrans    lead  1L
+MyLine.draw#call:lines.Line2D.draw       lead  1L
+<module>#call:np.random.seed             lead  1L
+<module>#call:line.text.set_color        lead  1L
+<module>#import:matplotlib               lead  9L

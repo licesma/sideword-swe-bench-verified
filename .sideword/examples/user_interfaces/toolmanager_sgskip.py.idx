@@ -1,0 +1,9 @@
+sideword/1  examples/user_interfaces/toolmanager_sgskip.py  8 records  ~220 tok
+<module>                                                  doc   14L
+ListTools                                                 doc   1L
+ListTools.default_keymap                                  lead  1L
+GroupHideTool                                             doc   1L
+<module>#call:fig.canvas.manager.toolmanager.add_tool~1   lead  1L
+<module>#call:fig.canvas.manager.toolbar.add_tool~1       lead  2L
+<module>#call:fig.canvas.manager.toolmanager.remove_tool  lead  1L
+<module>#call:fig.canvas.manager.toolbar.add_tool~2       lead  2L

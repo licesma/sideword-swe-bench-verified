@@ -1,0 +1,4 @@
+sideword/1  examples/images_contours_and_fields/interpolation_methods.py  3 records  ~260 tok
+<module>                      doc   17L
+<module>#call:np.random.seed  lead  1L
+<module>#import:matplotlib    lead  9L

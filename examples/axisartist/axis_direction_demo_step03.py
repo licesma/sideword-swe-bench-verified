@@ -1,9 +1,3 @@
-"""
-==========================
-Axis Direction Demo Step03
-==========================
-
-"""
 import matplotlib.pyplot as plt
 import mpl_toolkits.axisartist as axisartist
 
@@ -15,8 +9,6 @@ def setup_axes(fig, rect):
     ax.set_ylim(-0.1, 1.5)
     ax.set_yticks([0, 1])
 
-    #ax.axis[:].toggle(all=False)
-    #ax.axis[:].line.set_visible(False)
     ax.axis[:].set_visible(False)
 
     ax.axis["x"] = ax.new_floating_axis(1, 0.5)

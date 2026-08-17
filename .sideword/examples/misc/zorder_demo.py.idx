@@ -1,0 +1,9 @@
+sideword/1  examples/misc/zorder_demo.py  8 records  ~370 tok
+<module>                                              doc    27L
+<module>#call:np.random.seed                          lead   1L
+<module>#call:plt.figure~1                            lead   2L
+<module>#call:plt.subplot~2                           lead   1L
+<module>#assign:x~2                                   lead   2L
+<module>#call:plt.plot~3/arg:np.sin(x)/arg:x          trail  1L
+<module>#call:plt.plot~4/arg:np.sin(1.1*x)/arg:1.1*x  trail  1L
+<module>#call:l.set_zorder/arg:20                     trail  1L

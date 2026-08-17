@@ -1,0 +1,27 @@
+sideword/1  lib/matplotlib/texmanager.py  26 records  ~1090 tok
+<module>                                                  doc    29L
+TexManager                                                doc    5L
+TexManager#if:cachedir is not None/else/assign:texcache   lead   2L
+TexManager.rgba_arrayd                                    lead   1L
+TexManager.__new__#decorator:functools.lru_cache          trail  1L
+TexManager._reinit#assign:preamble_bytes                  lead   3L
+TexManager._reinit#assign:cmd                             lead   2L
+TexManager.get_basefile                                   doc    3L
+TexManager.get_font_config                                doc    1L
+TexManager.get_font_config#if:changed/for:k in changed/assign:self._rc_cache[k] lead   1L
+TexManager.get_font_preamble                              doc    3L
+TexManager.get_custom_preamble                            doc    1L
+TexManager.make_tex                                       doc    5L
+TexManager.make_tex_preview                               doc    8L
+TexManager.make_tex_preview#assign:s                      lead   2L
+TexManager.make_dvi                                       doc    5L
+TexManager.make_dvi_preview                               doc    8L
+TexManager.make_dvi_preview#if:not os.path.exists(dvifile) or not os.path.exists(baselinefile)/assign:m lead   2L
+TexManager.make_png                                       doc    5L
+TexManager.make_png#if:not os.path.exists(pngfile)        lead   1L
+TexManager.get_grey                                       doc    1L
+TexManager.get_rgba                                       doc    1L
+TexManager.get_text_width_height_descent                  doc    1L
+TexManager.get_text_width_height_descent#if:rcParams['text.latex.preview']/assign:basefile lead   1L
+TexManager.get_text_width_height_descent#if:rcParams['text.latex.preview']/else/assign:dvifile lead   1L
+TexManager.get_text_width_height_descent#if:rcParams['text.latex.preview']/else/return lead   1L

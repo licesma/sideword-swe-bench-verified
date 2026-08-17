@@ -1,0 +1,6 @@
+sideword/1  lib/matplotlib/pylab.py  5 records  ~2220 tok
+<module>                         doc     212L
+<module>#import:matplotlib.mlab  lead~1  2L
+<module>#import:matplotlib.mlab  lead~2  1L
+<module>#import:datetime         lead    1L
+bytes                            lead    2L

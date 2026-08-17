@@ -1,0 +1,11 @@
+sideword/1  examples/misc/plotfile_demo.py  10 records  ~200 tok
+<module>                                    doc    7L
+<module>#call:plt.plotfile~1                lead   1L
+<module>#call:plt.plotfile~2                lead   1L
+<module>#call:plt.plotfile~3                lead   1L
+<module>#call:plt.plotfile~4                lead   1L
+<module>#call:plt.plotfile~5                lead   1L
+<module>#call:plt.plotfile~6                lead   1L
+<module>#call:plt.plotfile~7                lead   1L
+<module>#call:plt.plotfile~8/arg:delimiter  trail  1L
+<module>#call:plt.plotfile~9                lead   1L

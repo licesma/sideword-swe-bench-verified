@@ -1,0 +1,183 @@
+sideword/1  lib/matplotlib/backends/backend_wx.py  182 records  ~5910 tok
+<module>                                                  doc     8L
+_DEBUG                                                    lead    5L
+debug_on_error                                            doc     1L
+fake_stderr                                               doc     5L
+PIXELS_PER_INCH                                           lead    4L
+IDLE_DELAY                                                lead    1L
+IDLE_DELAY                                                trail   1L
+error_msg_wx                                              doc     3L
+raise_msg_to_str                                          doc     1L
+TimerWx                                                   doc     16L
+RendererWx                                                doc     5L
+RendererWx.fontweights                                    lead~1  5L
+RendererWx.fontweights                                    lead~2  1L
+RendererWx.fontnames                                      lead    3L
+RendererWx.__init__                                       doc     1L
+RendererWx.flipy#return                                   lead    1L
+RendererWx.get_text_width_height_descent#param:self       post    1L
+RendererWx.get_canvas_width_height#return                 lead    1L
+RendererWx.draw_path#call:gc.select                       lead    1L
+RendererWx.draw_text#param:self                           post    1L
+RendererWx.new_gc#call:DEBUG_MSG                          lead    1L
+RendererWx.get_gc                                         doc     3L
+RendererWx.get_gc#assert:self.gc is not None              lead    2L
+RendererWx.get_wx_font                                    doc     4L
+RendererWx.get_wx_font#assign:wxFontname                  lead    1L
+RendererWx.get_wx_font#assign:wxFacename                  trail   1L
+RendererWx.get_wx_font#assign:size                        lead    2L
+RendererWx.get_wx_font#assign:font~2/arg:int(size + 0.5)/arg:size + 0.5 trail   1L
+RendererWx.get_wx_font#assign:font~2/arg:wxFontname       trail   1L
+RendererWx.get_wx_font#assign:font~2/arg:self.fontangles[fontprop.get_style()] trail   1L
+RendererWx.get_wx_font#assign:font~2/arg:self.fontweights[fontprop.get_weight()] trail   1L
+RendererWx.get_wx_font#assign:font~2/arg:False            trail   1L
+RendererWx.get_wx_font#assign:font~2/arg:wxFacename       trail   1L
+RendererWx.get_wx_font#assign:self.fontd[key]             lead    1L
+RendererWx.points_to_pixels#return                        lead    1L
+GraphicsContextWx                                         doc     13L
+GraphicsContextWx.__init__#call:DEBUG_MSG~1               lead    1L
+GraphicsContextWx.select                                  doc     1L
+GraphicsContextWx.unselect                                doc     1L
+GraphicsContextWx.set_foreground#call:DEBUG_MSG           lead    6L
+GraphicsContextWx.set_linewidth#assign:w                  lead    1L
+GraphicsContextWx.set_capstyle#call:DEBUG_MSG             lead    1L
+GraphicsContextWx.set_joinstyle#call:DEBUG_MSG            lead    1L
+GraphicsContextWx.get_wxcolour                            doc     1L
+_FigureCanvasWxBase                                       doc     8L
+_FigureCanvasWxBase.__init__                              doc     8L
+_FigureCanvasWxBase.__init__#assign:l, b, w, h            lead    2L
+_FigureCanvasWxBase.bitmap                                lead    1L
+_FigureCanvasWxBase._isDrawn                              lead    1L
+_FigureCanvasWxBase.__init__#call:self.Bind~15            lead    1L
+_FigureCanvasWxBase.__init__#call:self.SetBackgroundStyle/arg:wx.BG_STYLE_PAINT trail   1L
+_FigureCanvasWxBase.Copy_to_Clipboard                     doc     1L
+_FigureCanvasWxBase.draw_idle#call:DEBUG_MSG              lead    1L
+_FigureCanvasWxBase.draw_idle#assign:self._isDrawn        trail   1L
+_FigureCanvasWxBase.draw_idle#call:self.Refresh           lead    3L
+_FigureCanvasWxBase.new_timer#return                      lead    1L
+_FigureCanvasWxBase.flush_events#call:wx.Yield            lead    1L
+_FigureCanvasWxBase.start_event_loop#if:hasattr(self, '_event_loop') lead    1L
+_FigureCanvasWxBase._event_loop                           lead    1L
+_FigureCanvasWxBase.stop_event_loop#if:hasattr(self, '_event_loop') lead    1L
+_FigureCanvasWxBase._get_imagesave_wildcards              doc     1L
+_FigureCanvasWxBase.gui_repaint                           doc     6L
+_FigureCanvasWxBase.gui_repaint#if:self.IsShownOnScreen()/if:not drawDC/assign:drawDC lead    1L
+_FigureCanvasWxBase.gui_repaint#if:self.IsShownOnScreen()/if:wx.Platform == '__WXMSW__' and origin == 'WX' lead    3L
+_FigureCanvasWxBase.print_figure#call:super().print_figure lead    1L
+_FigureCanvasWxBase.print_figure#if:self._isDrawn         lead    3L
+_FigureCanvasWxBase._onPaint                              doc     3L
+_FigureCanvasWxBase._onSize                               doc     6L
+_FigureCanvasWxBase._onSize#if:sz and si and not si.Proportion and not si.Flag & wx.EXPAND/assign:size lead    1L
+_FigureCanvasWxBase._onSize#if:sz and si and not si.Proportion and not si.Flag & wx.EXPAND/else/assign:size lead    1L
+_FigureCanvasWxBase._onSize#if:getattr(self, "_width", None)/if:size == (self._width, self._height)/return lead    1L
+_FigureCanvasWxBase._onSize#assign:self.bitmap            lead    1L
+_FigureCanvasWxBase._onSize#if:self._width <= 1 or self._height <= 1/return trail   1L
+_FigureCanvasWxBase._onSize#call:self.Refresh             lead    3L
+_FigureCanvasWxBase._get_key#if:keyval in self.keyvald/elif:keyval < 256/if:not evt.ShiftDown() lead    2L
+_FigureCanvasWxBase._onKeyDown                            doc     1L
+_FigureCanvasWxBase._onKeyUp                              doc     1L
+_FigureCanvasWxBase._set_capture                          doc     1L
+_FigureCanvasWxBase._onCaptureLost                        doc     1L
+_FigureCanvasWxBase._onRightButtonDown                    doc     1L
+_FigureCanvasWxBase._onRightButtonDClick                  doc     1L
+_FigureCanvasWxBase._onRightButtonUp                      doc     1L
+_FigureCanvasWxBase._onLeftButtonDown                     doc     1L
+_FigureCanvasWxBase._onLeftButtonDClick                   doc     1L
+_FigureCanvasWxBase._onLeftButtonUp                       doc     1L
+_FigureCanvasWxBase._onMiddleButtonDown                   lead    1L
+_FigureCanvasWxBase._onMiddleButtonDown                   doc     1L
+_FigureCanvasWxBase._onMiddleButtonDClick                 doc     1L
+_FigureCanvasWxBase._onMiddleButtonUp                     doc     1L
+_FigureCanvasWxBase._onMouseWheel                         doc     1L
+_FigureCanvasWxBase._onMouseWheel#assign:x                lead    1L
+_FigureCanvasWxBase._onMouseWheel#assign:delta            lead    1L
+_FigureCanvasWxBase._onMouseWheel#call:evt.Skip           lead    1L
+_FigureCanvasWxBase._onMouseWheel#if:wx.Platform == '__WXMAC__' lead    2L
+_FigureCanvasWxBase._onMouseWheel#if:wx.Platform == '__WXMAC__'/if:not hasattr(self, '_skipwheelevent')/elif:self._skipwheelevent/return trail   1L
+_FigureCanvasWxBase._onMouseWheel#call:FigureCanvasBase.scroll_event lead    1L
+_FigureCanvasWxBase._onMotion                             doc     1L
+_FigureCanvasWxBase._onLeave                              doc     1L
+_FigureCanvasWxBase._onEnter                              doc     1L
+FigureCanvasWx.draw                                       lead    1L
+FigureCanvasWx.draw                                       doc     4L
+FigureCanvasWx._print_image#assign:image                  lead    1L
+FigureCanvasWx._print_image#if:filetype == wx.BITMAP_TYPE_JPEG lead    4L
+FigureCanvasWx._print_image#if:isinstance(filename, str)  lead    2L
+FigureCanvasWx._print_image#assign:self.bitmap~2          lead    1L
+FigureCanvasWx._print_image#if:self._isDrawn              lead    5L
+FigureFrameWx                                             lead    6L
+FigureFrameWx.__init__#if:wx.Platform == '__WXMSW__'      lead    2L
+FigureFrameWx.__init__#call:DEBUG_MSG                     lead    1L
+FigureFrameWx.__init__#call:self.sizer.Add/arg:self.canvas post    2L
+FigureFrameWx.__init__#if:self.toolbar is not None/assign:tw, th lead    2L
+FigureFrameWx.__init__#if:self.toolbar is not None/call:self.toolbar.SetSize lead    2L
+FigureFrameWx._onClose#call:Gcf.destroy/arg:self.num      post    1L
+FigureFrameWx.GetToolBar                                  doc     1L
+FigureFrameWx.Destroy#try/call:self.canvas.mpl_disconnect/arg:self.toolbar._idDrag post    1L
+FigureFrameWx.Destroy#try/except:AttributeError/pass      trail   1L
+FigureManagerWx                                           doc     14L
+FigureManagerWx.resize                                    doc     1L
+_load_bitmap                                              doc     7L
+_set_frame_icon#assign:bundle                             lead    1L
+MenuButtonWx                                              doc     5L
+MenuButtonWx._allId                                       lead    1L
+MenuButtonWx._onMenuButton                                doc     1L
+MenuButtonWx._onMenuButton#call:evt.Skip                  lead    1L
+MenuButtonWx._handleSelectAllAxes                         doc     1L
+MenuButtonWx._handleInvertAxesSelected                    doc     1L
+MenuButtonWx._onMenuItemSelected                          doc     1L
+MenuButtonWx._onMenuItemSelected#call:self._toolbar.set_active lead    2L
+MenuButtonWx.updateAxes                                   doc     2L
+MenuButtonWx.getActiveAxes                                doc     1L
+MenuButtonWx.updateButtonText                             doc     1L
+NavigationToolbar2Wx.retinaFix                            lead    4L
+NavigationToolbar2Wx.configure_subplots#global:FigureManager trail   1L
+NavigationToolbar2Wx.configure_subplots#call:FigureManager lead    1L
+NavigationToolbar2Wx.configure_subplots#assign:sizer      lead    1L
+NavigationToolbar2Wx.configure_subplots#call:sizer.Add    lead    1L
+NavigationToolbar2Wx.save_figure#assign:filetypes, exts, filter_index lead    1L
+NavigationToolbar2Wx.save_figure#if:dlg.ShowModal() == wx.ID_OK/if:ext in ('svg', 'pdf', 'ps', 'eps', 'png') and format != ext/call:_log.warning lead    2L
+NavigationToolbar2Wx.release#if:self._active == 'ZOOM'/if:not self.retinaFix lead    2L
+NavigationToolbar2Wx.draw_rubberband#if:self.retinaFix    trail   1L
+NavigationToolbar2Wx.draw_rubberband#if:self.retinaFix/assign:rubberBandColor lead    1L
+NavigationToolbar2Wx.draw_rubberband#assign:dc            lead    1L
+NavigationToolbar2Wx.draw_rubberband#if:'wxMac' not in wx.PlatformInfo lead    3L
+NavigationToolbar2Wx.draw_rubberband#assign:rubberBandColor trail   1L
+NavigationToolbar2Wx.draw_rubberband#assign:color         lead    1L
+NavigationToolbar2Wx.draw_rubberband#assign:r, g, b, a    lead    1L
+StatusBarWx                                               doc     5L
+ToolbarWx                                                 lead    1L
+StatusbarWx                                               doc     1L
+ConfigureSubplotsWx.configure_subplots#assign:sizer       lead    1L
+ConfigureSubplotsWx.configure_subplots#call:sizer.Add     lead    1L
+RubberbandWx~1                                            lead    1L
+RubberbandWx.draw_rubberband~1#if:self.wxoverlay is None  lead    1L
+RubberbandWx.draw_rubberband~1#assign:rubberBandColor     trail   1L
+RubberbandWx.draw_rubberband~1#assign:color               lead    1L
+RubberbandWx.draw_rubberband~1#assign:r, g, b, a          lead    1L
+RubberbandWx~2                                            lead    3L
+RubberbandWx.draw_rubberband~2#assign:dc/arg:self.canvas  post    3L
+RubberbandWx.draw_rubberband~2#if:self._rect              lead    1L
+RubberbandWx.draw_rubberband~2#call:dc.SetPen             lead    1L
+RubberbandWx.remove_rubberband~2#if:self.canvas.bitmap/call:dc.DrawBitmap/arg:self.canvas.bitmap post    4L
+_HelpDialog._instance                                     trail   1L
+_HelpDialog.__init__#assign:bold                          lead    1L
+_HelpDialog.__init__#call:sizer.Add~1                     lead    1L
+_HelpDialog.OnClose#assign:_HelpDialog._instance          trail   1L
+_HelpDialog.show#if:cls._instance                         lead    1L
+PrintoutWx#decorator:cbook.deprecated                     lead    1L
+PrintoutWx                                                doc     5L
+PrintoutWx.width                                          lead    1L
+PrintoutWx.HasPage#return                                 lead    1L
+PrintoutWx.OnPrintPage#assign:ppw, pph                    trail   1L
+PrintoutWx.OnPrintPage#assign:pgw, pgh                    trail   1L
+PrintoutWx.OnPrintPage#assign:bgcolor                     lead    3L
+PrintoutWx.OnPrintPage#assign:vscale                      lead    1L
+PrintoutWx.OnPrintPage#assign:self.canvas.figure.dpi~1    lead    1L
+PrintoutWx.OnPrintPage#assign:page_scale                  lead    1L
+PrintoutWx.OnPrintPage#assign:top_margin                  lead    1L
+PrintoutWx.OnPrintPage#assign:user_scale                  lead    2L
+PrintoutWx.OnPrintPage#try                                lead    1L
+PrintoutWx.OnPrintPage#call:self.canvas.figure.set_facecolor~2 lead    1L
+_BackendWx.new_figure_manager#assign:wxapp                lead    1L
+_BackendWx.new_figure_manager#if:wxapp is None/assign:_BackendWx._theWxApp lead    2L

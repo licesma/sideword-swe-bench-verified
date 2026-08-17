@@ -1,0 +1,63 @@
+sideword/1  versioneer.py  62 records  ~6150 tok
+<module>                                                  lead   1L
+<module>                                                  doc    337L
+get_root#assign:root                                      lead   2L
+get_root#if:not (os.path.exists(setup_py) or os.path.exists(versioneer_py))~1/assign:root lead   1L
+get_root#try/assign:me                                    lead   6L
+get_config_from_root#assign:setup_cfg                     lead   4L
+LONG_VERSION_PY                                           lead   1L
+register_vcs_handler                                      trail  1L
+run_command#for:c in commands/try/assign:p                lead   1L
+git_get_keywords#assign:keywords                          lead   4L
+git_versions_from_keywords#assign:TAG                     lead   2L
+git_versions_from_keywords#if:not tags/assign:tags        lead   7L
+git_versions_from_keywords#for:ref in sorted(tags)/if:ref.startswith(tag_prefix) lead   1L
+git_versions_from_keywords#if:verbose~2                   lead   1L
+git_pieces_from_vcs#param:tag_prefix                      post   4L
+git_pieces_from_vcs#assign:describe_out~1                 lead   2L
+git_pieces_from_vcs#if:describe_out is None               lead   1L
+git_pieces_from_vcs#assign:pieces["short"]                trail  1L
+git_pieces_from_vcs#assign:git_describe                   lead   2L
+git_pieces_from_vcs#assign:dirty                          lead   1L
+git_pieces_from_vcs#if:"-" in git_describe                lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/assign:mo      lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/if:not mo/assign:pieces["error"] lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/assign:full_tag lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/assign:pieces["distance"] lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/assign:pieces["short"] lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/else/assign:pieces["closest-tag"] lead   1L
+git_pieces_from_vcs#if:"-" in git_describe/else/assign:pieces["distance"]/arg:count_out trail  1L
+versions_from_parentdir#assign:dirname                    lead   2L
+render_pep440#param:pieces                                post   3L
+render_pep440#if:pieces["closest-tag"]                    lead   2L
+render_pep440#if:pieces["closest-tag"]/else/assign:rendered lead   1L
+render_pep440_pre#param:pieces                            post   1L
+render_pep440_pre#if:pieces["closest-tag"]                lead   2L
+render_pep440_pre#if:pieces["closest-tag"]/else/assign:rendered lead   1L
+render_pep440_post#param:pieces                           post   4L
+render_pep440_post#if:pieces["closest-tag"]               lead   2L
+render_pep440_post#if:pieces["closest-tag"]/else/assign:rendered~1 lead   1L
+render_pep440_old#param:pieces                            post   1L
+render_pep440_old#if:pieces["closest-tag"]                lead   2L
+render_pep440_old#if:pieces["closest-tag"]/else/assign:rendered lead   1L
+render_git_describe#param:pieces                          post   2L
+render_git_describe#if:pieces["closest-tag"]              lead   2L
+render_git_describe#if:pieces["closest-tag"]/else/assign:rendered lead   1L
+render_git_describe_long#param:pieces                     post   2L
+render_git_describe_long#if:pieces["closest-tag"]         lead   2L
+render_git_describe_long#if:pieces["closest-tag"]/else/assign:rendered lead   1L
+render#if:not style or style == "default"/assign:style    trail  1L
+get_versions#param:verbose                                post   1L
+get_versions#if:"versioneer" in sys.modules/del:sys.modules["versioneer"] lead   1L
+get_versions#assign:get_keywords_f                        lead   5L
+get_cmdclass#if:"versioneer" in sys.modules/del:sys.modules["versioneer"] post   12L
+get_cmdclass#import:distutils.core                        lead   1L
+get_cmdclass#import:distutils.command.build_py            lead   9L
+get_cmdclass.cmd_build_py.run#if:cfg.versionfile_build    lead   2L
+get_cmdclass#if:"cx_Freeze" in sys.modules                trail  1L
+get_cmdclass#if:"setuptools" in sys.modules               lead   1L
+get_cmdclass.cmd_sdist.run#assign:self.distribution.metadata.version lead   2L
+get_cmdclass.cmd_sdist.make_release_tree#assign:target_versionfile lead   3L
+do_setup#assign:manifest_in                               lead   4L
+do_setup#if:"versioneer.py" not in simple_includes        lead   4L
+do_setup#call:do_vcs_install                              lead   3L

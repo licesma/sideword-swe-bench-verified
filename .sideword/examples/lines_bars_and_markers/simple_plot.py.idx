@@ -1,0 +1,4 @@
+sideword/1  examples/lines_bars_and_markers/simple_plot.py  3 records  ~95 tok
+<module>                                 doc   7L
+t                                        lead  1L
+<module>#expr:matplotlib.axes.Axes.plot  lead  8L

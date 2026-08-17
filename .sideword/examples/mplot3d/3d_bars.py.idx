@@ -1,0 +1,5 @@
+sideword/1  examples/mplot3d/3d_bars.py  4 records  ~90 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+fig                                   lead  1L
+_x                                    lead  1L

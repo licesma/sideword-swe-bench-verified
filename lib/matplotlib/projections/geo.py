@@ -12,12 +12,7 @@ from matplotlib.transforms import Affine2D, BboxTransformTo, Transform
 
 
 class GeoAxes(Axes):
-    """An abstract base class for geographic projections."""
     class ThetaFormatter(Formatter):
-        """
-        Used to format the theta tick labels.  Converts the native
-        unit of radians into degrees and adds a degree symbol.
-        """
         def __init__(self, round_to=1.0):
             self._round_to = round_to
 
@@ -34,9 +29,6 @@ class GeoAxes(Axes):
     def _init_axis(self):
         self.xaxis = maxis.XAxis(self)
         self.yaxis = maxis.YAxis(self)
-        # Do not register xaxis or yaxis with spines -- as done in
-        # Axes._init_axis() -- until GeoAxes.xaxis.cla() works.
-        # self.spines['geo'].register_axis(self.yaxis)
         self._update_transScale()
 
     def cla(self):
@@ -50,8 +42,6 @@ class GeoAxes(Axes):
         self.xaxis.set_ticks_position('none')
         self.yaxis.set_ticks_position('none')
         self.yaxis.set_tick_params(label1On=True)
-        # Why do we need to turn on yaxis tick labels, but
-        # xaxis tick labels are already on?
 
         self.grid(rcParams['axes.grid'])
 
@@ -59,21 +49,17 @@ class GeoAxes(Axes):
         Axes.set_ylim(self, -np.pi / 2.0, np.pi / 2.0)
 
     def _set_lim_and_transforms(self):
-        # A (possibly non-linear) projection on the (already scaled) data
         self.transProjection = self._get_core_transform(self.RESOLUTION)
 
         self.transAffine = self._get_affine_transform()
 
         self.transAxes = BboxTransformTo(self.bbox)
 
-        # The complete data transformation stack -- from data all the
-        # way to display coordinates
         self.transData = \
             self.transProjection + \
             self.transAffine + \
             self.transAxes
 
-        # This is the transform for longitude ticks.
         self._xaxis_pretransform = \
             Affine2D() \
             .scale(1, self._longitude_cap * 2) \
@@ -90,7 +76,6 @@ class GeoAxes(Axes):
             self.transData + \
             Affine2D().translate(0, -4)
 
-        # This is the transform for latitude ticks.
         yaxis_stretch = Affine2D().scale(np.pi * 2, 1).translate(-np.pi, 0)
         yaxis_space = Affine2D().scale(1, 1.1)
         self._yaxis_transform = \
@@ -157,7 +142,6 @@ class GeoAxes(Axes):
     set_ylim = set_xlim
 
     def format_coord(self, lon, lat):
-        'return a format string formatting the coordinate'
         lon, lat = np.rad2deg([lon, lat])
         if lat >= 0.0:
             ns = 'N'
@@ -171,27 +155,16 @@ class GeoAxes(Axes):
                 % (abs(lat), ns, abs(lon), ew))
 
     def set_longitude_grid(self, degrees):
-        """
-        Set the number of degrees between each longitude grid.
-        """
-        # Skip -180 and 180, which are the fixed limits.
         grid = np.arange(-180 + degrees, 180, degrees)
         self.xaxis.set_major_locator(FixedLocator(np.deg2rad(grid)))
         self.xaxis.set_major_formatter(self.ThetaFormatter(degrees))
 
     def set_latitude_grid(self, degrees):
-        """
-        Set the number of degrees between each latitude grid.
-        """
-        # Skip -90 and 90, which are the fixed limits.
         grid = np.arange(-90 + degrees, 90, degrees)
         self.yaxis.set_major_locator(FixedLocator(np.deg2rad(grid)))
         self.yaxis.set_major_formatter(self.ThetaFormatter(degrees))
 
     def set_longitude_grid_ends(self, degrees):
-        """
-        Set the latitude(s) at which to stop drawing the longitude grids.
-        """
         self._longitude_cap = np.deg2rad(degrees)
         self._xaxis_pretransform \
             .clear() \
@@ -199,27 +172,13 @@ class GeoAxes(Axes):
             .translate(0.0, -self._longitude_cap)
 
     def get_data_ratio(self):
-        '''
-        Return the aspect ratio of the data itself.
-        '''
         return 1.0
 
-    ### Interactive panning
 
     def can_zoom(self):
-        """
-        Return *True* if this axes supports the zoom box button functionality.
-
-        This axes object does not support interactive zoom box.
-        """
         return False
 
     def can_pan(self) :
-        """
-        Return *True* if this axes supports the pan/zoom button functionality.
-
-        This axes object does not support interactive pan/zoom.
-        """
         return False
 
     def start_pan(self, x, y, button):
@@ -233,18 +192,11 @@ class GeoAxes(Axes):
 
 
 class _GeoTransform(Transform):
-    # Factoring out some common functionality.
     input_dims = 2
     output_dims = 2
     is_separable = False
 
     def __init__(self, resolution):
-        """
-        Create a new geographical transform.
-
-        Resolution is the number of steps to interpolate between each input
-        line segment to approximate its path in curved space.
-        """
         Transform.__init__(self)
         self._resolution = resolution
 
@@ -252,7 +204,6 @@ class _GeoTransform(Transform):
         return "{}({})".format(type(self).__name__, self._resolution)
 
     def transform_path_non_affine(self, path):
-        # docstring inherited
         ipath = path.interpolated(self._resolution)
         return Path(self.transform(ipath.vertices), ipath.codes)
 
@@ -261,21 +212,16 @@ class AitoffAxes(GeoAxes):
     name = 'aitoff'
 
     class AitoffTransform(_GeoTransform):
-        """The base Aitoff transform."""
 
         def transform_non_affine(self, ll):
-            # docstring inherited
             longitude = ll[:, 0]
             latitude = ll[:, 1]
 
-            # Pre-compute some values
             half_long = longitude / 2.0
             cos_latitude = np.cos(latitude)
 
             alpha = np.arccos(cos_latitude * np.cos(half_long))
-            # Avoid divide-by-zero errors using same method as NumPy.
             alpha[alpha == 0.0] = 1e-20
-            # We want unnormalized sinc.  numpy.sinc gives us normalized
             sinc_alpha = np.sin(alpha) / alpha
 
             xy = np.empty_like(ll, float)
@@ -284,18 +230,14 @@ class AitoffAxes(GeoAxes):
             return xy
 
         def inverted(self):
-            # docstring inherited
             return AitoffAxes.InvertedAitoffTransform(self._resolution)
 
     class InvertedAitoffTransform(_GeoTransform):
 
         def transform_non_affine(self, xy):
-            # docstring inherited
-            # MGDTODO: Math is hard ;(
             return xy
 
         def inverted(self):
-            # docstring inherited
             return AitoffAxes.AitoffTransform(self._resolution)
 
     def __init__(self, *args, **kwargs):
@@ -312,14 +254,11 @@ class HammerAxes(GeoAxes):
     name = 'hammer'
 
     class HammerTransform(_GeoTransform):
-        """The base Hammer transform."""
 
         def transform_non_affine(self, ll):
-            # docstring inherited
             longitude = ll[:, 0:1]
             latitude  = ll[:, 1:2]
 
-            # Pre-compute some values
             half_long = longitude / 2.0
             cos_latitude = np.cos(latitude)
             sqrt2 = np.sqrt(2.0)
@@ -330,13 +269,11 @@ class HammerAxes(GeoAxes):
             return np.concatenate((x, y), 1)
 
         def inverted(self):
-            # docstring inherited
             return HammerAxes.InvertedHammerTransform(self._resolution)
 
     class InvertedHammerTransform(_GeoTransform):
 
         def transform_non_affine(self, xy):
-            # docstring inherited
             x, y = xy.T
             z = np.sqrt(1 - (x / 4) ** 2 - (y / 2) ** 2)
             longitude = 2 * np.arctan((z * x) / (2 * (2 * z ** 2 - 1)))
@@ -344,7 +281,6 @@ class HammerAxes(GeoAxes):
             return np.column_stack([longitude, latitude])
 
         def inverted(self):
-            # docstring inherited
             return HammerAxes.HammerTransform(self._resolution)
 
     def __init__(self, *args, **kwargs):
@@ -361,10 +297,8 @@ class MollweideAxes(GeoAxes):
     name = 'mollweide'
 
     class MollweideTransform(_GeoTransform):
-        """The base Mollweide transform."""
 
         def transform_non_affine(self, ll):
-            # docstring inherited
             def d(theta):
                 delta = (-(theta + np.sin(theta) - pi_sin_l)
                          / (1 + np.cos(theta)))
@@ -374,11 +308,11 @@ class MollweideAxes(GeoAxes):
             latitude  = ll[:, 1]
 
             clat = np.pi/2 - np.abs(latitude)
-            ihigh = clat < 0.087  # within 5 degrees of the poles
+            ihigh = clat < 0.087
             ilow = ~ihigh
             aux = np.empty(latitude.shape, dtype=float)
 
-            if ilow.any():  # Newton-Raphson iteration
+            if ilow.any():
                 pi_sin_l = np.pi * np.sin(latitude[ilow])
                 theta = 2.0 * latitude[ilow]
                 delta, large_delta = d(theta)
@@ -387,7 +321,7 @@ class MollweideAxes(GeoAxes):
                     delta, large_delta = d(theta)
                 aux[ilow] = theta / 2
 
-            if ihigh.any():  # Taylor series-based approx. solution
+            if ihigh.any():
                 e = clat[ihigh]
                 d = 0.5 * (3 * np.pi * e**2) ** (1.0/3)
                 aux[ihigh] = (np.pi/2 - d) * np.sign(latitude[ihigh])
@@ -399,18 +333,14 @@ class MollweideAxes(GeoAxes):
             return xy
 
         def inverted(self):
-            # docstring inherited
             return MollweideAxes.InvertedMollweideTransform(self._resolution)
 
     class InvertedMollweideTransform(_GeoTransform):
 
         def transform_non_affine(self, xy):
-            # docstring inherited
             x = xy[:, 0:1]
             y = xy[:, 1:2]
 
-            # from Equations (7, 8) of
-            # http://mathworld.wolfram.com/MollweideProjection.html
             theta = np.arcsin(y / np.sqrt(2))
             lon = (np.pi / (2 * np.sqrt(2))) * x / np.cos(theta)
             lat = np.arcsin((2 * theta + np.sin(2 * theta)) / np.pi)
@@ -418,7 +348,6 @@ class MollweideAxes(GeoAxes):
             return np.concatenate((lon, lat), 1)
 
         def inverted(self):
-            # docstring inherited
             return MollweideAxes.MollweideTransform(self._resolution)
 
     def __init__(self, *args, **kwargs):
@@ -435,20 +364,13 @@ class LambertAxes(GeoAxes):
     name = 'lambert'
 
     class LambertTransform(_GeoTransform):
-        """The base Lambert transform."""
 
         def __init__(self, center_longitude, center_latitude, resolution):
-            """
-            Create a new Lambert transform.  Resolution is the number of steps
-            to interpolate between each input line segment to approximate its
-            path in curved Lambert space.
-            """
             _GeoTransform.__init__(self, resolution)
             self._center_longitude = center_longitude
             self._center_latitude = center_latitude
 
         def transform_non_affine(self, ll):
-            # docstring inherited
             longitude = ll[:, 0:1]
             latitude  = ll[:, 1:2]
             clong = self._center_longitude
@@ -458,7 +380,7 @@ class LambertAxes(GeoAxes):
             diff_long = longitude - clong
             cos_diff_long = np.cos(diff_long)
 
-            inner_k = np.maximum(  # Prevent divide-by-zero problems
+            inner_k = np.maximum(
                 1 + np.sin(clat)*sin_lat + np.cos(clat)*cos_lat*cos_diff_long,
                 1e-15)
             k = np.sqrt(2 / inner_k)
@@ -468,7 +390,6 @@ class LambertAxes(GeoAxes):
             return np.concatenate((x, y), 1)
 
         def inverted(self):
-            # docstring inherited
             return LambertAxes.InvertedLambertTransform(
                 self._center_longitude,
                 self._center_latitude,
@@ -482,7 +403,6 @@ class LambertAxes(GeoAxes):
             self._center_latitude = center_latitude
 
         def transform_non_affine(self, xy):
-            # docstring inherited
             x = xy[:, 0:1]
             y = xy[:, 1:2]
             clong = self._center_longitude
@@ -500,7 +420,6 @@ class LambertAxes(GeoAxes):
             return np.concatenate((lon, lat), 1)
 
         def inverted(self):
-            # docstring inherited
             return LambertAxes.LambertTransform(
                 self._center_longitude,
                 self._center_latitude,

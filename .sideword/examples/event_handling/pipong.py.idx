@@ -1,0 +1,16 @@
+sideword/1  examples/event_handling/pipong.py  15 records  ~310 tok
+<module>                                                  doc    9L
+Puck.update#if:self.x < fudge                             lead   1L
+Puck.update#if:self.y < -1 + fudge or self.y > 1 - fudge/assign:self.vy~2 lead   1L
+Game.ax                                                   lead   1L
+Game.__init__#assign:pA,                                  lead   1L
+Game.x                                                    lead   1L
+Game.__init__#assign:self.centerline,                     lead   1L
+Game.puckdisp                                             lead   1L
+Game.inst                                                 trail  1L
+Game.draw#call:self.canvas.restore_region                 lead   1L
+Game.draw#if:self.distract                                lead   1L
+Game.draw#if:self.on                                      lead   1L
+Game.draw#if:self.on/for:puck in self.pucks/if:puck.update(self.pads)/call:self.pads[0].disp.set_label lead   1L
+Game.draw#call:self.canvas.blit                           lead   1L
+Game.draw#if:self.cnt == 50000/call:print                 lead   1L

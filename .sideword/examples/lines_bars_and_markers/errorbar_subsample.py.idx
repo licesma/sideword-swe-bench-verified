@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/errorbar_subsample.py  4 records  ~90 tok
+<module>                  doc   8L
+x                         lead  1L
+yerr                      lead  1L
+<module>#assign:fig, axs  lead  1L

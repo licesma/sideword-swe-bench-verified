@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/bars3d.py  7 records  ~230 tok
+<module>                                              doc   8L
+<module>#import:mpl_toolkits.mplot3d                  lead  1L
+<module>#call:np.random.seed                          lead  1L
+xs                                                    lead  1L
+cs                                                    lead  2L
+<module>#for:c, k in zip(colors, yticks)/call:ax.bar  lead  1L
+<module>#call:ax.set_yticks                           lead  1L

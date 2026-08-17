@@ -1,0 +1,4 @@
+sideword/1  examples/recipes/placing_text_boxes.py  3 records  ~160 tok
+<module>               doc   11L
+props                  lead  1L
+<module>#call:ax.text  lead  1L

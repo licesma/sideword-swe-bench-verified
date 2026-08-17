@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/voxels.py  7 records  ~150 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#assign:x, y, z               lead  1L
+cube1                                 lead  1L
+voxels                                lead  1L
+colors                                lead  1L
+fig                                   lead  1L

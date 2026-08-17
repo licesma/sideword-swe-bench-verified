@@ -1,0 +1,5 @@
+sideword/1  examples/userdemo/colormap_normalizations_custom.py  4 records  ~130 tok
+<module>                                doc   7L
+MidpointNormalize                       lead  2L
+MidpointNormalize.__call__#assign:x, y  lead  2L
+<module>#assign:fig, ax                 lead  1L

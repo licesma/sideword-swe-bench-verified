@@ -1,0 +1,5 @@
+sideword/1  examples/mplot3d/quiver3d.py  4 records  ~95 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#assign:x, y, z               lead  1L
+u                                     lead  1L

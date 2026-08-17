@@ -1,0 +1,240 @@
+sideword/1  lib/matplotlib/transforms.py  239 records  ~12620 tok
+<module>                                                  doc    30L
+<module>#import:re                                        lead   3L
+_indent_str                                               trail  1L
+TransformNode                                             doc    7L
+TransformNode.INVALID_NON_AFFINE                          lead   3L
+TransformNode.is_affine                                   lead   2L
+TransformNode.__init__                                    doc    10L
+TransformNode._invalid                                    lead   2L
+TransformNode.__str__#return                              lead   1L
+TransformNode.__getstate__#return                         lead   1L
+TransformNode.__setstate__#assign:self._parents           lead   3L
+TransformNode.invalidate                                  doc    5L
+TransformNode._invalidate_internal                        doc    4L
+TransformNode._invalidate_internal#param:self             post   4L
+TransformNode._invalidate_internal#assign:status_changed  lead   5L
+TransformNode._invalidate_internal#if:self.pass_through or status_changed/for:parent in list(self._parents.values())/assign:parent lead   1L
+TransformNode.set_children~1                              doc    6L
+TransformNode.set_children~1#for:child in children        lead   3L
+TransformNode.set_children~1#for:child in children/assign:ref lead   3L
+TransformNode.frozen                                      doc    6L
+TransformNode.write_graphviz                              doc    18L
+BboxBase                                                  doc    10L
+BboxBase.is_unit                                          doc    1L
+BboxBase.x0                                               doc    6L
+BboxBase.y0                                               doc    6L
+BboxBase.x1                                               doc    6L
+BboxBase.y1                                               doc    6L
+BboxBase.p0                                               doc    6L
+BboxBase.p1                                               doc    6L
+BboxBase.xmin                                             doc    1L
+BboxBase.ymin                                             doc    1L
+BboxBase.xmax                                             doc    1L
+BboxBase.ymax                                             doc    1L
+BboxBase.min                                              doc    1L
+BboxBase.max                                              doc    1L
+BboxBase.intervalx                                        doc    5L
+BboxBase.intervaly                                        doc    5L
+BboxBase.width                                            doc    1L
+BboxBase.height                                           doc    1L
+BboxBase.size                                             doc    1L
+BboxBase.bounds                                           doc    1L
+BboxBase.extents                                          doc    1L
+BboxBase.extents#return                                   trail  1L
+BboxBase.containsx                                        doc    3L
+BboxBase.containsy                                        doc    3L
+BboxBase.contains                                         doc    3L
+BboxBase.overlaps                                         doc    7L
+BboxBase.fully_containsx                                  doc    3L
+BboxBase.fully_containsy                                  doc    3L
+BboxBase.fully_contains                                   doc    3L
+BboxBase.fully_overlaps                                   doc    8L
+BboxBase.transformed                                      doc    3L
+BboxBase.inverse_transformed                              doc    4L
+BboxBase.anchored                                         doc    23L
+BboxBase.shrunk                                           doc    6L
+BboxBase.shrunk_to_aspect                                 doc    9L
+BboxBase.splitx                                           doc    4L
+BboxBase.splity                                           doc    4L
+BboxBase.count_contains                                   doc    8L
+BboxBase.count_overlaps                                   doc    7L
+BboxBase.expanded                                         doc    4L
+BboxBase.padded                                           doc    1L
+BboxBase.translated                                       doc    1L
+BboxBase.corners                                          doc    6L
+BboxBase.rotated                                          doc    5L
+BboxBase.union                                            doc    1L
+BboxBase.intersection                                     doc    4L
+Bbox                                                      doc    3L
+Bbox.__init__~1                                           doc    12L
+Bbox._points_orig                                         lead   3L
+Bbox.unit                                                 doc    4L
+Bbox.null                                                 doc    4L
+Bbox.from_bounds                                          doc    6L
+Bbox.from_extents                                         doc    6L
+Bbox.ignore                                               doc    11L
+Bbox.update_from_path                                     doc    17L
+Bbox.update_from_data_xy                                  doc    18L
+Bbox.get_points                                           doc    4L
+Bbox.set_points                                           doc    5L
+Bbox.set                                                  doc    4L
+Bbox.mutated                                              doc    1L
+Bbox.mutatedx                                             doc    1L
+Bbox.mutatedy                                             doc    1L
+TransformedBbox                                           doc    5L
+TransformedBbox.__init__                                  doc    7L
+TransformedBbox.get_points~1#if:self._invalid             lead   1L
+TransformedBbox.get_points~1#if:self._invalid/assign:points~1 lead   3L
+LockableBbox                                              doc    6L
+LockableBbox.__init__                                     doc    19L
+LockableBbox.get_points~1#if:self._invalid                lead   1L
+LockableBbox.locked_x0~1                                  doc    3L
+LockableBbox.locked_y0~1                                  doc    3L
+LockableBbox.locked_x1~1                                  doc    3L
+LockableBbox.locked_y1~1                                  doc    3L
+Transform                                                 doc    24L
+Transform.__add__                                         doc    4L
+Transform.__radd__                                        doc    4L
+Transform._iter_break_from_left_to_right                  lead   3L
+Transform._iter_break_from_left_to_right                  doc    10L
+Transform.depth                                           doc    10L
+Transform.contains_branch                                 doc    10L
+Transform.contains_branch#for:_, sub_tree in self._iter_break_from_left_to_right() lead   1L
+Transform.contains_branch_seperately                      doc    10L
+Transform.contains_branch_seperately#return               lead   2L
+Transform.__sub__                                         doc    21L
+Transform.__sub__#if:not isinstance(other, Transform)     lead   1L
+Transform.__sub__#if:other.has_inverse                    lead   1L
+Transform.__array__                                       doc    3L
+Transform.transform                                       doc    9L
+Transform.transform#assign:values~1                       lead   2L
+Transform.transform#assign:res                            lead   1L
+Transform.transform#if:ndim == 0                          lead   1L
+Transform.transform#if:ndim == 0/assert:not np.ma.is_masked(res) trail  1L
+Transform.transform_affine                                doc    17L
+Transform.transform_non_affine                            doc    16L
+Transform.transform_bbox                                  doc    6L
+Transform.get_affine                                      doc    3L
+Transform.get_matrix                                      doc    5L
+Transform.transform_point                                 doc    8L
+Transform.transform_path                                  doc    8L
+Transform.transform_path_affine                           doc    9L
+Transform.transform_path_non_affine                       doc    9L
+Transform.transform_angles                                doc    22L
+Transform.transform_angles#if:self.input_dims != 2 or self.output_dims != 2 lead   1L
+Transform.transform_angles#if:not radians~1               lead   1L
+Transform.transform_angles#assign:pts2                    lead   1L
+Transform.transform_angles#assign:tpts                    lead   1L
+Transform.transform_angles#assign:d                       lead   1L
+Transform.transform_angles#if:not radians~2               lead   1L
+Transform.inverted                                        doc    9L
+TransformWrapper                                          doc    13L
+TransformWrapper.__init__                                 doc    4L
+TransformWrapper.frozen#return                            lead   1L
+TransformWrapper.get_matrix                               post   3L
+TransformWrapper.set                                      doc    6L
+AffineBase                                                doc    4L
+AffineBase.__array__#return                               lead   1L
+AffineBase.transform#return                               lead   1L
+AffineBase.transform_affine#raise:NotImplementedError     lead   1L
+AffineBase.transform_non_affine#return                    lead   1L
+AffineBase.transform_path#return                          lead   1L
+AffineBase.transform_path_affine#return                   lead   1L
+AffineBase.transform_path_non_affine#return               lead   1L
+AffineBase.get_affine#return                              lead   1L
+Affine2DBase                                              doc    15L
+Affine2DBase.frozen#return                                lead   1L
+Affine2DBase.to_values                                    doc    3L
+Affine2DBase.matrix_from_values                           doc    8L
+Affine2DBase.transform_point#assign:mtx                   lead   1L
+Affine2DBase.transform_affine~2#if:not isinstance(points, (np.ma.MaskedArray, np.ndarray)) lead   4L
+Affine2DBase.inverted#if:self._inverted is None or self._invalid lead   1L
+Affine2D                                                  doc    3L
+Affine2D.__init__                                         doc    9L
+Affine2D.__init__#if:matrix is None/assign:matrix         lead   1L
+Affine2D.from_values                                      doc    10L
+Affine2D.get_matrix                                       doc    9L
+Affine2D.set_matrix                                       doc    9L
+Affine2D.set                                              doc    4L
+Affine2D.identity                                         doc    7L
+Affine2D.clear                                            doc    3L
+Affine2D.clear#assign:self._mtx                           lead   1L
+Affine2D.rotate                                           doc    7L
+Affine2D.rotate_deg                                       doc    7L
+Affine2D.rotate_around                                    doc    7L
+Affine2D.rotate_deg_around                                doc    7L
+Affine2D.rotate_deg_around#assign:x, y                    lead   1L
+Affine2D.translate                                        doc    7L
+Affine2D.scale                                            doc    10L
+Affine2D.skew                                             doc    10L
+Affine2D.skew_deg                                         doc    10L
+IdentityTransform                                         doc    4L
+IdentityTransform.frozen#return                           lead   1L
+IdentityTransform.get_matrix#return                       lead   1L
+IdentityTransform.transform#return                        lead   1L
+IdentityTransform.transform_affine#return                 lead   1L
+IdentityTransform.transform_non_affine#return             lead   1L
+IdentityTransform.transform_path#return                   lead   1L
+IdentityTransform.transform_path_affine#return            lead   1L
+IdentityTransform.transform_path_non_affine#return        lead   1L
+IdentityTransform.get_affine#return                       lead   1L
+IdentityTransform.inverted#return                         lead   1L
+BlendedGenericTransform                                   doc    7L
+BlendedGenericTransform.__init__                          doc    10L
+BlendedGenericTransform.__init__#param:self               post   1L
+BlendedGenericTransform.__eq__#if:isinstance(other, (BlendedAffine2D, BlendedGenericTransform)) lead   1L
+BlendedGenericTransform.contains_branch_seperately#return lead   1L
+BlendedGenericTransform.contains_branch#return            lead   1L
+BlendedGenericTransform.frozen#return                     lead   1L
+BlendedGenericTransform.transform_non_affine#if:self._x.is_affine and self._y.is_affine lead   1L
+BlendedGenericTransform.inverted#return                   lead   1L
+BlendedGenericTransform.get_affine#if:self._invalid or self._affine is None lead   1L
+BlendedGenericTransform.get_affine#if:self._invalid or self._affine is None/if:self._x == self._y/else/assign:mtx lead   3L
+BlendedAffine2D                                           doc    7L
+BlendedAffine2D.__init__                                  doc    13L
+BlendedAffine2D.__eq__#if:isinstance(other, (BlendedAffine2D, BlendedGenericTransform)) lead   1L
+BlendedAffine2D.contains_branch_seperately#return         lead   1L
+BlendedAffine2D.get_matrix#if:self._invalid               lead   1L
+BlendedAffine2D.get_matrix#if:self._invalid/if:self._x == self._y/else/assign:self._mtx lead   3L
+blended_transform_factory                                 doc    7L
+CompositeGenericTransform                                 doc    7L
+CompositeGenericTransform.__init__                        doc    9L
+CompositeGenericTransform._invalid                        lead   1L
+CompositeGenericTransform._invalidate_internal#if:value == Transform.INVALID_AFFINE and not self._b.is_affine and (not self._a.is_affine or invalidating_node is self._a) lead   5L
+CompositeGenericTransform.transform_affine#return         lead   1L
+CompositeGenericTransform.transform_non_affine#if:self._a.is_affine and self._b.is_affine lead   1L
+CompositeGenericTransform.transform_path_non_affine#if:self._a.is_affine and self._b.is_affine lead   1L
+CompositeGenericTransform.get_affine#if:not self._b.is_affine lead   1L
+CompositeGenericTransform.inverted#return                 lead   1L
+CompositeAffine2D                                         doc    6L
+CompositeAffine2D.__init__                                doc    11L
+CompositeAffine2D.get_matrix#if:self._invalid             lead   1L
+composite_transform_factory                               doc    13L
+composite_transform_factory#if:isinstance(a, IdentityTransform) lead   4L
+BboxTransform                                             doc    4L
+BboxTransform.__init__                                    doc    4L
+BboxTransform.get_matrix#if:self._invalid                 lead   1L
+BboxTransformTo                                           doc    5L
+BboxTransformTo.__init__                                  doc    4L
+BboxTransformTo.get_matrix#if:self._invalid               lead   1L
+BboxTransformToMaxOnly                                    doc    5L
+BboxTransformToMaxOnly.get_matrix#if:self._invalid        lead   1L
+BboxTransformFrom                                         doc    4L
+BboxTransformFrom.get_matrix#if:self._invalid             lead   1L
+ScaledTranslation                                         doc    4L
+ScaledTranslation.get_matrix#if:self._invalid             lead   1L
+TransformedPath                                           doc    12L
+TransformedPath.__init__                                  doc    4L
+TransformedPath._revalidate#if:(self._invalid & self.INVALID_NON_AFFINE == self.INVALID_NON_AFFINE) or self._transformed_path is None lead   1L
+TransformedPath.get_transformed_points_and_affine         doc    7L
+TransformedPath.get_transformed_path_and_affine           doc    5L
+TransformedPath.get_fully_transformed_path                doc    3L
+TransformedPatchPath                                      doc    5L
+TransformedPatchPath.__init__                             doc    4L
+TransformedPatchPath._revalidate#if:self._transformed_path is None or self._path != patch_path or (self._invalid & self.INVALID_NON_AFFINE == self.INVALID_NON_AFFINE) lead   2L
+nonsingular                                               doc    26L
+interval_contains                                         doc    15L
+_interval_contains_close                                  doc    19L
+interval_contains_open                                    doc    15L
+offset_copy                                               doc    19L

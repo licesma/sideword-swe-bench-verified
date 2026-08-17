@@ -1,0 +1,8 @@
+sideword/1  examples/lines_bars_and_markers/scatter_piecharts.py  7 records  ~190 tok
+<module>                    doc    9L
+r1                          lead   1L
+r1                          trail  1L
+r2                          trail  1L
+sizes                       lead   1L
+x                           lead   4L
+<module>#import:matplotlib  lead   9L

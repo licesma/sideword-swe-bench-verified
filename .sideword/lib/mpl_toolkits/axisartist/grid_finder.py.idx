@@ -1,0 +1,13 @@
+sideword/1  lib/mpl_toolkits/axisartist/grid_finder.py  12 records  ~480 tok
+ExtremeFinderSimple                                       lead   1L
+ExtremeFinderSimple.__call__                              doc    6L
+ExtremeFinderSimple._add_pad                              doc    4L
+GridFinderBase.__init__                                   doc    7L
+GridFinderBase.get_grid_info                              doc    4L
+GridFinderBase.get_grid_info#assign:lon_min, lon_max, lat_min, lat_max lead   2L
+GridFinderBase._get_raw_grid_lines#assign:lons_i/arg:lon_min trail  1L
+GridFinder.__init__                                       doc    8L
+MaxNLocator.__init__#call:mticker.MaxNLocator.__init__    lead   1L
+FormatterPrettyPrint                                      lead   1L
+DictFormatter.__init__                                    doc    4L
+DictFormatter.__call__                                    doc    3L

@@ -1,0 +1,10 @@
+sideword/1  lib/matplotlib/backends/_backend_pdf_ps.py  9 records  ~220 tok
+<module>                                                  doc    3L
+RendererPDFPSBase.flipy                                   lead   3L
+RendererPDFPSBase.flipy#return                            lead   1L
+RendererPDFPSBase.flipy#return                            trail  1L
+RendererPDFPSBase.option_scale_image#return               lead   1L
+RendererPDFPSBase.option_scale_image#return               trail  1L
+RendererPDFPSBase.option_image_nocomposite#return         lead   2L
+RendererPDFPSBase.get_canvas_width_height#return          lead   1L
+RendererPDFPSBase.get_text_width_height_descent#if:mpl.rcParams["text.usetex"] lead   1L

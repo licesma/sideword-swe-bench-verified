@@ -1,15 +1,9 @@
-"""
-=========
-Pgf Fonts
-=========
-
-"""
 
 import matplotlib.pyplot as plt
 plt.rcParams.update({
     "font.family": "serif",
-    "font.serif": [],                    # use latex default serif font
-    "font.sans-serif": ["DejaVu Sans"],  # use a specific sans-serif font
+    "font.serif": [],
+    "font.sans-serif": ["DejaVu Sans"],
 })
 
 plt.figure(figsize=(4.5, 2.5))

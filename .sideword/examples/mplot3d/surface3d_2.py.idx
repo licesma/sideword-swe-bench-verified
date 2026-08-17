@@ -1,0 +1,5 @@
+sideword/1  examples/mplot3d/surface3d_2.py  4 records  ~95 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+u                                     lead  1L
+<module>#call:ax.plot_surface         lead  1L

@@ -1,0 +1,25 @@
+sideword/1  examples/specialty_plots/leftventricle_bulleye.py  24 records  ~870 tok
+<module>                                           doc    8L
+bullseye_plot                                      doc    29L
+bullseye_plot#for:i in range(r.shape[0])           lead   1L
+bullseye_plot#for:i in range(6)~1                  lead   1L
+bullseye_plot#for:i in range(4)~1                  lead   1L
+bullseye_plot#assign:r0~1                          lead   1L
+bullseye_plot#for:i in range(6)~2/assign:theta0~1  lead   1L
+bullseye_plot#assign:r0~3                          lead   1L
+bullseye_plot#for:i in range(6)~3/assign:theta0~1  lead   1L
+bullseye_plot#assign:r0~5                          lead   1L
+bullseye_plot#for:i in range(4)~2/assign:theta0~1  lead   1L
+bullseye_plot#if:data.size == 17                   lead   1L
+data                                               lead   1L
+<module>#assign:fig, ax                            lead   1L
+axl                                                lead   1L
+cmap                                               lead   2L
+cb1                                                lead   5L
+cmap2                                              lead   2L
+cb2                                                lead   5L
+cmap3                                              lead   3L
+bounds                                             lead   3L
+cb3#arg:boundaries                                 lead   2L
+cb3#arg:ticks                                      trail  1L
+<module>#call:bullseye_plot~1                      lead   1L

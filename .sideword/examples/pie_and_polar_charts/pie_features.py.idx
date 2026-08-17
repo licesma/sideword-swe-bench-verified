@@ -1,0 +1,6 @@
+sideword/1  examples/pie_and_polar_charts/pie_features.py  5 records  ~290 tok
+<module>                            doc    22L
+labels                              lead   1L
+explode#item:0~1                    trail  1L
+<module>#call:ax1.axis/arg:'equal'  trail  1L
+<module>#import:matplotlib          lead   9L

@@ -1,0 +1,7 @@
+sideword/1  examples/userdemo/custom_boxstyle01.py  6 records  ~180 tok
+<module>                        doc     6L
+custom_box_style                doc     8L
+custom_box_style#assign:mypad   lead~1  1L
+custom_box_style#assign:mypad   lead~2  1L
+custom_box_style#assign:width   lead    1L
+custom_box_style#assign:x0, y0  lead    1L

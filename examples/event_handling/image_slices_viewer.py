@@ -1,10 +1,3 @@
-"""
-===================
-Image Slices Viewer
-===================
-
-Scroll through 2D image slices of a 3D array.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt

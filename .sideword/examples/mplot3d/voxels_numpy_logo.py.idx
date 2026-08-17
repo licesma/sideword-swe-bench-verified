@@ -1,0 +1,6 @@
+sideword/1  examples/mplot3d/voxels_numpy_logo.py  5 records  ~120 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+n_voxels                              lead  1L
+filled_2                              lead  1L
+<module>#assign:x, y, z               lead  1L

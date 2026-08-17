@@ -1,7 +1,3 @@
-"""
-Streamline plotting for 2D vector fields.
-
-"""
 
 import numpy as np
 
@@ -20,69 +16,6 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
                cmap=None, norm=None, arrowsize=1, arrowstyle='-|>',
                minlength=0.1, transform=None, zorder=None, start_points=None,
                maxlength=4.0, integration_direction='both'):
-    """
-    Draw streamlines of a vector flow.
-
-    Parameters
-    ----------
-    x, y : 1D arrays
-        An evenly spaced grid.
-    u, v : 2D arrays
-        *x* and *y*-velocities. The number of rows and columns must match
-        the length of *y* and *x*, respectively.
-    density : float or (float, float)
-        Controls the closeness of streamlines. When ``density = 1``, the domain
-        is divided into a 30x30 grid. *density* linearly scales this grid.
-        Each cell in the grid can have, at most, one traversing streamline.
-        For different densities in each direction, use a tuple
-        (density_x, density_y).
-    linewidth : float or 2D array
-        The width of the stream lines. With a 2D array the line width can be
-        varied across the grid. The array must have the same shape as *u*
-        and *v*.
-    color : matplotlib color code, or 2D array
-        The streamline color. If given an array, its values are converted to
-        colors using *cmap* and *norm*.  The array must have the same shape
-        as *u* and *v*.
-    cmap : `~matplotlib.colors.Colormap`
-        Colormap used to plot streamlines and arrows. This is only used if
-        *color* is an array.
-    norm : `~matplotlib.colors.Normalize`
-        Normalize object used to scale luminance data to 0, 1. If ``None``,
-        stretch (min, max) to (0, 1). This is only used if *color* is an array.
-    arrowsize : float
-        Scaling factor for the arrow size.
-    arrowstyle : str
-        Arrow style specification.
-        See `~matplotlib.patches.FancyArrowPatch`.
-    minlength : float
-        Minimum length of streamline in axes coordinates.
-    start_points : Nx2 array
-        Coordinates of starting points for the streamlines in data coordinates
-        (the same coordinates as the *x* and *y* arrays).
-    zorder : int
-        The zorder of the stream lines and arrows.
-        Artists with lower zorder values are drawn first.
-    maxlength : float
-        Maximum length of streamline in axes coordinates.
-    integration_direction : {'forward', 'backward', 'both'}
-        Integrate the streamline in forward, backward or both directions.
-        default is ``'both'``.
-
-    Returns
-    -------
-    stream_container : StreamplotSet
-        Container object with attributes
-
-        - ``lines``: `.LineCollection` of streamlines
-
-        - ``arrows``: `.PatchCollection` containing `.FancyArrowPatch`
-          objects representing the arrows half-way along stream lines.
-
-        This container will probably change in the future to allow changes
-        to the colormap, alpha, etc. for both lines and arrows, but these
-        changes should be backward compatible.
-    """
     grid = Grid(x, y)
     mask = StreamMask(density)
     dmap = DomainMap(grid, mask)
@@ -90,7 +23,6 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
     if zorder is None:
         zorder = mlines.Line2D.zorder
 
-    # default to data coordinates
     if transform is None:
         transform = axes.transData
 
@@ -135,7 +67,6 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
     line_kw['zorder'] = zorder
     arrow_kw['zorder'] = zorder
 
-    ## Sanity checks.
     if u.shape != grid.shape or v.shape != grid.shape:
         raise ValueError("'u' and 'v' must be of shape 'Grid(x,y)'")
 
@@ -156,16 +87,12 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
     else:
         sp2 = np.asanyarray(start_points, dtype=float).copy()
 
-        # Check if start_points are outside the data boundaries
         for xs, ys in sp2:
             if not (grid.x_origin <= xs <= grid.x_origin + grid.width
                     and grid.y_origin <= ys <= grid.y_origin + grid.height):
                 raise ValueError("Starting point ({}, {}) outside of data "
                                  "boundaries".format(xs, ys))
 
-        # Convert start_points from data to array coords
-        # Shift the seed points from the bottom left of the data so that
-        # data2grid works properly.
         sp2[:, 0] -= grid.x_origin
         sp2[:, 1] -= grid.y_origin
 
@@ -188,7 +115,6 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
     for t in trajectories:
         tgx = np.array(t[0])
         tgy = np.array(t[1])
-        # Rescale from grid-coordinates to data-coordinates.
         tx, ty = dmap.grid2data(*np.array(t))
         tx += grid.x_origin
         ty += grid.y_origin
@@ -196,7 +122,6 @@ def streamplot(axes, x, y, u, v, density=1, linewidth=None, color=None,
         points = np.transpose([tx, ty]).reshape(-1, 1, 2)
         streamlines.extend(np.hstack([points[:-1], points[1:]]))
 
-        # Add arrows half way along each trajectory.
         s = np.cumsum(np.hypot(np.diff(tx), np.diff(ty)))
         n = np.searchsorted(s, s[-1] / 2.)
         arrow_tail = (tx[n], ty[n])
@@ -240,31 +165,12 @@ class StreamplotSet(object):
         self.arrows = arrows
 
 
-# Coordinate definitions
-# ========================
 
 class DomainMap(object):
-    """Map representing different coordinate systems.
-
-    Coordinate definitions:
-
-    * axes-coordinates goes from 0 to 1 in the domain.
-    * data-coordinates are specified by the input x-y coordinates.
-    * grid-coordinates goes from 0 to N and 0 to M for an N x M grid,
-      where N and M match the shape of the input data.
-    * mask-coordinates goes from 0 to N and 0 to M for an N x M mask,
-      where N and M are user-specified to control the density of streamlines.
-
-    This class also has methods for adding trajectories to the StreamMask.
-    Before adding a trajectory, run `start_trajectory` to keep track of regions
-    crossed by a given trajectory. Later, if you decide the trajectory is bad
-    (e.g., if the trajectory is very short) just call `undo_trajectory`.
-    """
 
     def __init__(self, grid, mask):
         self.grid = grid
         self.mask = mask
-        # Constants for conversion between grid- and mask-coordinates
         self.x_grid2mask = (mask.nx - 1) / grid.nx
         self.y_grid2mask = (mask.ny - 1) / grid.ny
 
@@ -275,7 +181,6 @@ class DomainMap(object):
         self.y_data2grid = 1. / grid.dy
 
     def grid2mask(self, xi, yi):
-        """Return nearest space in mask-coords from given grid-coords."""
         return (int(xi * self.x_grid2mask + 0.5),
                 int(yi * self.y_grid2mask + 0.5))
 
@@ -307,7 +212,6 @@ class DomainMap(object):
 
 
 class Grid(object):
-    """Grid of data."""
     def __init__(self, x, y):
 
         if x.ndim == 1:
@@ -352,20 +256,10 @@ class Grid(object):
         return self.ny, self.nx
 
     def within_grid(self, xi, yi):
-        """Return True if point is a valid index of grid."""
-        # Note that xi/yi can be floats; so, for example, we can't simply check
-        # `xi < self.nx` since `xi` can be `self.nx - 1 < xi < self.nx`
         return xi >= 0 and xi <= self.nx - 1 and yi >= 0 and yi <= self.ny - 1
 
 
 class StreamMask(object):
-    """Mask to keep track of discrete regions crossed by streamlines.
-
-    The resolution of this grid determines the approximate spacing between
-    trajectories. Streamlines are only allowed to pass through zeroed cells:
-    When a streamline enters a cell, that cell is set to 1, and no new
-    streamlines are allowed to enter.
-    """
 
     def __init__(self, density):
         try:
@@ -383,20 +277,14 @@ class StreamMask(object):
         return self._mask.__getitem__(*args)
 
     def _start_trajectory(self, xm, ym):
-        """Start recording streamline trajectory"""
         self._traj = []
         self._update_trajectory(xm, ym)
 
     def _undo_trajectory(self):
-        """Remove current trajectory from mask"""
         for t in self._traj:
             self._mask.__setitem__(t, 0)
 
     def _update_trajectory(self, xm, ym):
-        """Update current trajectory position in mask.
-
-        If the new position has already been filled, raise `InvalidIndexError`.
-        """
         if self._current_xy != (xm, ym):
             if self[ym, xm] == 0:
                 self._traj.append((ym, xm))
@@ -414,15 +302,11 @@ class TerminateTrajectory(Exception):
     pass
 
 
-# Integrator definitions
-#========================
 
 def get_integrator(u, v, dmap, minlength, maxlength, integration_direction):
 
-    # rescale velocity onto grid-coordinates for integrations.
     u, v = dmap.data2grid(u, v)
 
-    # speed (path length) will be in axes-coordinates
     u_ax = u / dmap.grid.nx
     v_ax = v / dmap.grid.ny
     speed = np.ma.sqrt(u_ax ** 2 + v_ax ** 2)
@@ -441,15 +325,6 @@ def get_integrator(u, v, dmap, minlength, maxlength, integration_direction):
         return -dxi, -dyi
 
     def integrate(x0, y0):
-        """Return x, y grid-coordinates of trajectory based on starting point.
-
-        Integrate both forward and backward in time from starting point in
-        grid coordinates.
-
-        Integration is terminated when a trajectory reaches a domain boundary
-        or when it crosses into an already occupied cell in the StreamMask. The
-        resulting trajectory is None if it is shorter than `minlength`.
-        """
 
         stotal, x_traj, y_traj = 0., [], []
 
@@ -475,7 +350,7 @@ def get_integrator(u, v, dmap, minlength, maxlength, integration_direction):
 
         if stotal > minlength:
             return x_traj, y_traj
-        else:  # reject short trajectories
+        else:
             dmap.undo_trajectory()
             return None
 
@@ -483,39 +358,8 @@ def get_integrator(u, v, dmap, minlength, maxlength, integration_direction):
 
 
 def _integrate_rk12(x0, y0, dmap, f, maxlength):
-    """2nd-order Runge-Kutta algorithm with adaptive step size.
-
-    This method is also referred to as the improved Euler's method, or Heun's
-    method. This method is favored over higher-order methods because:
-
-    1. To get decent looking trajectories and to sample every mask cell
-       on the trajectory we need a small timestep, so a lower order
-       solver doesn't hurt us unless the data is *very* high resolution.
-       In fact, for cases where the user inputs
-       data smaller or of similar grid size to the mask grid, the higher
-       order corrections are negligible because of the very fast linear
-       interpolation used in `interpgrid`.
-
-    2. For high resolution input data (i.e. beyond the mask
-       resolution), we must reduce the timestep. Therefore, an adaptive
-       timestep is more suited to the problem as this would be very hard
-       to judge automatically otherwise.
-
-    This integrator is about 1.5 - 2x as fast as both the RK4 and RK45
-    solvers in most setups on my machine. I would recommend removing the
-    other two to keep things simple.
-    """
-    # This error is below that needed to match the RK4 integrator. It
-    # is set for visual reasons -- too low and corners start
-    # appearing ugly and jagged. Can be tuned.
     maxerror = 0.003
 
-    # This limit is important (for all integrators) to avoid the
-    # trajectory skipping some mask cells. We could relax this
-    # condition if we use the code which is commented out below to
-    # increment the location gradually. However, due to the efficient
-    # nature of the interpolation, this doesn't boost speed by much
-    # for quite a bit of complexity.
     maxds = min(1. / dmap.mask.nx, 1. / dmap.mask.ny, 0.1)
 
     ds = maxds
@@ -533,8 +377,6 @@ def _integrate_rk12(x0, y0, dmap, f, maxlength):
             k2x, k2y = f(xi + ds * k1x,
                          yi + ds * k1y)
         except IndexError:
-            # Out of the domain on one of the intermediate integration steps.
-            # Take an Euler step to the boundary to improve neatness.
             ds, xf_traj, yf_traj = _euler_step(xf_traj, yf_traj, dmap, f)
             stotal += ds
             break
@@ -547,10 +389,8 @@ def _integrate_rk12(x0, y0, dmap, f, maxlength):
         dy2 = ds * 0.5 * (k1y + k2y)
 
         nx, ny = dmap.grid.shape
-        # Error is normalized to the axes coordinates
         error = np.hypot((dx2 - dx1) / nx, (dy2 - dy1) / ny)
 
-        # Only save step if within error tolerance
         if error < maxerror:
             xi += dx2
             yi += dy2
@@ -562,7 +402,6 @@ def _integrate_rk12(x0, y0, dmap, f, maxlength):
                 break
             stotal += ds
 
-        # recalculate stepsize based on step error
         if error == 0:
             ds = maxds
         else:
@@ -572,7 +411,6 @@ def _integrate_rk12(x0, y0, dmap, f, maxlength):
 
 
 def _euler_step(xf_traj, yf_traj, dmap, f):
-    """Simple Euler integration step that extends streamline to boundary."""
     ny, nx = dmap.grid.shape
     xi = xf_traj[-1]
     yi = yf_traj[-1]
@@ -595,23 +433,18 @@ def _euler_step(xf_traj, yf_traj, dmap, f):
     return ds, xf_traj, yf_traj
 
 
-# Utility functions
-# ========================
 
 def interpgrid(a, xi, yi):
-    """Fast 2D, linear interpolation on an integer grid"""
 
     Ny, Nx = np.shape(a)
     if isinstance(xi, np.ndarray):
         x = xi.astype(int)
         y = yi.astype(int)
-        # Check that xn, yn don't exceed max index
         xn = np.clip(x + 1, 0, Nx - 1)
         yn = np.clip(y + 1, 0, Ny - 1)
     else:
         x = int(xi)
         y = int(yi)
-        # conditional is faster than clipping for integers
         if x == (Nx - 1):
             xn = x
         else:
@@ -639,12 +472,6 @@ def interpgrid(a, xi, yi):
 
 
 def _gen_starting_points(shape):
-    """Yield starting points for streamlines.
-
-    Trying points on the boundary first gives higher quality streamlines.
-    This algorithm starts with a point on the mask corner and spirals inward.
-    This algorithm is inefficient, but fast compared to rest of streamplot.
-    """
     ny, nx = shape
     xfirst = 0
     yfirst = 1

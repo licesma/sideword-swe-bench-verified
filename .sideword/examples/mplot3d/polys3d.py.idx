@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/polys3d.py  7 records  ~230 tok
+<module>                              doc   9L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#call:np.random.seed          lead  1L
+polygon_under_graph                   doc   4L
+verts                                 lead  1L
+xs                                    lead  1L
+zs                                    lead  1L

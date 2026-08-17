@@ -1,10 +1,3 @@
-"""
-=======
-Log Bar
-=======
-
-Plotting a bar chart with a logarithmic y-axis.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 

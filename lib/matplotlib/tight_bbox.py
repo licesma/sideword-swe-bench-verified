@@ -1,20 +1,8 @@
-"""
-This module is to support *bbox_inches* option in savefig command.
-"""
 
 from matplotlib.transforms import Bbox, TransformedBbox, Affine2D
 
 
 def adjust_bbox(fig, bbox_inches, fixed_dpi=None):
-    """
-    Temporarily adjust the figure so that only the specified area
-    (bbox_inches) is saved.
-
-    It modifies fig.bbox, fig.bbox_inches,
-    fig.transFigure._boxout, and fig.patch.  While the figure size
-    changes, the scale of the original figure is conserved.  A
-    function which restores the original values are returned.
-    """
 
     origBbox = fig.bbox
     origBboxInches = fig.bbox_inches
@@ -72,11 +60,6 @@ def adjust_bbox(fig, bbox_inches, fixed_dpi=None):
 
 
 def process_figure_for_rasterizing(fig, bbox_inches_restore, fixed_dpi=None):
-    """
-    This need to be called when figure dpi changes during the drawing
-    (e.g., rasterizing). It recovers the bbox and re-adjust it with
-    the new dpi.
-    """
 
     bbox_inches, restore_bbox = bbox_inches_restore
     restore_bbox()

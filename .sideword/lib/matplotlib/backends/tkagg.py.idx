@@ -1,0 +1,3 @@
+sideword/1  lib/matplotlib/backends/tkagg.py  2 records  ~50 tok
+blit#if:bbox is not None/assign:bboxptr                   lead  1L
+blit#try/except:tk.TclError/if:hasattr(tk, 'interpaddr')/else/call:_tkagg.tkinit lead  1L

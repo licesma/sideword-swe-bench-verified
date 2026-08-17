@@ -1,0 +1,28 @@
+sideword/1  lib/mpl_toolkits/axisartist/floating_axes.py  27 records  ~1090 tok
+<module>                                                  doc     3L
+<module>#import:numpy                                     lead    2L
+FixedAxisArtistHelper.__init__                            doc     4L
+FixedAxisArtistHelper.__init__#assign:value, nth_coord/arg:side trail   1L
+FixedAxisArtistHelper.get_tick_transform#return           trail   1L
+FixedAxisArtistHelper.get_tick_iterators                  doc     1L
+FixedAxisArtistHelper.get_tick_iterators#if:self.nth_coord == 0~2 lead    1L
+FixedAxisArtistHelper.get_tick_iterators.f1#assign:dd/arg:yy1b-yy1a trail   1L
+FixedAxisArtistHelper.get_tick_iterators.f1#assign:dd2/arg:yy2b-yy2a trail   1L
+FixedAxisArtistHelper.get_tick_iterators.f1#assign:mm     trail   1L
+ExtremeFinderFixed.__call__                               doc     6L
+ExtremeFinderFixed.__call__#return                        lead    1L
+GridHelperCurveLinear.__init__                            doc     9L
+GridHelperCurveLinear.get_data_boundary                   lead~1  5L
+GridHelperCurveLinear.get_data_boundary                   lead~2  8L
+GridHelperCurveLinear.get_data_boundary                   doc     3L
+GridHelperCurveLinear._update_grid                        lead~1  1L
+GridHelperCurveLinear._update_grid                        lead~2  5L
+GridHelperCurveLinear._update_grid                        lead~3  4L
+GridHelperCurveLinear._update_grid                        lead~4  5L
+GridHelperCurveLinear._update_grid                        lead~5  1L
+GridHelperCurveLinear._update_grid#if:self.grid_info is None lead    1L
+GridHelperCurveLinear._update_grid#assign:grid_info["extremes"]/item:lon_min trail   1L
+GridHelperCurveLinear._update_grid#assign:lon_lines, lat_lines~2 post    1L
+GridHelperCurveLinear.get_boundary                        doc     3L
+FloatingAxesBase._gen_axes_patch                          doc     11L
+FloatingAxesBase.cla#call:self.patch.set_transform        lead    1L

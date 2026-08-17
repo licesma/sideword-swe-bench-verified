@@ -1,0 +1,8 @@
+sideword/1  examples/images_contours_and_fields/irregulardatagrid.py  7 records  ~480 tok
+<module>                      doc     21L
+xi                            lead~1  5L
+xi                            lead~2  1L
+triang                        lead    2L
+<module>#call:ax1.contour     lead    4L
+<module>#call:ax2.tricontour  lead    5L
+<module>#import:matplotlib    lead    8L

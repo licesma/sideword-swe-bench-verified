@@ -1,0 +1,8 @@
+sideword/1  lib/matplotlib/fontconfig_pattern.py  7 records  ~350 tok
+<module>                       doc   6L
+<module>                       lead  3L
+<module>#import:functools      lead  2L
+FontconfigPatternParser        doc   6L
+FontconfigPatternParser.parse  doc   5L
+parse_fontconfig_pattern       lead  4L
+generate_fontconfig_pattern    doc   4L

@@ -1,0 +1,12 @@
+sideword/1  examples/lines_bars_and_markers/eventplot_demo.py  11 records  ~270 tok
+<module>                           doc   8L
+<module>#call:np.random.seed       lead  1L
+data1                              lead  1L
+colors1                            lead  1L
+lineoffsets1                       lead  2L
+<module>#call:axs[0, 0].eventplot  lead  1L
+<module>#call:axs[1, 0].eventplot  lead  1L
+data2                              lead  2L
+colors2                            lead  3L
+<module>#call:axs[0, 1].eventplot  lead  1L
+<module>#call:axs[1, 1].eventplot  lead  1L

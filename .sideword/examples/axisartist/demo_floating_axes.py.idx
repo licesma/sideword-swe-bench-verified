@@ -1,0 +1,21 @@
+sideword/1  examples/axisartist/demo_floating_axes.py  20 records  ~550 tok
+<module>                                              doc    13L
+<module>#call:np.random.seed                          lead   1L
+setup_axes1                                           doc    3L
+setup_axes2                                           doc    4L
+setup_axes2#assign:aux_ax                             lead   1L
+setup_axes2#assign:aux_ax.patch                       trail  1L
+setup_axes2#assign:ax1.patch.zorder                   trail  1L
+setup_axes2#assign:ax1.patch.zorder                   post   3L
+setup_axes3                                           doc    3L
+setup_axes3#assign:tr_rotate                          lead   1L
+setup_axes3#assign:tr_scale                           lead   1L
+setup_axes3#assign:ra0, ra1                           lead   1L
+setup_axes3#assign:cz0, cz1                           lead   1L
+setup_axes3#call:ax1.axis["left"].set_axis_direction  lead   1L
+setup_axes3#assign:aux_ax                             lead   1L
+setup_axes3#assign:aux_ax.patch                       trail  1L
+setup_axes3#assign:ax1.patch.zorder                   trail  1L
+setup_axes3#assign:ax1.patch.zorder                   post   3L
+fig                                                   lead   1L
+<module>#assign:theta~2                               trail  1L

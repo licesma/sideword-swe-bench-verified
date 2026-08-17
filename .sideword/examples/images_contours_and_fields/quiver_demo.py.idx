@@ -1,0 +1,6 @@
+sideword/1  examples/images_contours_and_fields/quiver_demo.py  5 records  ~290 tok
+<module>                    doc   13L
+<module>#assign:fig1, ax1   lead  1L
+<module>#assign:fig2, ax2   lead  1L
+<module>#assign:fig3, ax3   lead  1L
+<module>#import:matplotlib  lead  8L

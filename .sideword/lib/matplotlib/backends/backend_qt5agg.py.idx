@@ -1,0 +1,14 @@
+sideword/1  lib/matplotlib/backends/backend_qt5agg.py  13 records  ~420 tok
+<module>                                                  doc    3L
+FigureCanvasQTAgg.__init__#call:super().__init__          lead   1L
+FigureCanvasQTAgg.paintEvent                              doc    5L
+FigureCanvasQTAgg.paintEvent#if:self._update_dpi()/return lead   1L
+FigureCanvasQTAgg.paintEvent#call:self._draw_idle         trail  1L
+FigureCanvasQTAgg.paintEvent#if:not hasattr(self, 'renderer') lead   2L
+FigureCanvasQTAgg.paintEvent#assign:bbox                  lead   2L
+FigureCanvasQTAgg.paintEvent#call:painter.eraseRect       lead   1L
+FigureCanvasQTAgg.paintEvent#if:hasattr(qimage, 'setDevicePixelRatio')/call:qimage.setDevicePixelRatio lead   1L
+FigureCanvasQTAgg.paintEvent#if:QT_API in ('PySide', 'PySide2') lead   2L
+FigureCanvasQTAgg.blit                                    doc    2L
+FigureCanvasQTAgg.blit#if:bbox is None and self.figure    lead   2L
+FigureCanvasQTAgg.blit#assign:l, b, w, h                  lead   1L

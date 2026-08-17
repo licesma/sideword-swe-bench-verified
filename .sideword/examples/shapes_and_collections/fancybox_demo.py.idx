@@ -1,0 +1,18 @@
+sideword/1  examples/shapes_and_collections/fancybox_demo.py  17 records  ~570 tok
+<module>                                                  doc     10L
+styles                                                    lead    2L
+bb                                                        lead~1  2L
+bb                                                        lead~2  1L
+draw_bbox#assign:p_bbox                                   lead    1L
+test1#assign:p_fancy                                      lead    1L
+test1#call:draw_bbox                                      lead~1  3L
+test1#call:draw_bbox                                      lead~2  1L
+test2#assign:p_fancy                                      lead    2L
+test2#call:p_fancy.set_boxstyle                           lead    3L
+test2#call:p_fancy.set_boxstyle/arg:"round,pad=0.1, rounding_size=0.2" post    2L
+test2#call:draw_bbox                                      lead    3L
+test3#assign:p_fancy                                      lead    3L
+test3#call:draw_bbox                                      lead    3L
+test4#assign:p_fancy~1                                    lead    2L
+test4#assign:p_fancy~2                                    lead    1L
+<module>#import:matplotlib                                lead    9L

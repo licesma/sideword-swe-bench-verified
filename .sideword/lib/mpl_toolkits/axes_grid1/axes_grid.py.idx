@@ -1,0 +1,41 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_grid.py  40 records  ~2210 tok
+_extend_axes_pad#assign:ret                               lead    1L
+_tick_only#call:ax.axis["bottom"].toggle                  lead    4L
+CbarAxesBase._config_axes                                 doc     1L
+CbarAxesBase._config_axes#call:ax.axis[self.orientation].toggle/arg:all post~1  6L
+CbarAxesBase._config_axes#call:ax.axis[self.orientation].toggle/arg:all post~2  3L
+CbarAxesBase._config_axes#call:ax.axis[self.orientation].toggle/arg:all post~3  3L
+CbarAxesBase._config_axes#call:ax.axis[self.orientation].toggle/arg:all post~4  3L
+CbarAxesBase.toggle_label#call:axis.toggle/arg:ticklabels post    3L
+Grid                                                      doc     8L
+Grid.__init__#param:label_mode                            lead    1L
+Grid.__init__                                             doc     27L
+Grid._column_refax                                        lead    1L
+Grid._update_locators#for:_ in self._column_refax/if:h    lead    1L
+Grid._update_locators#for:_ in self._row_refax[::-1]/if:v lead    1L
+Grid.__len__                                              lead    1L
+Grid.get_geometry                                         doc     3L
+Grid.set_axes_pad                                         doc     8L
+Grid.set_axes_pad#assign:self._horiz_pad_size.fixed_size  lead    1L
+Grid.get_axes_pad                                         doc     8L
+Grid.set_aspect                                           doc     1L
+Grid.get_aspect                                           doc     1L
+Grid.set_label_mode                                       doc     13L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:ax in self.axes_column[0][:-1] lead    1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/assign:ax lead    1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:col in self.axes_column[1:]/for:ax in col[:-1] lead    1L
+Grid.set_label_mode#if:mode == "all"/elif:mode == "L"/for:col in self.axes_column[1:]/assign:ax lead    1L
+Grid                                                      post    1L
+ImageGrid                                                 lead~1  2L
+ImageGrid                                                 lead~2  1L
+ImageGrid                                                 doc     8L
+ImageGrid.__init__                                        doc     33L
+ImageGrid.__init__#if:cbar_pad is None/if:cbar_location in ("left", "right") lead    1L
+ImageGrid._column_refax                                   lead    1L
+ImageGrid._update_locators#if:self._colorbar_mode == "single" and self._colorbar_location in ('left', 'bottom')/if:self._colorbar_location == "left"/assign:sz lead    1L
+ImageGrid._update_locators#if:self._colorbar_mode == "single" and self._colorbar_location in ('left', 'bottom')/if:self._colorbar_location == "left"/elif:self._colorbar_location == "bottom"/assign:sz lead    1L
+ImageGrid._update_locators#for:col, ax in enumerate(self.axes_row[0])/if:h/call:h.append/arg:self._horiz_pad_size trail   1L
+ImageGrid._update_locators#for:row, ax in enumerate(self.axes_column[0][::-1])/if:v/call:v.append/arg:self._vert_pad_size trail   1L
+ImageGrid._update_locators#for:i in range(self.ngrids)/assign:locator lead    2L
+ImageGrid._update_locators#if:self._colorbar_mode == "single"/if:self._colorbar_location == "right"/assign:sz lead    1L
+ImageGrid._update_locators#if:self._colorbar_mode == "single"/if:self._colorbar_location == "right"/elif:self._colorbar_location == "top"/assign:sz lead    1L

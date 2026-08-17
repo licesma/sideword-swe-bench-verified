@@ -1,11 +1,3 @@
-"""
-=============
-Mathtext Demo
-=============
-
-Use Matplotlib's internal LaTeX parser and layout engine.  For true LaTeX
-rendering, see the text.usetex option.
-"""
 
 import matplotlib.pyplot as plt
 

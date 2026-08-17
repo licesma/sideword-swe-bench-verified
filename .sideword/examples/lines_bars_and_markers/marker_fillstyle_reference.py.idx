@@ -1,0 +1,4 @@
+sideword/1  examples/lines_bars_and_markers/marker_fillstyle_reference.py  3 records  ~120 tok
+<module>                                                  doc    11L
+points#arg:5                                              trail  1L
+<module>#for:y, fill_style in enumerate(Line2D.fillStyles) lead   1L

@@ -1,0 +1,11 @@
+sideword/1  examples/event_handling/pick_event_demo.py  10 records  ~940 tok
+<module>                                        doc    67L
+pick_simple#assign:fig, (ax1, ax2)              lead   1L
+pick_simple#assign:line,/arg:rand(100)/arg:100  trail  1L
+pick_simple#assign:bars                         lead   1L
+pick_simple#for:label in ax2.get_xticklabels()  trail  1L
+pick_custom_hit#returns                         post   9L
+pick_custom_hit.line_picker                     doc    5L
+pick_scatter_plot#returns                       post   1L
+pick_scatter_plot#call:fig.canvas.mpl_connect   lead   1L
+pick_image#assign:fig, ax                       lead   1L

@@ -148,7 +148,6 @@ def setup(app):
     return metadata
 
 if __name__ == "__main__":
-    # Do some verification of the tables
     from matplotlib import _mathtext_data
 
     print("SYMBOLS NOT IN STIX:")

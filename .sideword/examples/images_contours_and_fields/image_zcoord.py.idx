@@ -1,0 +1,4 @@
+sideword/1  examples/images_contours_and_fields/image_zcoord.py  3 records  ~180 tok
+<module>                      doc   11L
+<module>#call:np.random.seed  lead  1L
+<module>#import:matplotlib    lead  9L

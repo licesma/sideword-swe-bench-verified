@@ -1,0 +1,6 @@
+sideword/1  examples/mplot3d/hist3d.py  5 records  ~140 tok
+<module>                              doc   7L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#call:np.random.seed          lead  1L
+<module>#assign:xpos, ypos            lead  1L
+<module>#assign:dx                    lead  1L

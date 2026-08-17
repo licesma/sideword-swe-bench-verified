@@ -1,0 +1,16 @@
+sideword/1  tutorials/intermediate/legend_guide.py  15 records  ~2110 tok
+<module>                                     doc   75L
+<module>#import:matplotlib.lines             lead  3L
+<module>#call:plt.subplot~1                  lead  16L
+<module>#call:plt.legend~3                   lead  2L
+<module>#call:plt.legend~4                   lead  1L
+<module>#assign:line1,~1                     lead  11L
+first_legend                                 lead  1L
+ax                                           lead  1L
+<module>#call:plt.legend~5                   lead  1L
+<module>#import:matplotlib.legend_handler~1  lead  28L
+<module>#import:numpy.random                 lead  11L
+<module>#assign:white_cross,                 lead  1L
+<module>#import:matplotlib.legend_handler~2  lead  3L
+<module>#import:matplotlib.patches~2         lead  9L
+<module>#import:matplotlib.legend_handler~3  lead  12L

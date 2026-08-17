@@ -1,0 +1,70 @@
+sideword/1  lib/matplotlib/backends/backend_qt5.py  69 records  ~2930 tok
+SPECIAL_KEYS                                              lead   2L
+SUPER                                                     lead   2L
+<module>#if:sys.platform == 'darwin'/call:SPECIAL_KEYS.update lead   2L
+<module>#if:sys.platform == 'darwin'/call:SPECIAL_KEYS.update/arg:{QtCore.Qt.Key_Control: 'cmd', QtCore.Qt.Key_Meta: 'control', }/key:QtCore.Qt.Key_Control trail  1L
+qApp                                                      lead   1L
+_create_qApp                                              doc    3L
+_create_qApp#if:qApp is None/if:app is None/if:is_pyqt5() lead   1L
+_create_qApp#if:qApp is None/if:app is None/try/except:AttributeError trail  1L
+_allow_super_init                                         doc    3L
+_allow_super_init#if:QT_API == "PyQt5"/else/assign:qwidget_init lead   8L
+TimerQT                                                   doc    16L
+TimerQT._timer                                            lead   2L
+FigureCanvasQT.buttond                                    lead   1L
+FigureCanvasQT.__init__#assign:figure._original_dpi       lead   2L
+FigureCanvasQT._dpi_ratio_prev                            lead   7L
+FigureCanvasQT._keyautorepeat                             lead   1L
+FigureCanvasQT._dpi_ratio#try                             lead   1L
+FigureCanvasQT._dpi_ratio#try/return                      lead   1L
+FigureCanvasQT._update_dpi#if:self._dpi_ratio != self._dpi_ratio_prev lead   5L
+FigureCanvasQT._update_dpi#if:self._dpi_ratio != self._dpi_ratio_prev/call:self._update_figure_dpi lead   1L
+FigureCanvasQT._update_dpi#if:self._dpi_ratio != self._dpi_ratio_prev/assign:event lead   3L
+FigureCanvasQT._update_dpi#if:self._dpi_ratio != self._dpi_ratio_prev/return lead   2L
+FigureCanvasQT.enterEvent#try/except:AttributeError/assign:x lead   1L
+FigureCanvasQT.mouseEventCoords                           doc    9L
+FigureCanvasQT.mouseEventCoords#assign:y                  lead   1L
+FigureCanvasQT.wheelEvent~1#if:event.pixelDelta().x() == 0 and event.pixelDelta().y() == 0 lead   1L
+FigureCanvasQT.wheelEvent~2#assign:y                      lead   1L
+FigureCanvasQT.wheelEvent~2#assign:steps                  lead   1L
+FigureCanvasQT.keyAutoRepeat~1                            doc    3L
+FigureCanvasQT.resizeEvent#if:self._dpi_ratio_prev is None lead   2L
+FigureCanvasQT.resizeEvent#call:QtWidgets.QWidget.resizeEvent lead   1L
+FigureCanvasQT.resizeEvent#call:FigureCanvasBase.resize_event lead   1L
+FigureCanvasQT._get_key#assign:event_mods/arg:event.modifiers() trail  1L
+FigureCanvasQT._get_key#assign:mods                       lead   3L
+FigureCanvasQT._get_key#try/assign:key                    lead   2L
+FigureCanvasQT._get_key#try/except:KeyError/assign:MAX_UNICODE lead   5L
+FigureCanvasQT._get_key#try/except:KeyError/if:'shift' in mods lead   2L
+FigureCanvasQT.new_timer#return                           lead   1L
+FigureCanvasQT.flush_events#call:qApp.processEvents       lead   1L
+FigureCanvasQT.start_event_loop#if:hasattr(self, "_event_loop") and self._event_loop.isRunning() lead   1L
+FigureCanvasQT.stop_event_loop#if:hasattr(self, "_event_loop") lead   1L
+FigureCanvasQT.draw                                       doc    2L
+FigureCanvasQT.draw#if:self._is_drawing                   lead   2L
+FigureCanvasQT.draw_idle                                  doc    2L
+FigureCanvasQT.draw_idle#if:not (self._draw_pending or self._is_drawing) lead   5L
+FigureCanvasQT._draw_idle#try/except:Exception/call:traceback.print_exc lead   1L
+FigureCanvasQT.drawRectangle#if:rect is not None          lead   2L
+FigureManagerQT                                           doc    13L
+FigureManagerQT.__init__#call:self.canvas.setFocusPolicy  lead   7L
+FigureManagerQT.__init__#if:self.toolbar is not None/if:not self.toolmanager/assign:statusbar_label lead   1L
+FigureManagerQT.__init__#assign:cs                        lead   2L
+FigureManagerQT._widgetclosed#try/except:AttributeError/pass post   3L
+FigureManagerQT._get_toolbar#if:matplotlib.rcParams['toolbar'] == 'toolbar2' lead   2L
+FigureManagerQT.resize#assign:extra_width                 lead   2L
+FigureManagerQT.destroy#if:QtWidgets.QApplication.instance() is None lead   1L
+NavigationToolbar2QT.__init__                             doc    1L
+NavigationToolbar2QT._init_toolbar#if:self.coordinates    lead   3L
+NavigationToolbar2QT._init_toolbar#if:is_pyqt5() and self.canvas._dpi_ratio > 1 lead   3L
+NavigationToolbar2QT.sizeHint                             lead   3L
+NavigationToolbar2QT.edit_parameters#if:not axes/else/for:i, ax in enumerate(axes)/if:titles[i] in duplicate_titles/assign:titles[i] trail  1L
+NavigationToolbar2QT._update_buttons_checked#call:self._actions['pan'].setChecked lead   1L
+NavigationToolbar2QT.save_figure#if:fname/if:startpath != "" lead   1L
+SubplotToolQt.__init__#call:self._reset                   lead   2L
+SubplotToolQt._export_values#assign:dialog                lead   2L
+SubplotToolQt._export_values#assign:size                  lead   2L
+exception_handler                                         doc    3L
+exception_handler#if:hasattr(value, 'filename') and value.filename is not None lead   1L
+_BackendQT5.mainloop#call:signal.signal                   lead   1L
+_BackendQT5.mainloop#try/finally/call:signal.signal       lead   1L

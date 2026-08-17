@@ -1,0 +1,16 @@
+sideword/1  examples/images_contours_and_fields/contour_demo.py  15 records  ~610 tok
+<module>                                                  doc    11L
+<module>#assign:fig, ax~1                                 lead   5L
+<module>#assign:fig, ax~2                                 lead   4L
+<module>#assign:fig, ax~3                                 lead   2L
+<module>#assign:CS~3/arg:colors                           trail  1L
+<module>#assign:matplotlib.rcParams['contour.negative_linestyle'] lead   2L
+<module>#assign:CS~4/arg:colors                           trail  1L
+<module>#assign:fig, ax~5                                 lead   2L
+<module>#assign:fig, ax~6                                 lead   3L
+zc                                                        lead   1L
+<module>#call:ax.clabel~6/arg:CS                          trail  1L
+CB                                                        lead   1L
+CBI                                                       lead   1L
+<module>#assign:l, b, w, h                                lead   2L
+<module>#import:matplotlib~2                              lead   9L

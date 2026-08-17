@@ -1,10 +1,3 @@
-"""
-===============================
-A mathtext image as numpy array
-===============================
-
-Make images from LaTeX strings.
-"""
 
 import matplotlib.mathtext as mathtext
 import matplotlib.pyplot as plt
@@ -27,15 +20,6 @@ fig.figimage(rgba2, 100, 300)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.mathtext

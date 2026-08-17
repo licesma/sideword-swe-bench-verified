@@ -1,0 +1,5 @@
+sideword/1  examples/subplots_axes_and_figures/multiple_figs_demo.py  4 records  ~150 tok
+<module>                    doc   7L
+<module>#call:plt.figure~1  lead  2L
+<module>#call:plt.figure~2  lead  2L
+<module>#call:plt.figure~3  lead  2L

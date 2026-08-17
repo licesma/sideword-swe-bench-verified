@@ -1,10 +1,3 @@
-"""
-=========================
-Frontpage contour example
-=========================
-
-This example reproduces the frontpage contour example.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,5 +23,5 @@ ax.set_xlim(-2, 2)
 ax.set_ylim(-2, 2)
 ax.set_xticks([])
 ax.set_yticks([])
-fig.savefig("contour_frontpage.png", dpi=25)  # results in 160x120 px image
+fig.savefig("contour_frontpage.png", dpi=25)
 plt.show()

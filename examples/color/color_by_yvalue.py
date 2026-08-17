@@ -1,10 +1,3 @@
-"""
-================
-Color by y-value
-================
-
-Use masked arrays to plot a line with different colors by y-value.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -22,15 +15,6 @@ fig, ax = plt.subplots()
 ax.plot(t, smiddle, t, slower, t, supper)
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.plot

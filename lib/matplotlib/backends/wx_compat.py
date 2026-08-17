@@ -1,11 +1,3 @@
-"""
-A wx API adapter to hide differences between wxPython classic and phoenix.
-
-It is assumed that the user code is selecting what version it wants to use,
-here we just ensure that it meets the minimum required by matplotlib.
-
-For an example see embedding_in_wx2.py
-"""
 import wx
 
 from .. import cbook
@@ -26,7 +18,6 @@ dashd_wx = {'solid': wx.PENSTYLE_SOLID,
             'dashdot': wx.PENSTYLE_DOT_DASH,
             'dotted': wx.PENSTYLE_DOT}
 
-# functions changes
 BitmapFromBuffer = wx.Bitmap.FromBufferRGBA
 EmptyBitmap = wx.Bitmap
 EmptyImage = wx.Image

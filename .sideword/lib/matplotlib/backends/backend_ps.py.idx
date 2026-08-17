@@ -1,0 +1,92 @@
+sideword/1  lib/matplotlib/backends/backend_ps.py  91 records  ~3490 tok
+<module>                                                  doc     3L
+PsBackendHelper.gs_exe                                    doc     3L
+PsBackendHelper.gs_version                                doc     3L
+PsBackendHelper.gs_version#try~2/except:ValueError/assign:gs_version lead    1L
+PsBackendHelper.supports_ps2write                         doc     3L
+quote_ps_string                                           doc     1L
+_move_path_to_path_or_stream                              doc     5L
+RendererPS                                                doc     4L
+RendererPS.__init__#call:RendererBase.__init__            lead    3L
+RendererPS.color                                          lead    1L
+RendererPS.track_characters                               doc     1L
+RendererPS.get_image_magnification                        doc     5L
+RendererPS.draw_image#param:self                          post    1L
+RendererPS.draw_image#assign:data/item:::-1               trail   1L
+RendererPS.draw_image#assign:hexlines                     lead    2L
+RendererPS.draw_path#assign:clip                          lead    1L
+RendererPS.draw_markers#param:self                        post    1L
+RendererPS.draw_markers#assign:ps_cmd                     lead~1  1L
+RendererPS.draw_markers#assign:ps_cmd                     lead~2  1L
+RendererPS.draw_path_collection#assign:len_path           lead    5L
+RendererPS.draw_tex#param:self                            post    1L
+RendererPS.draw_tex#assign:corr                           trail   1L
+RendererPS.draw_tex#if:rcParams['text.latex.preview']/assign:pos lead    1L
+RendererPS.draw_tex#if:rcParams['text.latex.preview']/else/assign:pos lead    2L
+RendererPS.draw_text#param:self                           post    1L
+RendererPS.draw_text#assign:write                         lead    1L
+RendererPS.draw_text#if:_is_transparent(gc.get_rgb())/return trail   1L
+RendererPS.new_gc#return                                  lead    1L
+RendererPS.draw_mathtext                                  doc     1L
+RendererPS._draw_ps                                       doc     9L
+RendererPS._draw_ps#assign:write                          lead    1L
+RendererPS._draw_ps#call:write~2                          lead    1L
+_is_transparent#if:rgb_or_rgba is None/return             trail   1L
+_is_transparent#if:rgb_or_rgba is None/else               trail   1L
+FigureCanvasPS._print_ps#call:self.figure.set_dpi/arg:72  trail   1L
+FigureCanvasPS._print_figure                              doc     16L
+FigureCanvasPS._print_figure#assign:width, height         lead    1L
+FigureCanvasPS._print_figure#if:rcParams['ps.usedistiller'] and not papertype == 'auto'/if:width > paperWidth or height > paperHeight lead    2L
+FigureCanvasPS._print_figure#assign:xo                    lead    1L
+FigureCanvasPS._print_figure#assign:origfacecolor         lead    1L
+FigureCanvasPS._print_figure#assign:ps_renderer           lead    1L
+FigureCanvasPS._print_figure#if:dryrun~2                  trail   1L
+FigureCanvasPS._print_figure#if:metadata is not None and 'Creator' in metadata lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#if:isEPSF  lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#assign:source_date_epoch lead    2L
+FigureCanvasPS._print_figure.print_figure_impl#if:not rcParams['ps.useafm']~2/for:font_filename, chars in ps_renderer.used_characters.values()/if:len(chars)/if:len(glyph_ids) > 255 lead    2L
+FigureCanvasPS._print_figure.print_figure_impl#if:not rcParams['ps.useafm']~2/for:font_filename, chars in ps_renderer.used_characters.values()/if:len(chars)/if:is_opentype_cff_font(font_filename) lead    4L
+FigureCanvasPS._print_figure.print_figure_impl#assign:content lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#call:print~11 lead    1L
+FigureCanvasPS._print_figure#if:rcParams['ps.usedistiller']/with:TemporaryDirectory() lead    2L
+FigureCanvasPS._print_figure#if:rcParams['ps.usedistiller']/else/if:passed_in_file_object lead    1L
+FigureCanvasPS._print_figure#if:rcParams['ps.usedistiller']/else/if:passed_in_file_object/if:not requires_unicode/assign:fh.close lead    2L
+FigureCanvasPS._print_figure_tex                          doc     8L
+FigureCanvasPS._print_figure_tex#assign:self.figure.dpi   trail   1L
+FigureCanvasPS._print_figure_tex#assign:origfacecolor     lead    1L
+FigureCanvasPS._print_figure_tex#assign:ps_renderer       lead    1L
+FigureCanvasPS._print_figure_tex#if:dryrun~2              trail   1L
+FigureCanvasPS._print_figure_tex#if:metadata is not None and 'Creator' in metadata lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory() lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/with:open(tmpfile, 'w', encoding='latin-1')/call:print~1 lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/with:open(tmpfile, 'w', encoding='latin-1')/assign:source_date_epoch lead    2L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/with:open(tmpfile, 'w', encoding='latin-1')/call:print~7 lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/with:open(tmpfile, 'w', encoding='latin-1')/call:print~8 lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/if:isLandscape trail   1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/if:isEPSF lead    3L
+convert_psfrags                                           doc     7L
+convert_psfrags#assign:latexfile~2                        lead    1L
+convert_psfrags#assign:latexfile~3                        lead    1L
+convert_psfrags#with:open(tmpfile)                        lead    7L
+gs_distill                                                doc     5L
+gs_distill#if:eps~2                                       lead    3L
+gs_distill#if:eps~2/call:pstoeps                          lead    2L
+xpdf_distill                                              doc     6L
+xpdf_distill#call:cbook._check_and_log_subprocess~1       lead    2L
+get_bbox_header                                           doc     4L
+get_bbox#decorator:cbook.deprecated                       lead    2L
+get_bbox                                                  doc     5L
+get_bbox#if:bbox is None                                  lead    4L
+pstoeps                                                   doc     5L
+pstoeps#if:bbox                                           lead    1L
+pstoeps#with:open(epsfile, 'wb') as epsh, open(tmpfile, 'rb')/for:line in tmph~1 lead    1L
+pstoeps#with:open(epsfile, 'wb') as epsh, open(tmpfile, 'rb')/for:line in tmph~2 lead    3L
+psDefs                                                    lead~1  9L
+psDefs                                                    lead~2  2L
+psDefs#item:"/m { moveto } bind def"                      lead    1L
+psDefs#item:"/l { lineto } bind def"                      lead    1L
+psDefs#item:"/r { rlineto } bind def"                     lead    1L
+psDefs#item:"/c { curveto } bind def"                     lead    1L
+psDefs#item:"/cl { closepath } bind def"                  lead    1L
+psDefs#item:"""/box { m 1 index 0 r 0 exch r neg 0 r cl } bind def""" lead    1L
+psDefs#item:"""/clipbox { box clip newpath } bind def"""  lead    1L

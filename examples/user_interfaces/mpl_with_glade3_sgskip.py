@@ -1,9 +1,3 @@
-"""
-=======================
-Matplotlib With Glade 3
-=======================
-
-"""
 
 import os
 
@@ -31,7 +25,6 @@ def main():
     window = builder.get_object("window1")
     sw = builder.get_object("scrolledwindow1")
 
-    # Start of Matplotlib specific code
     figure = Figure(figsize=(8, 6), dpi=71)
     axis = figure.add_subplot(111)
     t = np.arange(0.0, 3.0, 0.01)
@@ -41,10 +34,9 @@ def main():
     axis.set_xlabel('time [s]')
     axis.set_ylabel('voltage [V]')
 
-    canvas = FigureCanvas(figure)  # a Gtk.DrawingArea
+    canvas = FigureCanvas(figure)
     canvas.set_size_request(800, 600)
     sw.add_with_viewport(canvas)
-    # End of Matplotlib specific code
 
     window.show_all()
     Gtk.main()

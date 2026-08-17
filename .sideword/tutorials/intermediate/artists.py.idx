@@ -1,0 +1,16 @@
+sideword/1  tutorials/intermediate/artists.py  15 records  ~6540 tok
+<module>                                                  doc     121L
+<module>#call:np.random.seed~1                            lead    1L
+<module>#import:matplotlib.lines                          lead    172L
+<module>#assign:fig, ax~1                                 lead    219L
+<module>#call:axis.get_ticklabels                         lead    1L
+<module>#call:axis.get_ticklines~1                        lead    4L
+<module>#call:axis.get_ticklines~2                        lead    2L
+<module>#call:axis.get_ticklines~3                        lead    2L
+<module>#assign:fig~3                                     lead~1  26L
+<module>#assign:fig~3                                     lead~2  1L
+rect                                                      trail   1L
+<module>#for:label in ax1.xaxis.get_ticklabels()/call:label.set_color lead    1L
+<module>#for:line in ax1.yaxis.get_ticklines()/call:line.set_color lead    1L
+<module>#import:matplotlib.ticker                         lead    26L
+<module>#call:np.random.seed~2                            lead    1L

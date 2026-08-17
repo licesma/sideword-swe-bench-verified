@@ -1,13 +1,3 @@
-"""
-Classes for the efficient drawing of large collections of objects that
-share most properties, e.g., a large number of line segments or
-polygons.
-
-The classes are not meant to be as flexible as their single element
-counterparts (e.g., you may not be able to select all line styles) but
-they are meant to be fast for common use cases (e.g., a large set of solid
-line segments).
-"""
 
 import math
 from numbers import Number
@@ -27,64 +17,10 @@ import warnings
     "linewidth": ["linewidths", "lw"],
 })
 class Collection(artist.Artist, cm.ScalarMappable):
-    """
-    Base class for Collections.  Must be subclassed to be usable.
-
-    All properties in a collection must be sequences or scalars;
-    if scalars, they will be converted to sequences.  The
-    property of the ith element of the collection is::
-
-      prop[i % len(props)]
-
-    Exceptions are *capstyle* and *joinstyle* properties, these can
-    only be set globally for the whole collection.
-
-    Keyword arguments and default values:
-
-        * *edgecolors*: None
-        * *facecolors*: None
-        * *linewidths*: None
-        * *capstyle*:   None
-        * *joinstyle*:  None
-        * *antialiaseds*: None
-        * *offsets*: None
-        * *transOffset*: transforms.IdentityTransform()
-        * *offset_position*: 'screen' (default) or 'data'
-        * *norm*: None (optional for
-          :class:`matplotlib.cm.ScalarMappable`)
-        * *cmap*: None (optional for
-          :class:`matplotlib.cm.ScalarMappable`)
-        * *hatch*: None
-        * *zorder*: 1
-
-    *offsets* and *transOffset* are used to translate the patch after
-    rendering (default no offsets).  If offset_position is 'screen'
-    (default) the offset is applied after the master transform has
-    been applied, that is, the offsets are in screen coordinates.  If
-    offset_position is 'data', the offset is applied before the master
-    transform, i.e., the offsets are in data coordinates.
-
-    If any of *edgecolors*, *facecolors*, *linewidths*, *antialiaseds*
-    are None, they default to their :data:`matplotlib.rcParams` patch
-    setting, in sequence form.
-
-    The use of :class:`~matplotlib.cm.ScalarMappable` is optional.  If
-    the :class:`~matplotlib.cm.ScalarMappable` matrix _A is not None
-    (i.e., a call to set_array has been made), at draw time a call to
-    scalar mappable will be made to set the face colors.
-    """
     _offsets = np.zeros((0, 2))
     _transOffset = transforms.IdentityTransform()
-    #: Either a list of 3x3 arrays or an Nx3x3 array of transforms, suitable
-    #: for the `all_transforms` argument to
-    #: :meth:`~matplotlib.backend_bases.RendererBase.draw_path_collection`;
-    #: each 3x3 array is used to initialize an
-    #: :class:`~matplotlib.transforms.Affine2D` object.
-    #: Each kind of collection defines this based on its arguments.
     _transforms = np.empty((0, 3, 3))
 
-    # Whether to draw an edge by default.  Set on a
-    # subclass-by-subclass basis.
     _edge_default = False
 
     def __init__(self,
@@ -97,8 +33,8 @@ class Collection(artist.Artist, cm.ScalarMappable):
                  antialiaseds=None,
                  offsets=None,
                  transOffset=None,
-                 norm=None,  # optional for ScalarMappable
-                 cmap=None,  # ditto
+                 norm=None,
+                 cmap=None,
                  pickradius=5.0,
                  hatch=None,
                  urls=None,
@@ -106,22 +42,13 @@ class Collection(artist.Artist, cm.ScalarMappable):
                  zorder=1,
                  **kwargs
                  ):
-        """
-        Create a Collection
-
-        %(Collection)s
-        """
         artist.Artist.__init__(self)
         cm.ScalarMappable.__init__(self, norm, cmap)
-        # list of un-scaled dash patterns
-        # this is needed scaling the dash pattern by linewidth
         self._us_linestyles = [(None, None)]
-        # list of dash patterns
         self._linestyles = [(None, None)]
-        # list of unbroadcast/scaled linewidths
         self._us_lw = [0]
         self._linewidths = [0]
-        self._is_filled = True  # May be modified by set_facecolor().
+        self._is_filled = True
 
         self._hatch_color = mcolors.to_rgba(mpl.rcParams['hatch.color'])
         self.set_facecolor(facecolors)
@@ -149,7 +76,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self._uniform_offsets = None
         if offsets is not None:
             offsets = np.asanyarray(offsets, float)
-            # Broadcast (2,) -> (1, 2) but nothing else.
             if offsets.shape == (2,):
                 offsets = offsets[None, :]
             if transOffset is not None:
@@ -193,7 +119,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
 
         if isinstance(offsets, np.ma.MaskedArray):
             offsets = offsets.filled(np.nan)
-            # get_path_collection_extents handles nan but not masked arrays
 
         if len(paths) and len(offsets):
             result = mpath.get_path_collection_extents(
@@ -205,12 +130,9 @@ class Collection(artist.Artist, cm.ScalarMappable):
         return result
 
     def get_window_extent(self, renderer):
-        # TODO: check to ensure that this does not fail for
-        # cases other than scatter plot legend
         return self.get_datalim(transforms.IdentityTransform())
 
     def _prepare_points(self):
-        # Helper for drawing and hit testing.
 
         transform = self.get_transform()
         transOffset = self.get_offset_transform()
@@ -236,13 +158,10 @@ class Collection(artist.Artist, cm.ScalarMappable):
             transform = transform.get_affine()
         if not transOffset.is_affine:
             offsets = transOffset.transform_non_affine(offsets)
-            # This might have changed an ndarray into a masked array.
             transOffset = transOffset.get_affine()
 
         if isinstance(offsets, np.ma.MaskedArray):
             offsets = offsets.filled(np.nan)
-            # Changing from a masked array to nan-filled ndarray
-            # is probably most efficient at this point.
 
         return transform, transOffset, offsets, paths
 
@@ -265,7 +184,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
             try:
                 gc.set_hatch_color(self._hatch_color)
             except AttributeError:
-                # if we end up with a GC that does not have this method
                 cbook.warn_deprecated(
                     "3.1", message="Your backend does not support setting the "
                     "hatch color; such backends will become unsupported in "
@@ -278,11 +196,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
             from matplotlib.patheffects import PathEffectRenderer
             renderer = PathEffectRenderer(self.get_path_effects(), renderer)
 
-        # If the collection is made up of a single shape/color/stroke,
-        # it can be rendered once and blitted multiple times, using
-        # `draw_markers` rather than `draw_path_collection`.  This is
-        # *much* faster for Agg, and results in smaller file sizes in
-        # PDF/SVG/PS.
 
         trans = self.get_transforms()
         facecolors = self.get_facecolor()
@@ -333,26 +246,12 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self.stale = False
 
     def set_pickradius(self, pr):
-        """
-        Set the pick radius used for containment tests.
-
-        Parameters
-        ----------
-        d : float
-            Pick radius, in points.
-        """
         self._pickradius = pr
 
     def get_pickradius(self):
         return self._pickradius
 
     def contains(self, mouseevent):
-        """
-        Test whether the mouse event occurred in the collection.
-
-        Returns ``bool, dict(ind=itemlist)``, where every item in itemlist
-        contains the event.
-        """
         if self._contains is not None:
             return self._contains(self, mouseevent)
 
@@ -362,7 +261,7 @@ class Collection(artist.Artist, cm.ScalarMappable):
         pickradius = (
             float(self._picker)
             if isinstance(self._picker, Number) and
-               self._picker is not True  # the bool, not just nonzero or 1
+               self._picker is not True
             else self._pickradius)
 
         transform, transOffset, offsets, paths = self._prepare_points()
@@ -376,11 +275,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
         return len(ind) > 0, dict(ind=ind)
 
     def set_urls(self, urls):
-        """
-        Parameters
-        ----------
-        urls : List[str] or None
-        """
         self._urls = urls if urls is not None else [None]
         self.stale = True
 
@@ -388,56 +282,16 @@ class Collection(artist.Artist, cm.ScalarMappable):
         return self._urls
 
     def set_hatch(self, hatch):
-        r"""
-        Set the hatching pattern
-
-        *hatch* can be one of::
-
-          /   - diagonal hatching
-          \   - back diagonal
-          |   - vertical
-          -   - horizontal
-          +   - crossed
-          x   - crossed diagonal
-          o   - small circle
-          O   - large circle
-          .   - dots
-          *   - stars
-
-        Letters can be combined, in which case all the specified
-        hatchings are done.  If same letter repeats, it increases the
-        density of hatching of that pattern.
-
-        Hatching is supported in the PostScript, PDF, SVG and Agg
-        backends only.
-
-        Unlike other properties such as linewidth and colors, hatching
-        can only be specified for the collection as a whole, not separately
-        for each member.
-
-        Parameters
-        ----------
-        hatch : {'/', '\\', '|', '-', '+', 'x', 'o', 'O', '.', '*'}
-        """
         self._hatch = hatch
         self.stale = True
 
     def get_hatch(self):
-        """Return the current hatching pattern."""
         return self._hatch
 
     def set_offsets(self, offsets):
-        """
-        Set the offsets for the collection.
-
-        Parameters
-        ----------
-        offsets : float or sequence of floats
-        """
         offsets = np.asanyarray(offsets, float)
-        if offsets.shape == (2,):  # Broadcast (2,) -> (1, 2) but nothing else.
+        if offsets.shape == (2,):
             offsets = offsets[None, :]
-        # This decision is based on how they are initialized above in __init__.
         if self._uniform_offsets is None:
             self._offsets = offsets
         else:
@@ -445,87 +299,32 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self.stale = True
 
     def get_offsets(self):
-        """Return the offsets for the collection."""
-        # This decision is based on how they are initialized above in __init__.
         if self._uniform_offsets is None:
             return self._offsets
         else:
             return self._uniform_offsets
 
     def set_offset_position(self, offset_position):
-        """
-        Set how offsets are applied.  If *offset_position* is 'screen'
-        (default) the offset is applied after the master transform has
-        been applied, that is, the offsets are in screen coordinates.
-        If offset_position is 'data', the offset is applied before the
-        master transform, i.e., the offsets are in data coordinates.
-
-        Parameters
-        ----------
-        offset_position : {'screen', 'data'}
-        """
         cbook._check_in_list(['screen', 'data'],
                              offset_position=offset_position)
         self._offset_position = offset_position
         self.stale = True
 
     def get_offset_position(self):
-        """
-        Returns how offsets are applied for the collection.  If
-        *offset_position* is 'screen', the offset is applied after the
-        master transform has been applied, that is, the offsets are in
-        screen coordinates.  If offset_position is 'data', the offset
-        is applied before the master transform, i.e., the offsets are
-        in data coordinates.
-        """
         return self._offset_position
 
     def set_linewidth(self, lw):
-        """
-        Set the linewidth(s) for the collection.  *lw* can be a scalar
-        or a sequence; if it is a sequence the patches will cycle
-        through the sequence
-
-        Parameters
-        ----------
-        lw : float or sequence of floats
-        """
         if lw is None:
             lw = mpl.rcParams['patch.linewidth']
             if lw is None:
                 lw = mpl.rcParams['lines.linewidth']
-        # get the un-scaled/broadcast lw
         self._us_lw = np.atleast_1d(np.asarray(lw))
 
-        # scale all of the dash patterns.
         self._linewidths, self._linestyles = self._bcast_lwls(
             self._us_lw, self._us_linestyles)
         self.stale = True
 
     def set_linestyle(self, ls):
-        """
-        Set the linestyle(s) for the collection.
-
-        ===========================   =================
-        linestyle                     description
-        ===========================   =================
-        ``'-'`` or ``'solid'``        solid line
-        ``'--'`` or  ``'dashed'``     dashed line
-        ``'-.'`` or  ``'dashdot'``    dash-dotted line
-        ``':'`` or ``'dotted'``       dotted line
-        ===========================   =================
-
-        Alternatively a dash tuple of the following form can be provided::
-
-            (offset, onoffseq),
-
-        where ``onoffseq`` is an even length tuple of on and off ink in points.
-
-        Parameters
-        ----------
-        ls : {'-', '--', '-.', ':', '', (offset, on-off-seq), ...}
-            The line style.
-        """
         try:
             if isinstance(ls, str):
                 ls = cbook.ls_mapper.get(ls, ls)
@@ -540,22 +339,12 @@ class Collection(artist.Artist, cm.ScalarMappable):
             raise ValueError(
                 'Do not know how to convert {!r} to dashes'.format(ls))
 
-        # get the list of raw 'unscaled' dash patterns
         self._us_linestyles = dashes
 
-        # broadcast and scale the lw and dash patterns
         self._linewidths, self._linestyles = self._bcast_lwls(
             self._us_lw, self._us_linestyles)
 
     def set_capstyle(self, cs):
-        """
-        Set the capstyle for the collection (for all its elements).
-
-        Parameters
-        ----------
-        cs : {'butt', 'round', 'projecting'}
-            The capstyle
-        """
         if cs in ('butt', 'round', 'projecting'):
             self._capstyle = cs
         else:
@@ -565,14 +354,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
         return self._capstyle
 
     def set_joinstyle(self, js):
-        """
-        Set the joinstyle for the collection (for all its elements).
-
-        Parameters
-        ----------
-        js : {'miter', 'round', 'bevel'}
-            The joinstyle
-        """
         if js in ('miter', 'round', 'bevel'):
             self._joinstyle = js
         else:
@@ -583,29 +364,8 @@ class Collection(artist.Artist, cm.ScalarMappable):
 
     @staticmethod
     def _bcast_lwls(linewidths, dashes):
-        """
-        Internal helper function to broadcast + scale ls/lw
-
-        In the collection drawing code, the linewidth and linestyle are cycled
-        through as circular buffers (via ``v[i % len(v)]``).  Thus, if we are
-        going to scale the dash pattern at set time (not draw time) we need to
-        do the broadcasting now and expand both lists to be the same length.
-
-        Parameters
-        ----------
-        linewidths : list
-            line widths of collection
-        dashes : list
-            dash specification (offset, (dash pattern tuple))
-
-        Returns
-        -------
-        linewidths, dashes : list
-             Will be the same length, dashes are scaled by paired linewidth
-        """
         if mpl.rcParams['_internal.classic_mode']:
             return linewidths, dashes
-        # make sure they are the same length so we can zip them
         if len(dashes) != len(linewidths):
             l_dashes = len(dashes)
             l_lw = len(linewidths)
@@ -613,38 +373,18 @@ class Collection(artist.Artist, cm.ScalarMappable):
             dashes = list(dashes) * (l_lw // gcd)
             linewidths = list(linewidths) * (l_dashes // gcd)
 
-        # scale the dash patters
         dashes = [mlines._scale_dashes(o, d, lw)
                   for (o, d), lw in zip(dashes, linewidths)]
 
         return linewidths, dashes
 
     def set_antialiased(self, aa):
-        """
-        Set the antialiasing state for rendering.
-
-        Parameters
-        ----------
-        aa : bool or sequence of bools
-        """
         if aa is None:
             aa = mpl.rcParams['patch.antialiased']
         self._antialiaseds = np.atleast_1d(np.asarray(aa, bool))
         self.stale = True
 
     def set_color(self, c):
-        """
-        Set both the edgecolor and the facecolor.
-
-        Parameters
-        ----------
-        c : color or sequence of rgba tuples
-
-        See Also
-        --------
-        Collection.set_facecolor, Collection.set_edgecolor
-            For setting the edge or face color individually.
-        """
         self.set_facecolor(c)
         self.set_edgecolor(c)
 
@@ -662,18 +402,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self.stale = True
 
     def set_facecolor(self, c):
-        """
-        Set the facecolor(s) of the collection.  *c* can be a
-        matplotlib color spec (all patches have same color), or a
-        sequence of specs; if it is a sequence the patches will
-        cycle through the sequence.
-
-        If *c* is 'none', the patch will not be filled.
-
-        Parameters
-        ----------
-        c : color or sequence of colors
-        """
         self._original_facecolor = c
         self._set_facecolor(c)
 
@@ -704,7 +432,7 @@ class Collection(artist.Artist, cm.ScalarMappable):
             pass
 
         try:
-            if c.lower() == 'face':   # Special case: lookup in "get" method.
+            if c.lower() == 'face':
                 self._edgecolors = 'face'
                 return
         except AttributeError:
@@ -715,26 +443,10 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self.stale = True
 
     def set_edgecolor(self, c):
-        """
-        Set the edgecolor(s) of the collection.
-
-        Parameters
-        ----------
-        c : color or sequence of colors or 'face'
-            The collection edgecolor(s).  If a sequence, the patches cycle
-            through it.  If 'face', match the facecolor.
-        """
         self._original_edgecolor = c
         self._set_edgecolor(c)
 
     def set_alpha(self, alpha):
-        """
-        Set the alpha transparencies of the collection.
-
-        Parameters
-        ----------
-        alpha : float or None
-        """
         if alpha is not None:
             try:
                 float(alpha)
@@ -752,7 +464,6 @@ class Collection(artist.Artist, cm.ScalarMappable):
         return self._linestyles
 
     def update_scalarmappable(self):
-        """Update colors from the scalar mappable array, if it is not None."""
         if self._A is None:
             return
         if self._A.ndim > 1:
@@ -766,11 +477,9 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self.stale = True
 
     def get_fill(self):
-        'return whether fill is set'
         return self._is_filled
 
     def update_from(self, other):
-        'copy properties from other to self'
 
         artist.Artist.update_from(self, other)
         self._antialiaseds = other._antialiaseds
@@ -784,17 +493,12 @@ class Collection(artist.Artist, cm.ScalarMappable):
         self._pickradius = other._pickradius
         self._hatch = other._hatch
 
-        # update_from for scalarmappable
         self._A = other._A
         self.norm = other.norm
         self.cmap = other.cmap
-        # self.update_dict = other.update_dict # do we need to copy this? -JJL
         self.stale = True
 
 
-# these are not available for the object inspector until after the
-# class is built so we define an initial set here for the init
-# function and they will be overridden after object defn
 docstring.interpd.update(Collection="""\
     Valid Collection keyword arguments:
 
@@ -819,35 +523,12 @@ docstring.interpd.update(Collection="""\
 
 
 class _CollectionWithSizes(Collection):
-    """
-    Base class for collections that have an array of sizes.
-    """
     _factor = 1.0
 
     def get_sizes(self):
-        """
-        Returns the sizes of the elements in the collection.  The
-        value represents the 'area' of the element.
-
-        Returns
-        -------
-        sizes : array
-            The 'area' of each element.
-        """
         return self._sizes
 
     def set_sizes(self, sizes, dpi=72.0):
-        """
-        Set the sizes of each member of the collection.
-
-        Parameters
-        ----------
-        sizes : ndarray or None
-            The size to set for each element of the collection.  The
-            value is the 'area' of the element.
-        dpi : float
-            The dpi of the canvas. Defaults to 72.0.
-        """
         if sizes is None:
             self._sizes = np.array([])
             self._transforms = np.empty((0, 3, 3))
@@ -867,18 +548,8 @@ class _CollectionWithSizes(Collection):
 
 
 class PathCollection(_CollectionWithSizes):
-    """
-    This is the most basic :class:`Collection` subclass.
-    A :class:`PathCollection` is e.g. created by a :meth:`~.Axes.scatter` plot.
-    """
     @docstring.dedent_interpd
     def __init__(self, paths, sizes=None, **kwargs):
-        """
-        *paths* is a sequence of :class:`matplotlib.path.Path`
-        instances.
-
-        %(Collection)s
-        """
 
         Collection.__init__(self, **kwargs)
         self.set_paths(paths)
@@ -894,58 +565,6 @@ class PathCollection(_CollectionWithSizes):
 
     def legend_elements(self, prop="colors", num="auto",
                      fmt=None, func=lambda x: x, **kwargs):
-        """
-        Creates legend handles and labels for a PathCollection. This is useful
-        for obtaining a legend for a :meth:`~.Axes.scatter` plot. E.g.::
-
-            scatter = plt.scatter([1,2,3], [4,5,6], c=[7,2,3])
-            plt.legend(*scatter.legend_elements())
-
-        Also see the :ref:`automatedlegendcreation` example.
-
-        Parameters
-        ----------
-        prop : string, optional, default *"colors"*
-            Can be *"colors"* or *"sizes"*. In case of *"colors"*, the legend
-            handles will show the different colors of the collection. In case
-            of "sizes", the legend will show the different sizes.
-        num : int, None, "auto" (default), array-like, or `~.ticker.Locator`,
-            optional
-            Target number of elements to create.
-            If None, use all unique elements of the mappable array. If an
-            integer, target to use *num* elements in the normed range.
-            If *"auto"*, try to determine which option better suits the nature
-            of the data.
-            The number of created elements may slightly deviate from *num* due
-            to a `~.ticker.Locator` being used to find useful locations.
-            If a list or array, use exactly those elements for the legend.
-            Finally, a `~.ticker.Locator` can be provided.
-        fmt : string, `~matplotlib.ticker.Formatter`, or None (default)
-            The format or formatter to use for the labels. If a string must be
-            a valid input for a `~.StrMethodFormatter`. If None (the default),
-            use a `~.ScalarFormatter`.
-        func : function, default *lambda x: x*
-            Function to calculate the labels. Often the size (or color)
-            argument to :meth:`~.Axes.scatter` will have been pre-processed
-            by the user using a function *s = f(x)* to make the markers
-            visible; e.g. *size = np.log10(x)*. Providing the inverse of this
-            function here allows that pre-processing to be inverted, so that
-            the legend labels have the correct values;
-            e.g. *func = np.exp(x, 10)*.
-        kwargs : further parameters
-            Allowed kwargs are *color* and *size*. E.g. it may be useful to
-            set the color of the markers if *prop="sizes"* is used; similarly
-            to set the size of the markers if *prop="colors"* is used.
-            Any further parameters are passed onto the `.Line2D` instance.
-            This may be useful to e.g. specify a different *markeredgecolor* or
-            *alpha* for the legend handles.
-
-        Returns
-        -------
-        tuple (handles, labels)
-            with *handles* being a list of `.Line2D`  objects
-            and *labels* a matching list of strings.
-        """
         handles = []
         labels = []
         hasarray = self.get_array() is not None
@@ -1023,34 +642,14 @@ class PathCollection(_CollectionWithSizes):
 class PolyCollection(_CollectionWithSizes):
     @docstring.dedent_interpd
     def __init__(self, verts, sizes=None, closed=True, **kwargs):
-        """
-        *verts* is a sequence of ( *verts0*, *verts1*, ...) where
-        *verts_i* is a sequence of *xy* tuples of vertices, or an
-        equivalent :mod:`numpy` array of shape (*nv*, 2).
-
-        *sizes* is *None* (default) or a sequence of floats that
-        scale the corresponding *verts_i*.  The scaling is applied
-        before the Artist master transform; if the latter is an identity
-        transform, then the overall scaling is such that if
-        *verts_i* specify a unit square, then *sizes_i* is the area
-        of that square in points^2.
-        If len(*sizes*) < *nv*, the additional values will be
-        taken cyclically from the array.
-
-        *closed*, when *True*, will explicitly close the polygon.
-
-        %(Collection)s
-        """
         Collection.__init__(self, **kwargs)
         self.set_sizes(sizes)
         self.set_verts(verts, closed)
         self.stale = True
 
     def set_verts(self, verts, closed=True):
-        '''This allows one to delay initialization of the vertices.'''
         if isinstance(verts, np.ma.MaskedArray):
             verts = verts.astype(float).filled(np.nan)
-            # This is much faster than having Path do it one at a time.
         if closed:
             self._paths = []
             for xy in verts:
@@ -1074,7 +673,6 @@ class PolyCollection(_CollectionWithSizes):
     set_paths = set_verts
 
     def set_verts_and_codes(self, verts, codes):
-        """This allows one to initialize vertices with path codes."""
         if len(verts) != len(codes):
             raise ValueError("'codes' must be a 1D list or array "
                              "with the same length of 'verts'")
@@ -1088,21 +686,8 @@ class PolyCollection(_CollectionWithSizes):
 
 
 class BrokenBarHCollection(PolyCollection):
-    """
-    A collection of horizontal bars spanning *yrange* with a sequence of
-    *xranges*.
-    """
     @docstring.dedent_interpd
     def __init__(self, xranges, yrange, **kwargs):
-        """
-        *xranges*
-            sequence of (*xmin*, *xwidth*)
-
-        *yrange*
-            *ymin*, *ywidth*
-
-        %(Collection)s
-        """
         ymin, ywidth = yrange
         ymax = ymin + ywidth
         verts = [[(xmin, ymin),
@@ -1114,14 +699,6 @@ class BrokenBarHCollection(PolyCollection):
 
     @staticmethod
     def span_where(x, ymin, ymax, where, **kwargs):
-        """
-        Create a BrokenBarHCollection to plot horizontal bars from
-        over the regions in *x* where *where* is True.  The bars range
-        on the y-axis from *ymin* to *ymax*
-
-        A :class:`BrokenBarHCollection` is returned.  *kwargs* are
-        passed on to the collection.
-        """
         xranges = []
         for ind0, ind1 in cbook.contiguous_regions(where):
             xslice = x[ind0:ind1]
@@ -1135,7 +712,6 @@ class BrokenBarHCollection(PolyCollection):
 
 
 class RegularPolyCollection(_CollectionWithSizes):
-    """Draw a collection of regular polygons with *numsides*."""
 
     _path_generator = mpath.Path.unit_regular_polygon
     _factor = np.pi ** (-1/2)
@@ -1146,36 +722,6 @@ class RegularPolyCollection(_CollectionWithSizes):
                  rotation=0,
                  sizes=(1,),
                  **kwargs):
-        """
-        *numsides*
-            the number of sides of the polygon
-
-        *rotation*
-            the rotation of the polygon in radians
-
-        *sizes*
-            gives the area of the circle circumscribing the
-            regular polygon in points^2
-
-        %(Collection)s
-
-        Example: see :doc:`/gallery/event_handling/lasso_demo` for a
-        complete example::
-
-            offsets = np.random.rand(20,2)
-            facecolors = [cm.jet(x) for x in np.random.rand(20)]
-            black = (0,0,0,1)
-
-            collection = RegularPolyCollection(
-                numsides=5, # a pentagon
-                rotation=0, sizes=(50,),
-                facecolors=facecolors,
-                edgecolors=(black,),
-                linewidths=(1,),
-                offsets=offsets,
-                transOffset=ax.transData,
-                )
-        """
         Collection.__init__(self, **kwargs)
         self.set_sizes(sizes)
         self._numsides = numsides
@@ -1200,30 +746,18 @@ class RegularPolyCollection(_CollectionWithSizes):
 
 
 class StarPolygonCollection(RegularPolyCollection):
-    """Draw a collection of regular stars with *numsides* points."""
     _path_generator = mpath.Path.unit_regular_star
 
 
 class AsteriskPolygonCollection(RegularPolyCollection):
-    """Draw a collection of regular asterisks with *numsides* points."""
     _path_generator = mpath.Path.unit_regular_asterisk
 
 
 class LineCollection(Collection):
-    """
-    All parameters must be sequences or scalars; if scalars, they will
-    be converted to sequences.  The property of the ith line
-    segment is::
-
-       prop[i % len(props)]
-
-    i.e., the properties cycle if the ``len`` of props is less than the
-    number of segments.
-    """
 
     _edge_default = True
 
-    def __init__(self, segments,     # Can be None.
+    def __init__(self, segments,
                  linewidths=None,
                  colors=None,
                  antialiaseds=None,
@@ -1237,75 +771,6 @@ class LineCollection(Collection):
                  facecolors='none',
                  **kwargs
                  ):
-        """
-        Parameters
-        ----------
-        segments
-            A sequence of (*line0*, *line1*, *line2*), where::
-
-                linen = (x0, y0), (x1, y1), ... (xm, ym)
-
-            or the equivalent numpy array with two columns. Each line
-            can be a different length.
-
-        colors : sequence, optional
-            A sequence of RGBA tuples (e.g., arbitrary color
-            strings, etc, not allowed).
-
-        antialiaseds : sequence, optional
-            A sequence of ones or zeros.
-
-        linestyles : string, tuple, optional
-            Either one of [ 'solid' | 'dashed' | 'dashdot' | 'dotted' ], or
-            a dash tuple. The dash tuple is::
-
-                (offset, onoffseq)
-
-            where ``onoffseq`` is an even length tuple of on and off ink
-            in points.
-
-        norm : Normalize, optional
-            `~.colors.Normalize` instance.
-
-        cmap : string or Colormap, optional
-            Colormap name or `~.colors.Colormap` instance.
-
-        pickradius : float, optional
-            The tolerance in points for mouse clicks picking a line.
-            Default is 5 pt.
-
-        zorder : int, optional
-           zorder of the LineCollection. Default is 2.
-
-        facecolors : optional
-           The facecolors of the LineCollection. Default is 'none'.
-           Setting to a value other than 'none' will lead to a filled
-           polygon being drawn between points on each line.
-
-        Notes
-        -----
-        If *linewidths*, *colors*, or *antialiaseds* is None, they
-        default to their rcParams setting, in sequence form.
-
-        If *offsets* and *transOffset* are not None, then
-        *offsets* are transformed by *transOffset* and applied after
-        the segments have been transformed to display coordinates.
-
-        If *offsets* is not None but *transOffset* is None, then the
-        *offsets* are added to the segments before any transformation.
-        In this case, a single offset can be specified as::
-
-            offsets=(xo,yo)
-
-        and this value will be added cumulatively to each successive
-        segment, so as to produce a set of successively offset curves.
-
-        The use of :class:`~matplotlib.cm.ScalarMappable` is optional.
-        If the :class:`~matplotlib.cm.ScalarMappable` array
-        :attr:`~matplotlib.cm.ScalarMappable._A` is not None (i.e., a call to
-        :meth:`~matplotlib.cm.ScalarMappable.set_array` has been made), at
-        draw time a call to scalar mappable will be made to set the colors.
-        """
         if colors is None:
             colors = mpl.rcParams['lines.color']
         if linewidths is None:
@@ -1348,17 +813,10 @@ class LineCollection(Collection):
         self._paths = [mpath.Path(_seg) for _seg in _segments]
         self.stale = True
 
-    set_verts = set_segments  # for compatibility with PolyCollection
+    set_verts = set_segments
     set_paths = set_segments
 
     def get_segments(self):
-        """
-        Returns
-        -------
-        segments : list
-            List of segments in the LineCollection. Each list item contains an
-            array of vertices.
-        """
         segments = []
 
         for path in self._paths:
@@ -1382,38 +840,21 @@ class LineCollection(Collection):
         return segs
 
     def set_color(self, c):
-        """
-        Set the color(s) of the LineCollection.
-
-        Parameters
-        ----------
-        c : color or list of colors
-            Matplotlib color argument (all patches have same color), or a
-            sequence or rgba tuples; if it is a sequence the patches will
-            cycle through the sequence.
-        """
         self.set_edgecolor(c)
         self.stale = True
 
     def get_color(self):
         return self._edgecolors
 
-    get_colors = get_color  # for compatibility with old versions
+    get_colors = get_color
 
 
 class EventCollection(LineCollection):
-    """
-    A collection of discrete events.
-
-    The events are given by a 1-dimensional array, usually the position of
-    something along an axis, such as time or length.  They do not have an
-    amplitude and are displayed as vertical or horizontal parallel bars.
-    """
 
     _edge_default = True
 
     def __init__(self,
-                 positions,     # Cannot be None.
+                 positions,
                  orientation=None,
                  lineoffset=0,
                  linelength=1,
@@ -1423,53 +864,6 @@ class EventCollection(LineCollection):
                  antialiased=None,
                  **kwargs
                  ):
-        """
-        Parameters
-        ----------
-        positions : 1D array-like object
-            Each value is an event.
-
-        orientation : {None, 'horizontal', 'vertical'}, optional
-            The orientation of the **collection** (the event bars are along
-            the orthogonal direction). Defaults to 'horizontal' if not
-            specified or None.
-
-        lineoffset : scalar, optional, default: 0
-            The offset of the center of the markers from the origin, in the
-            direction orthogonal to *orientation*.
-
-        linelength : scalar, optional, default: 1
-            The total height of the marker (i.e. the marker stretches from
-            ``lineoffset - linelength/2`` to ``lineoffset + linelength/2``).
-
-        linewidth : scalar or None, optional, default: None
-            If it is None, defaults to its rcParams setting, in sequence form.
-
-        color : color, sequence of colors or None, optional, default: None
-            If it is None, defaults to its rcParams setting, in sequence form.
-
-        linestyle : str or tuple, optional, default: 'solid'
-            Valid strings are ['solid', 'dashed', 'dashdot', 'dotted',
-            '-', '--', '-.', ':']. Dash tuples should be of the form::
-
-                (offset, onoffseq),
-
-            where *onoffseq* is an even length tuple of on and off ink
-            in points.
-
-        antialiased : {None, 1, 2}, optional
-            If it is None, defaults to its rcParams setting, in sequence form.
-
-        **kwargs : optional
-            Other keyword arguments are line collection properties.  See
-            :class:`~matplotlib.collections.LineCollection` for a list of
-            the valid properties.
-
-        Examples
-        --------
-
-        .. plot:: gallery/lines_bars_and_markers/eventcollection_demo.py
-        """
 
         segment = (lineoffset + linelength / 2.,
                    lineoffset - linelength / 2.)
@@ -1505,17 +899,11 @@ class EventCollection(LineCollection):
         self._lineoffset = lineoffset
 
     def get_positions(self):
-        '''
-        return an array containing the floating-point values of the positions
-        '''
         segments = self.get_segments()
         pos = 0 if self.is_horizontal() else 1
         return [segment[0, pos] for segment in self.get_segments()]
 
     def set_positions(self, positions):
-        '''
-        set the positions of the events to the specified value
-        '''
         if positions is None or (hasattr(positions, 'len') and
                                  len(positions) == 0):
             self.set_segments([])
@@ -1536,9 +924,6 @@ class EventCollection(LineCollection):
         self.set_segments(segments)
 
     def add_positions(self, position):
-        '''
-        add one or more events at the specified positions
-        '''
         if position is None or (hasattr(position, 'len') and
                                 len(position) == 0):
             return
@@ -1548,23 +933,12 @@ class EventCollection(LineCollection):
     extend_positions = append_positions = add_positions
 
     def is_horizontal(self):
-        '''
-        True if the eventcollection is horizontal, False if vertical
-        '''
         return self._is_horizontal
 
     def get_orientation(self):
-        '''
-        get the orientation of the event line, may be:
-        [ 'horizontal' | 'vertical' ]
-        '''
         return 'horizontal' if self.is_horizontal() else 'vertical'
 
     def switch_orientation(self):
-        '''
-        switch the orientation of the event line, either from vertical to
-        horizontal or vice versus
-        '''
         segments = self.get_segments()
         for i, segment in enumerate(segments):
             segments[i] = np.fliplr(segment)
@@ -1573,11 +947,6 @@ class EventCollection(LineCollection):
         self.stale = True
 
     def set_orientation(self, orientation=None):
-        '''
-        set the orientation of the event line
-        [ 'horizontal' | 'vertical' | None ]
-        defaults to 'horizontal' if not specified or None
-        '''
         if (orientation is None or orientation.lower() == 'none' or
                 orientation.lower() == 'horizontal'):
             is_horizontal = True
@@ -1591,15 +960,9 @@ class EventCollection(LineCollection):
         self.switch_orientation()
 
     def get_linelength(self):
-        '''
-        get the length of the lines used to mark each event
-        '''
         return self._linelength
 
     def set_linelength(self, linelength):
-        '''
-        set the length of the lines used to mark each event
-        '''
         if linelength == self.get_linelength():
             return
         lineoffset = self.get_lineoffset()
@@ -1612,15 +975,9 @@ class EventCollection(LineCollection):
         self._linelength = linelength
 
     def get_lineoffset(self):
-        '''
-        get the offset of the lines used to mark each event
-        '''
         return self._lineoffset
 
     def set_lineoffset(self, lineoffset):
-        '''
-        set the offset of the lines used to mark each event
-        '''
         if lineoffset == self.get_lineoffset():
             return
         linelength = self.get_linelength()
@@ -1633,32 +990,21 @@ class EventCollection(LineCollection):
         self._lineoffset = lineoffset
 
     def get_linewidth(self):
-        """Get the width of the lines used to mark each event."""
         return super(EventCollection, self).get_linewidth()[0]
 
     def get_linewidths(self):
         return super(EventCollection, self).get_linewidth()
 
     def get_color(self):
-        '''
-        get the color of the lines used to mark each event
-        '''
         return self.get_colors()[0]
 
 
 class CircleCollection(_CollectionWithSizes):
-    """A collection of circles, drawn using splines."""
 
     _factor = np.pi ** (-1/2)
 
     @docstring.dedent_interpd
     def __init__(self, sizes, **kwargs):
-        """
-        *sizes*
-            Gives the area of the circle in points^2
-
-        %(Collection)s
-        """
         Collection.__init__(self, **kwargs)
         self.set_sizes(sizes)
         self.set_transform(transforms.IdentityTransform())
@@ -1666,40 +1012,9 @@ class CircleCollection(_CollectionWithSizes):
 
 
 class EllipseCollection(Collection):
-    """A collection of ellipses, drawn using splines."""
 
     @docstring.dedent_interpd
     def __init__(self, widths, heights, angles, units='points', **kwargs):
-        """
-        Parameters
-        ----------
-        widths : array-like
-            The lengths of the first axes (e.g., major axis lengths).
-
-        heights : array-like
-            The lengths of second axes.
-
-        angles : array-like
-            The angles of the first axes, degrees CCW from the x-axis.
-
-        units : {'points', 'inches', 'dots', 'width', 'height', 'x', 'y', 'xy'}
-
-            The units in which majors and minors are given; 'width' and
-            'height' refer to the dimensions of the axes, while 'x'
-            and 'y' refer to the *offsets* data units. 'xy' differs
-            from all others in that the angle as plotted varies with
-            the aspect ratio, and equals the specified angle only when
-            the aspect ratio is unity.  Hence it behaves the same as
-            the :class:`~matplotlib.patches.Ellipse` with
-            ``axes.transData`` as its transform.
-
-        Other Parameters
-        ----------------
-        **kwargs
-            Additional kwargs inherited from the base :class:`Collection`.
-
-        %(Collection)s
-        """
         Collection.__init__(self, **kwargs)
         self._widths = 0.5 * np.asarray(widths).ravel()
         self._heights = 0.5 * np.asarray(heights).ravel()
@@ -1710,7 +1025,6 @@ class EllipseCollection(Collection):
         self._paths = [mpath.Path.unit_circle()]
 
     def _set_transforms(self):
-        """Calculate transforms immediately before drawing."""
 
         ax = self.axes
         fig = self.figure
@@ -1758,37 +1072,8 @@ class EllipseCollection(Collection):
 
 
 class PatchCollection(Collection):
-    """
-    A generic collection of patches.
-
-    This makes it easier to assign a color map to a heterogeneous
-    collection of patches.
-
-    This also may improve plotting speed, since PatchCollection will
-    draw faster than a large number of patches.
-    """
 
     def __init__(self, patches, match_original=False, **kwargs):
-        """
-        *patches*
-            a sequence of Patch objects.  This list may include
-            a heterogeneous assortment of different patch types.
-
-        *match_original*
-            If True, use the colors and linewidths of the original
-            patches.  If False, new colors may be assigned by
-            providing the standard collection arguments, facecolor,
-            edgecolor, linewidths, norm or cmap.
-
-        If any of *edgecolors*, *facecolors*, *linewidths*,
-        *antialiaseds* are None, they default to their
-        :data:`matplotlib.rcParams` patch setting, in sequence form.
-
-        The use of :class:`~matplotlib.cm.ScalarMappable` is optional.
-        If the :class:`~matplotlib.cm.ScalarMappable` matrix _A is not
-        None (i.e., a call to set_array has been made), at draw time a
-        call to scalar mappable will be made to set the face colors.
-        """
 
         if match_original:
             def determine_facecolor(patch):
@@ -1813,11 +1098,6 @@ class PatchCollection(Collection):
 
 
 class TriMesh(Collection):
-    """
-    Class for the efficient drawing of a triangular mesh using Gouraud shading.
-
-    A triangular mesh is a `~matplotlib.tri.Triangulation` object.
-    """
     def __init__(self, triangulation, **kwargs):
         Collection.__init__(self, **kwargs)
         self._triangulation = triangulation
@@ -1826,8 +1106,6 @@ class TriMesh(Collection):
 
         self._bbox = transforms.Bbox.unit()
 
-        # Unfortunately this requires a copy, unless Triangulation
-        # was rewritten.
         xy = np.hstack((triangulation.x.reshape(-1, 1),
                         triangulation.y.reshape(-1, 1)))
         self._bbox.update_from_data_xy(xy)
@@ -1842,12 +1120,6 @@ class TriMesh(Collection):
 
     @staticmethod
     def convert_mesh_to_paths(tri):
-        """
-        Converts a given mesh into a sequence of `~.Path` objects.
-
-        This function is primarily of use to implementers of backends that do
-        not directly support meshes.
-        """
         triangles = tri.get_masked_triangles()
         verts = np.stack((tri.x[triangles], tri.y[triangles]), axis=-1)
         return [mpath.Path(x) for x in verts]
@@ -1859,7 +1131,6 @@ class TriMesh(Collection):
         renderer.open_group(self.__class__.__name__)
         transform = self.get_transform()
 
-        # Get a list of triangles and the color at each vertex.
         tri = self._triangulation
         triangles = tri.get_masked_triangles()
 
@@ -1877,42 +1148,11 @@ class TriMesh(Collection):
 
 
 class QuadMesh(Collection):
-    """
-    Class for the efficient drawing of a quadrilateral mesh.
-
-    A quadrilateral mesh consists of a grid of vertices. The
-    dimensions of this array are (*meshWidth* + 1, *meshHeight* +
-    1). Each vertex in the mesh has a different set of "mesh
-    coordinates" representing its position in the topology of the
-    mesh. For any values (*m*, *n*) such that 0 <= *m* <= *meshWidth*
-    and 0 <= *n* <= *meshHeight*, the vertices at mesh coordinates
-    (*m*, *n*), (*m*, *n* + 1), (*m* + 1, *n* + 1), and (*m* + 1, *n*)
-    form one of the quadrilaterals in the mesh. There are thus
-    (*meshWidth* * *meshHeight*) quadrilaterals in the mesh.  The mesh
-    need not be regular and the polygons need not be convex.
-
-    A quadrilateral mesh is represented by a (2 x ((*meshWidth* + 1) *
-    (*meshHeight* + 1))) numpy array *coordinates*, where each row is
-    the *x* and *y* coordinates of one of the vertices.  To define the
-    function that maps from a data point to its corresponding color,
-    use the :meth:`set_cmap` method.  Each of these arrays is indexed in
-    row-major order by the mesh coordinates of the vertex (or the mesh
-    coordinates of the lower left vertex, in the case of the
-    colors).
-
-    For example, the first entry in *coordinates* is the
-    coordinates of the vertex at mesh coordinates (0, 0), then the one
-    at (0, 1), then at (0, 2) .. (0, meshWidth), (1, 0), (1, 1), and
-    so on.
-
-    *shading* may be 'flat', or 'gouraud'
-    """
     def __init__(self, meshWidth, meshHeight, coordinates,
                  antialiased=True, shading='flat', **kwargs):
         Collection.__init__(self, **kwargs)
         self._meshWidth = meshWidth
         self._meshHeight = meshHeight
-        # By converting to floats now, we can avoid that on every draw.
         self._coordinates = np.asarray(coordinates, float).reshape(
             (meshHeight + 1, meshWidth + 1, 2))
         self._antialiased = antialiased
@@ -1937,12 +1177,6 @@ class QuadMesh(Collection):
 
     @staticmethod
     def convert_mesh_to_paths(meshWidth, meshHeight, coordinates):
-        """
-        Converts a given mesh into a sequence of `~.Path` objects.
-
-        This function is primarily of use to implementers of backends that do
-        not directly support quadmeshes.
-        """
         if isinstance(coordinates, np.ma.MaskedArray):
             c = coordinates.data
         else:
@@ -1958,11 +1192,6 @@ class QuadMesh(Collection):
         return [mpath.Path(x) for x in points]
 
     def convert_mesh_to_triangles(self, meshWidth, meshHeight, coordinates):
-        """
-        Converts a given mesh into a sequence of triangles, each point
-        with its own color.  This is useful for experiments using
-        `draw_gouraud_triangle`.
-        """
         if isinstance(coordinates, np.ma.MaskedArray):
             p = coordinates.data
         else:

@@ -1,0 +1,5 @@
+sideword/1  examples/statistics/errorbar_features.py  4 records  ~240 tok
+<module>     doc   22L
+x            lead  1L
+error        lead  1L
+lower_error  lead  2L

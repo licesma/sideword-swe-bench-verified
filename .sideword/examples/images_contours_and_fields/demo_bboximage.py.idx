@@ -1,0 +1,6 @@
+sideword/1  examples/images_contours_and_fields/demo_bboximage.py  5 records  ~220 tok
+<module>                    doc   10L
+txt                         lead  3L
+<module>#assign:a~2         lead  3L
+maps                        lead  1L
+<module>#import:matplotlib  lead  9L

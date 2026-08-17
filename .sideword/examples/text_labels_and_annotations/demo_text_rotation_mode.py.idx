@@ -1,0 +1,8 @@
+sideword/1  examples/text_labels_and_annotations/demo_text_rotation_mode.py  7 records  ~390 tok
+<module>                                                  doc   21L
+test_rotation_mode#for:ha, ax in zip(ha_list, grid.axes_row[-1]) lead  1L
+test_rotation_mode#assign:texts                           lead  1L
+test_rotation_mode#for:(va, ha), ax in zip([(x, y) for x in va_list for y in ha_list], grid)/for:axis in ax.axis.values() lead  1L
+test_rotation_mode#for:(va, ha), ax in zip([(x, y) for x in va_list for y in ha_list], grid)/assign:tx lead  1L
+test_rotation_mode#if:mode == "default"~2/call:fig.canvas.draw lead  1L
+<module>#import:matplotlib                                lead  8L

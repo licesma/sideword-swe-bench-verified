@@ -1,0 +1,7 @@
+sideword/1  examples/subplots_axes_and_figures/axhspan_demo.py  6 records  ~170 tok
+<module>                     doc   8L
+<module>#call:plt.axhline~1  lead  1L
+<module>#call:plt.axhline~2  lead  1L
+<module>#call:plt.axvline~1  lead  1L
+<module>#call:plt.axvline~2  lead  1L
+<module>#call:plt.axhline~3  lead  1L

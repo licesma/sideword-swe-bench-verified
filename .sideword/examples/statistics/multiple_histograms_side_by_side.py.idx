@@ -1,0 +1,6 @@
+sideword/1  examples/statistics/multiple_histograms_side_by_side.py  5 records  ~330 tok
+<module>                 doc   22L
+number_of_data_points    lead  1L
+hist_range               lead  1L
+bin_edges                lead  1L
+<module>#assign:fig, ax  lead  1L

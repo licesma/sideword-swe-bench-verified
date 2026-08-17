@@ -1,0 +1,8 @@
+sideword/1  examples/text_labels_and_annotations/date_index_formatter.py  7 records  ~260 tok
+<module>                                         doc    9L
+<module>#with:cbook.get_sample_data('goog.npz')  lead   3L
+<module>#assign:r                                trail  1L
+date                                             lead   2L
+<module>#assign:fig, axes                        lead   1L
+N                                                lead   1L
+ind#arg:N                                        trail  1L

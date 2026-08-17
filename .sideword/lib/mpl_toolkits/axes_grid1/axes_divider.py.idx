@@ -1,0 +1,59 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_divider.py  58 records  ~3450 tok
+<module>                                                  doc     11L
+Divider                                                   doc     10L
+Divider.__init__                                          doc     17L
+Divider._calc_offsets#for:_rs, _as in l                   lead    1L
+Divider._calc_offsets#for:_rs, _as in l/call:offsets.append lead    1L
+Divider.set_position                                      doc     8L
+Divider.get_position                                      doc     1L
+Divider.set_anchor                                        doc     21L
+Divider.get_anchor                                        doc     1L
+Divider.set_horizontal                                    doc     6L
+Divider.get_horizontal                                    doc     1L
+Divider.set_vertical                                      doc     6L
+Divider.get_vertical                                      doc     1L
+Divider.set_aspect                                        doc     5L
+Divider.get_aspect                                        doc     1L
+Divider.locate                                            doc     13L
+Divider.new_locator                                       doc     15L
+Divider.add_auto_adjustable_area#for:d in adjust_dirs/assign:padded_size/arg:size trail   1L
+AxesLocator                                               doc     4L
+AxesLocator.__init__                                      doc     12L
+SubplotDivider                                            doc     3L
+SubplotDivider.__init__                                   doc     13L
+SubplotDivider.__init__#if:len(args) == 1/if:isinstance(args[0], SubplotSpec)/else/assign:self._subplotspec/arg:rows post    1L
+SubplotDivider.__init__#if:len(args) == 1/elif:len(args) == 3/if:isinstance(num, tuple) and len(num) == 2/else/assign:self._subplotspec/arg:rows post    1L
+SubplotDivider.__init__#call:self.update_params           lead~1  8L
+SubplotDivider.__init__#call:self.update_params           lead~2  1L
+SubplotDivider.__init__#call:self.update_params           lead~3  1L
+SubplotDivider.get_position                               doc     1L
+SubplotDivider.get_position#call:self.update_params       trail   1L
+SubplotDivider.update_params                              lead~1  2L
+SubplotDivider.update_params                              lead~2  3L
+SubplotDivider.update_params                              lead~3  9L
+SubplotDivider.update_params                              lead~4  2L
+SubplotDivider.update_params                              lead~5  2L
+SubplotDivider.update_params                              lead~6  1L
+SubplotDivider.update_params                              lead~7  2L
+SubplotDivider.update_params                              lead~8  2L
+SubplotDivider.update_params                              doc     1L
+SubplotDivider.get_geometry                               doc     1L
+SubplotDivider.get_geometry#return/item:rows              trail   1L
+SubplotDivider.change_geometry                            lead    1L
+SubplotDivider.change_geometry                            doc     1L
+SubplotDivider.get_subplotspec                            doc     1L
+SubplotDivider.set_subplotspec                            doc     1L
+AxesDivider                                               doc     3L
+AxesDivider.__init__                                      doc     7L
+AxesDivider.new_horizontal                                doc     21L
+AxesDivider.new_vertical                                  doc     21L
+AxesDivider.append_axes                                   doc     9L
+HBoxDivider._determine_karray#assign:B/arg:n+1            post    1L
+HBoxDivider._determine_karray#for:i, (r, a) in enumerate(equivalent_sizes) lead    1L
+HBoxDivider._calc_offsets#for:(r, a), k in zip(appended_sizes, karray) lead    1L
+HBoxDivider.new_locator                                   doc     14L
+HBoxDivider._locate                                       doc     12L
+HBoxDivider.locate                                        doc     14L
+VBoxDivider                                               doc     3L
+VBoxDivider.new_locator                                   doc     12L
+VBoxDivider.locate                                        doc     14L

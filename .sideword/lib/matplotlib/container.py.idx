@@ -1,0 +1,14 @@
+sideword/1  lib/matplotlib/container.py  13 records  ~880 tok
+Container                  doc    6L
+Container.eventson         trail  1L
+Container._oid             trail  1L
+Container._propobservers   trail  1L
+Container.get_label        doc    3L
+Container.set_label        doc    8L
+Container.add_callback     doc    7L
+Container.remove_callback  doc    9L
+Container.pchanged         doc    4L
+BarContainer               doc    17L
+ErrorbarContainer          doc    23L
+StemContainer              doc    17L
+StemContainer.__init__     doc    9L

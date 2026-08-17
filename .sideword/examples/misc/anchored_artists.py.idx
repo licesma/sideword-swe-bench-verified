@@ -1,0 +1,8 @@
+sideword/1  examples/misc/anchored_artists.py  7 records  ~320 tok
+<module>                  doc  12L
+draw_text                 doc  3L
+draw_circle               doc  3L
+AnchoredEllipse.__init__  doc  5L
+draw_ellipse              doc  3L
+AnchoredSizeBar.__init__  doc  7L
+draw_sizebar              doc  4L

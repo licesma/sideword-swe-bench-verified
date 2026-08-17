@@ -1,0 +1,4 @@
+sideword/1  examples/widgets/menu.py  3 records  ~50 tok
+<module>            doc   6L
+MenuItem.rect       lead  1L
+MenuItem.set_hover  doc   1L

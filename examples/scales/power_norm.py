@@ -1,11 +1,3 @@
-"""
-========================
-Exploring normalizations
-========================
-
-Various normalization on a multivariate normal distribution.
-
-"""
 
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -33,15 +25,6 @@ fig.tight_layout()
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.colors

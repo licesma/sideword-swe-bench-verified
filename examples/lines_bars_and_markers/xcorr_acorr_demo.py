@@ -1,16 +1,7 @@
-"""
-================================
-Cross- and Auto-Correlation Demo
-================================
-
-Example use of cross-correlation (`~.Axes.xcorr`) and auto-correlation
-(`~.Axes.acorr`) plots.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
@@ -24,15 +15,6 @@ ax2.grid(True)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.acorr

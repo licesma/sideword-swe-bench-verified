@@ -1,0 +1,5 @@
+sideword/1  examples/axes_grid1/simple_axesgrid2.py  4 records  ~90 tok
+<module>                   doc    8L
+get_demo_image#return      lead   1L
+grid#arg:fig               trail  1L
+<module>#assign:Z, extent  trail  1L

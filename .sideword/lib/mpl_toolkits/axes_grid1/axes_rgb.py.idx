@@ -1,0 +1,7 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/axes_rgb.py  6 records  ~570 tok
+make_rgb_axes                  doc  6L
+RGBAxesBase                    doc  25L
+RGBAxesBase.__init__           doc  16L
+RGBAxesBase._config_axes       doc  7L
+RGBAxesBase.add_RGB_to_figure  doc  2L
+RGBAxesBase.imshow_rgb         doc  20L

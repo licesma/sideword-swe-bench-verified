@@ -1,0 +1,17 @@
+sideword/1  tutorials/intermediate/gridspec.py  16 records  ~1640 tok
+<module>                                  doc   29L
+<module>#assign:fig1, f1_axes             lead  10L
+fig2                                      lead  9L
+fig3                                      lead  9L
+fig4                                      lead  8L
+fig5                                      lead  8L
+gs_kw                                     lead  9L
+<module>#assign:fig7, f7_axs              lead  5L
+<module>#for:ax in f7_axs[1:, -1]         lead  1L
+fig8                                      lead  9L
+fig9                                      lead  5L
+fig10                                     lead  10L
+<module>#import:numpy                     lead  7L
+outer_grid                                lead  1L
+<module>#for:ax in all_axes               lead  1L
+<module>#expr:matplotlib.pyplot.subplots  lead  8L

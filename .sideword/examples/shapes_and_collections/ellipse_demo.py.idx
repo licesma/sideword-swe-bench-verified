@@ -1,0 +1,5 @@
+sideword/1  examples/shapes_and_collections/ellipse_demo.py  4 records  ~180 tok
+<module>                             doc    9L
+<module>#import:matplotlib.pyplot~2  lead   7L
+delta                                trail  1L
+<module>#import:matplotlib           lead   9L

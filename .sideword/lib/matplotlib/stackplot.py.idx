@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/stackplot.py  6 records  ~560 tok
+<module>                                                  doc   8L
+stackplot                                                 doc   43L
+stackplot#assign:stack                                    lead  2L
+stackplot#if:baseline == 'zero'/elif:baseline == 'weighted_wiggle'/assign:inv_total lead  1L
+stackplot#assign:color                                    lead  1L
+stackplot#for:i in range(len(y) - 1)                      lead  1L

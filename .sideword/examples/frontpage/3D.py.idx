@@ -1,0 +1,5 @@
+sideword/1  examples/frontpage/3D.py  4 records  ~130 tok
+<module>                                                 doc    7L
+<module>#import:mpl_toolkits.mplot3d                     lead   1L
+rgb                                                      lead   2L
+<module>#call:fig.savefig/arg:"surface3d_frontpage.png"  trail  1L

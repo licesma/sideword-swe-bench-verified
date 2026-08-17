@@ -1,0 +1,42 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/colorbar.py  41 records  ~1900 tok
+<module>                                                  doc    19L
+CbarAxesLocator                                           lead   1L
+CbarAxesLocator                                           doc    5L
+CbarAxesLocator.__init__                                  doc    8L
+CbarAxesLocator.get_original_position                     doc    3L
+CbarAxesLocator.get_end_vertices                          doc    5L
+CbarAxesLocator.get_end_vertices#assign:extesion_fraction lead   2L
+CbarAxesLocator.get_path_patch                            doc    3L
+CbarAxesLocator.get_path_ends                             doc    3L
+CbarAxesLocator.__call__                                  doc    3L
+ColorbarBase                                              doc    32L
+ColorbarBase.__init__#param:spacing                       trail  1L
+ColorbarBase.solids                                       lead   1L
+ColorbarBase.__init__#if:format is None/if:isinstance(self.norm, colors.LogNorm)/call:self.ax.set_xscale lead   1L
+ColorbarBase.__init__#if:format is None/else/assign:formatter trail  1L
+ColorbarBase._get_colorbar_limits                         doc    4L
+ColorbarBase._config_axes                                 doc    3L
+ColorbarBase._config_axes._f                              lead   1L
+ColorbarBase.update_artists                               doc    5L
+ColorbarBase._add_ends                                    doc    3L
+ColorbarBase._set_label_text                              doc    3L
+ColorbarBase.set_label_text                               doc    3L
+ColorbarBase._edges                                       doc    3L
+ColorbarBase._edges#if:self.orientation == 'vertical'     lead   2L
+ColorbarBase._add_solids                                  doc    4L
+ColorbarBase._add_solids#param:self                       post   1L
+ColorbarBase.add_lines                                    doc    3L
+ColorbarBase._select_locator                              doc    3L
+ColorbarBase._process_values                              doc    5L
+ColorbarBase._process_values#if:isinstance(self.norm, colors.NoNorm) lead   2L
+ColorbarBase._uniform_y                                   doc    4L
+ColorbarBase._mesh                                        doc    6L
+ColorbarBase.set_alpha                                    doc    3L
+Colorbar.__init__#call:mappable.autoscale_None            lead   3L
+Colorbar.__init__#if:isinstance(mappable, contour.ContourSet)/call:kw.setdefault lead   1L
+Colorbar.add_lines                                        doc    4L
+Colorbar.add_lines#call:ColorbarBase.add_lines            lead   7L
+Colorbar.update_bruteforce                                doc    4L
+make_axes                                                 doc    19L
+make_axes#assign:pb                                       lead   1L
+colorbar                                                  doc    7L

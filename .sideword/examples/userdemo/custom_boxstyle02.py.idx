@@ -1,0 +1,10 @@
+sideword/1  examples/userdemo/custom_boxstyle02.py  9 records  ~290 tok
+<module>                                        doc   6L
+MyStyle                                         lead  2L
+MyStyle                                         doc   3L
+MyStyle.__init__                                doc   7L
+MyStyle.transmute                               doc   11L
+MyStyle.transmute#assign:pad                    lead  1L
+MyStyle.transmute#assign:width, height          lead  1L
+MyStyle.transmute#assign:x0, y0                 lead  1L
+<module>#assign:BoxStyle._style_list["angled"]  lead  1L

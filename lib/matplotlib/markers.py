@@ -1,149 +1,3 @@
-"""
-This module contains functions to handle markers.  Used by both the
-marker functionality of `~matplotlib.axes.Axes.plot` and
-`~matplotlib.axes.Axes.scatter`.
-
-All possible markers are defined here:
-
-============================== ====== =========================================
-marker                         symbol description
-============================== ====== =========================================
-``"."``                        |m00|  point
-``","``                        |m01|  pixel
-``"o"``                        |m02|  circle
-``"v"``                        |m03|  triangle_down
-``"^"``                        |m04|  triangle_up
-``"<"``                        |m05|  triangle_left
-``">"``                        |m06|  triangle_right
-``"1"``                        |m07|  tri_down
-``"2"``                        |m08|  tri_up
-``"3"``                        |m09|  tri_left
-``"4"``                        |m10|  tri_right
-``"8"``                        |m11|  octagon
-``"s"``                        |m12|  square
-``"p"``                        |m13|  pentagon
-``"P"``                        |m23|  plus (filled)
-``"*"``                        |m14|  star
-``"h"``                        |m15|  hexagon1
-``"H"``                        |m16|  hexagon2
-``"+"``                        |m17|  plus
-``"x"``                        |m18|  x
-``"X"``                        |m24|  x (filled)
-``"D"``                        |m19|  diamond
-``"d"``                        |m20|  thin_diamond
-``"|"``                        |m21|  vline
-``"_"``                        |m22|  hline
-``0`` (``TICKLEFT``)           |m25|  tickleft
-``1`` (``TICKRIGHT``)          |m26|  tickright
-``2`` (``TICKUP``)             |m27|  tickup
-``3`` (``TICKDOWN``)           |m28|  tickdown
-``4`` (``CARETLEFT``)          |m29|  caretleft
-``5`` (``CARETRIGHT``)         |m30|  caretright
-``6`` (``CARETUP``)            |m31|  caretup
-``7`` (``CARETDOWN``)          |m32|  caretdown
-``8`` (``CARETLEFTBASE``)      |m33|  caretleft (centered at base)
-``9`` (``CARETRIGHTBASE``)     |m34|  caretright (centered at base)
-``10`` (``CARETUPBASE``)       |m35|  caretup (centered at base)
-``11`` (``CARETDOWNBASE``)     |m36|  caretdown (centered at base)
-``"None"``, ``" "`` or  ``""``        nothing
-``'$...$'``                    |m37|  Render the string using mathtext.
-                                      E.g ``"$f$"`` for marker showing the
-                                      letter ``f``.
-``verts``                             A list of (x, y) pairs used for Path
-                                      vertices. The center of the marker is
-                                      located at (0,0) and the size is
-                                      normalized, such that the created path
-                                      is encapsulated inside the unit cell.
-path                                  A `~matplotlib.path.Path` instance.
-``(numsides, style, angle)``          The marker can also be a tuple
-                                      ``(numsides, style, angle)``, which
-                                      will create a custom, regular symbol.
-
-                                      ``numsides``:
-                                          the number of sides
-
-                                      ``style``:
-                                          the style of the regular symbol:
-
-                                          - 0: a regular polygon
-                                          - 1: a star-like symbol
-                                          - 2: an asterisk
-                                          - 3: a circle (``numsides`` and
-                                            ``angle`` is ignored);
-                                            deprecated.
-
-                                      ``angle``:
-                                          the angle of rotation of the symbol
-============================== ====== =========================================
-
-For backward compatibility, the form ``(verts, 0)`` is also accepted, but it is
-deprecated and equivalent to just ``verts`` for giving a raw set of vertices
-that define the shape.
-
-``None`` is the default which means 'nothing', however this table is
-referred to from other docs for the valid inputs from marker inputs and in
-those cases ``None`` still means 'default'.
-
-Note that special symbols can be defined via the
-:doc:`STIX math font </tutorials/text/mathtext>`,
-e.g. ``"$\u266B$"``. For an overview over the STIX font symbols refer to the
-`STIX font table <http://www.stixfonts.org/allGlyphs.html>`_.
-Also see the :doc:`/gallery/text_labels_and_annotations/stix_fonts_demo`.
-
-Integer numbers from ``0`` to ``11`` create lines and triangles. Those are
-equally accessible via capitalized variables, like ``CARETDOWNBASE``.
-Hence the following are equivalent::
-
-    plt.plot([1,2,3], marker=11)
-    plt.plot([1,2,3], marker=matplotlib.markers.CARETDOWNBASE)
-
-
-Examples showing the use of markers:
-
-* :doc:`/gallery/lines_bars_and_markers/marker_reference`
-* :doc:`/gallery/lines_bars_and_markers/marker_fillstyle_reference`
-* :doc:`/gallery/shapes_and_collections/marker_path`
-
-
-.. |m00| image:: /_static/markers/m00.png
-.. |m01| image:: /_static/markers/m01.png
-.. |m02| image:: /_static/markers/m02.png
-.. |m03| image:: /_static/markers/m03.png
-.. |m04| image:: /_static/markers/m04.png
-.. |m05| image:: /_static/markers/m05.png
-.. |m06| image:: /_static/markers/m06.png
-.. |m07| image:: /_static/markers/m07.png
-.. |m08| image:: /_static/markers/m08.png
-.. |m09| image:: /_static/markers/m09.png
-.. |m10| image:: /_static/markers/m10.png
-.. |m11| image:: /_static/markers/m11.png
-.. |m12| image:: /_static/markers/m12.png
-.. |m13| image:: /_static/markers/m13.png
-.. |m14| image:: /_static/markers/m14.png
-.. |m15| image:: /_static/markers/m15.png
-.. |m16| image:: /_static/markers/m16.png
-.. |m17| image:: /_static/markers/m17.png
-.. |m18| image:: /_static/markers/m18.png
-.. |m19| image:: /_static/markers/m19.png
-.. |m20| image:: /_static/markers/m20.png
-.. |m21| image:: /_static/markers/m21.png
-.. |m22| image:: /_static/markers/m22.png
-.. |m23| image:: /_static/markers/m23.png
-.. |m24| image:: /_static/markers/m24.png
-.. |m25| image:: /_static/markers/m25.png
-.. |m26| image:: /_static/markers/m26.png
-.. |m27| image:: /_static/markers/m27.png
-.. |m28| image:: /_static/markers/m28.png
-.. |m29| image:: /_static/markers/m29.png
-.. |m30| image:: /_static/markers/m30.png
-.. |m31| image:: /_static/markers/m31.png
-.. |m32| image:: /_static/markers/m32.png
-.. |m33| image:: /_static/markers/m33.png
-.. |m34| image:: /_static/markers/m34.png
-.. |m35| image:: /_static/markers/m35.png
-.. |m36| image:: /_static/markers/m36.png
-.. |m37| image:: /_static/markers/m37.png
-"""
 
 from collections.abc import Sized
 from numbers import Number
@@ -154,7 +8,6 @@ from . import cbook, rcParams
 from .path import Path
 from .transforms import IdentityTransform, Affine2D
 
-# special-purpose marker identifiers:
 (TICKLEFT, TICKRIGHT, TICKUP, TICKDOWN,
  CARETLEFT, CARETRIGHT, CARETUP, CARETDOWN,
  CARETLEFTBASE, CARETRIGHTBASE, CARETUPBASE, CARETDOWNBASE) = range(12)
@@ -208,8 +61,6 @@ class MarkerStyle(object):
         '': 'nothing'
     }
 
-    # Just used for informational purposes.  is_filled()
-    # is calculated in the _set_* functions.
     filled_markers = (
         'o', 'v', '^', '<', '>', '8', 's', 'p', '*', 'h', 'H', 'D', 'd',
         'P', 'X')
@@ -217,27 +68,9 @@ class MarkerStyle(object):
     fillstyles = ('full', 'left', 'right', 'bottom', 'top', 'none')
     _half_fillstyles = ('left', 'right', 'bottom', 'top')
 
-    # TODO: Is this ever used as a non-constant?
     _point_size_reduction = 0.5
 
     def __init__(self, marker=None, fillstyle=None):
-        """
-        Attributes
-        ----------
-        markers : list of known marks
-
-        fillstyles : list of known fillstyles
-
-        filled_markers : list of known filled markers.
-
-        Parameters
-        ----------
-        marker : string or array_like, optional, default: None
-            See the descriptions of possible markers in the module docstring.
-
-        fillstyle : string, optional, default: 'full'
-            'full', 'left", 'right', 'bottom', 'top', 'none'
-        """
         self._marker_function = None
         self.set_fillstyle(fillstyle)
         self.set_marker(marker)
@@ -265,13 +98,6 @@ class MarkerStyle(object):
         return self._fillstyle
 
     def set_fillstyle(self, fillstyle):
-        """
-        Sets fillstyle
-
-        Parameters
-        ----------
-        fillstyle : string amongst known fillstyles
-        """
         if fillstyle is None:
             fillstyle = rcParams['markers.fillstyle']
         if fillstyle not in self.fillstyles:
@@ -383,16 +209,9 @@ class MarkerStyle(object):
             self._set_custom_marker(path)
 
     def _set_mathtext_path(self):
-        """
-        Draws mathtext markers '$...$' using TextPath object.
-
-        Submitted by tcb
-        """
         from matplotlib.text import TextPath
         from matplotlib.font_manager import FontProperties
 
-        # again, the properties could be initialised just once outside
-        # this function
         text = TextPath(xy=(0, 0), s=self.get_marker(),
                         usetex=rcParams['text.usetex'])
         if len(text.vertices) == 0:
@@ -421,7 +240,6 @@ class MarkerStyle(object):
         if not self._half_fill():
             self._path = Path.unit_circle()
         else:
-            # build a right-half circle
             if fs == 'bottom':
                 rotate = 270.
             elif fs == 'top':
@@ -437,15 +255,6 @@ class MarkerStyle(object):
 
     def _set_pixel(self):
         self._path = Path.unit_rectangle()
-        # Ideally, you'd want -0.5, -0.5 here, but then the snapping
-        # algorithm in the Agg backend will round this to a 2x2
-        # rectangle from (-1, -1) to (1, 1).  By offsetting it
-        # slightly, we can force it to be (0, 0) to (1, 1), which both
-        # makes it only be a single pixel and places it correctly
-        # aligned to 1-width stroking (i.e. the ticks).  This hack is
-        # the best of a number of bad alternatives, mainly because the
-        # backends are not aware of what marker is actually being used
-        # beyond just its path data.
         self._transform = Affine2D().translate(-0.49999, -0.49999)
         self._snap_threshold = None
 
@@ -455,7 +264,6 @@ class MarkerStyle(object):
     _triangle_path = Path(
         [[0.0, 1.0], [-1.0, -1.0], [1.0, -1.0], [0.0, 1.0]],
         [Path.MOVETO, Path.LINETO, Path.LINETO, Path.CLOSEPOLY])
-    # Going down halfway looks to small.  Golden ratio is too far.
     _triangle_path_u = Path(
         [[0.0, 1.0], [-3 / 5., -1 / 5.], [3 / 5., -1 / 5.], [0.0, 1.0]],
         [Path.MOVETO, Path.LINETO, Path.LINETO, Path.CLOSEPOLY])
@@ -519,9 +327,6 @@ class MarkerStyle(object):
         if not self._half_fill():
             self._path = Path.unit_rectangle()
         else:
-            # build a bottom filled square out of two rectangles, one
-            # filled.  Use the rotation to support left, right, bottom
-            # or top
             if fs == 'bottom':
                 rotate = 0.
             elif fs == 'top':
@@ -644,7 +449,6 @@ class MarkerStyle(object):
         else:
             verts = polypath.vertices
 
-            # not drawing inside lines
             x = np.abs(np.cos(5 * np.pi / 6.))
             top = Path(np.vstack(([-x, 0], verts[(1, 0, 5), :], [x, 0])))
             bottom = Path(np.vstack(([-x, 0], verts[2:5, :], [x, 0])))
@@ -678,7 +482,6 @@ class MarkerStyle(object):
         else:
             verts = polypath.vertices
 
-            # not drawing inside lines
             x, y = np.sqrt(3) / 4, 3 / 4.
             top = Path(verts[(1, 0, 5, 4, 1), :])
             bottom = Path(verts[(1, 2, 3, 4), :])
@@ -884,7 +687,6 @@ class MarkerStyle(object):
         if not self._half_fill():
             self._path = self._plus_filled_path
         else:
-            # Rotate top half path to support all partitions
             if fs == 'top':
                 rotate, rotate_alt = 0, 180
             elif fs == 'bottom':
@@ -925,7 +727,6 @@ class MarkerStyle(object):
         if not self._half_fill():
             self._path = self._x_filled_path
         else:
-            # Rotate top half path to support all partitions
             if fs == 'top':
                 rotate, rotate_alt = 0, 180
             elif fs == 'bottom':

@@ -1,0 +1,83 @@
+sideword/1  lib/matplotlib/__init__.py  82 records  ~6140 tok
+<module>                                                  doc    101L
+<module>                                                  lead   2L
+<module>#import:.                                         lead   2L
+<module>#import:matplotlib.cbook~2/item:mplDeprecation    trail  1L
+<module>#import:._version                                 lead   2L
+compare_versions                                          doc    1L
+_check_versions#import:.                                  lead   2L
+<module>#if:not hasattr(sys, 'argv')                      trail  1L
+_ensure_handler#decorator:functools.lru_cache             lead   2L
+_ensure_handler                                           doc    6L
+set_loglevel                                              doc    18L
+_logged_cached                                            doc    12L
+_logged_cached#if:func is None                            trail  1L
+_get_executable_info                                      doc    28L
+_get_executable_info.impl#try                             lead   5L
+_get_executable_info#if:name == "dvipng"/elif:name == "gs"/assign:execs lead   1L
+_get_executable_info#if:name == "dvipng"/elif:name == "magick"/if:sys.platform == "win32"/import:winreg lead   2L
+_get_executable_info#if:name == "dvipng"/elif:name == "pdftops"/assign:info/arg:ignore_exit_code post   1L
+checkdep_ghostscript#if:checkdep_ghostscript.executable is None/if:sys.platform == 'win32'/assign:gs_execs lead   1L
+get_home                                                  doc    5L
+_create_tmp_config_or_cache_dir                           doc    3L
+_get_xdg_config_dir                                       doc    5L
+_get_xdg_cache_dir                                        doc    5L
+get_configdir                                             doc    15L
+get_cachedir                                              doc    6L
+_get_data_path                                            doc    1L
+_get_data_path.get_candidate_paths#import:matplotlib.afm  lead   2L
+_get_data_path.get_candidate_paths#if:getattr(sys, 'frozen', None) lead   1L
+_get_data_path.get_candidate_paths#if:getattr(sys, 'frozen', None)/yield~2 lead   1L
+_get_data_path.get_candidate_paths#if:getattr(sys, 'frozen', None)/yield~3 lead   1L
+matplotlib_fname                                          doc    19L
+_deprecated_map                                           lead   2L
+_deprecated_ignore_map                                    lead   2L
+_deprecated_remain_as_none                                lead   3L
+RcParams                                                  doc    6L
+RcParams.__init__                                         lead   1L
+RcParams.__iter__                                         doc    1L
+RcParams.find_all                                         doc    10L
+rc_params                                                 doc    3L
+is_url                                                    doc    1L
+_rc_params_in_file                                        doc    5L
+_rc_params_in_file#for:key, (val, line, cnt) in rc_temp.items()/if:key in defaultParams/if:fail_on_error/assign:config[key] trail  1L
+_rc_params_in_file#for:key, (val, line, cnt) in rc_temp.items()/if:key in defaultParams/if:fail_on_error/else/try/assign:config[key] trail  1L
+rc_params_from_file                                       doc    13L
+rcParams                                                  lead   1L
+<module>#if:dict.__getitem__(rcParams, 'examples.directory') lead   1L
+<module>#if:dict.__getitem__(rcParams, 'examples.directory')/if:not os.path.isabs(rcParams['examples.directory']) lead   4L
+_basedir                                                  lead   3L
+rc                                                        doc    48L
+rcdefaults                                                doc    14L
+rcdefaults#with:cbook._suppress_matplotlib_deprecation_warning() lead   2L
+rc_file_defaults                                          doc    6L
+rc_file_defaults#with:cbook._suppress_matplotlib_deprecation_warning() lead   2L
+rc_file                                                   doc    17L
+rc_file#with:cbook._suppress_matplotlib_deprecation_warning() lead   2L
+rc_context                                                doc    30L
+rc_context.__init__                                       lead   7L
+rc_context.__fallback#assign:updated_backend              lead   1L
+rc_context.__fallback#if:self._orig['backend'] is rcsetup._auto_backend_sentinel lead   2L
+use                                                       doc    34L
+use#if:dict.__getitem__(rcParams, 'backend') == name/pass lead   1L
+use#if:dict.__getitem__(rcParams, 'backend') == name/pass post   2L
+use#if:dict.__getitem__(rcParams, 'backend') == name/elif:'matplotlib.pyplot' in sys.modules/if:(not force) and warn lead   2L
+use#if:dict.__getitem__(rcParams, 'backend') == name/elif:'matplotlib.pyplot' in sys.modules/if:force lead   3L
+use#if:dict.__getitem__(rcParams, 'backend') == name/else/assign:rcParams['backend'] lead   4L
+get_backend                                               doc    7L
+interactive                                               doc    5L
+is_interactive                                            doc    1L
+tk_window_focus                                           doc    3L
+_init_tests#import:platform                               lead   3L
+_init_tests#assign:LOCAL_FREETYPE_VERSION                 lead   2L
+test                                                      doc    1L
+<module>#assign:test.__test__                             trail  1L
+_replacer                                                 doc    4L
+_replacer#try/if:isinstance(value, str)                   lead   1L
+_replacer#try/if:isinstance(value, str)/assign:value      lead   1L
+_replacer#try/except:Exception/pass                       lead   1L
+_add_data_doc                                             doc    15L
+_preprocess_data                                          doc    36L
+_preprocess_data#if:func is None                          trail  1L
+_preprocess_data#assign:arg_names~2                       trail  1L
+_preprocess_data.inner#if:needs_label/assign:label        lead   2L

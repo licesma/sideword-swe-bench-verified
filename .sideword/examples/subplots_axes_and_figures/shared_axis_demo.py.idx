@@ -1,0 +1,5 @@
+sideword/1  examples/subplots_axes_and_figures/shared_axis_demo.py  4 records  ~360 tok
+<module>                  doc   34L
+ax2                       lead  1L
+<module>#call:plt.setp~2  lead  1L
+ax3                       lead  1L

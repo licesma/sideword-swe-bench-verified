@@ -1,0 +1,6 @@
+sideword/1  examples/event_handling/legend_picking.py  5 records  ~160 tok
+<module>                                                  doc    7L
+lines                                                     lead   2L
+<module>#for:legline, origline in zip(leg.get_lines(), lines)/call:legline.set_picker/arg:5 trail  1L
+onpick#assign:legline                                     lead   2L
+onpick#if:vis                                             lead   2L

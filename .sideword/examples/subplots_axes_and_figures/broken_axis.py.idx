@@ -1,0 +1,20 @@
+sideword/1  examples/subplots_axes_and_figures/broken_axis.py  19 records  ~600 tok
+<module>                                                  doc    7L
+pts                                                       lead   1L
+<module>#assign:pts[[3, 14]]                              lead   1L
+<module>#assign:f, (ax, ax2)                              lead   4L
+<module>#call:ax.plot~1                                   lead   1L
+<module>#call:ax.set_ylim                                 lead   1L
+<module>#call:ax.set_ylim/arg:.78                         trail  1L
+<module>#call:ax2.set_ylim/arg:0                          trail  1L
+<module>#call:ax.spines['bottom'].set_visible             lead   1L
+<module>#call:ax.tick_params/arg:labeltop                 trail  1L
+d                                                         lead   7L
+d                                                         trail  1L
+kwargs                                                    lead   1L
+<module>#call:ax.plot~2/arg:(-d, +d)~1/item:-d            trail  1L
+<module>#call:ax.plot~3/arg:(1 - d, 1 + d)/item:1 - d     trail  1L
+<module>#call:kwargs.update/arg:transform                 trail  1L
+<module>#call:ax2.plot~2/arg:(-d, +d)/item:-d             trail  1L
+<module>#call:ax2.plot~3/arg:(1 - d, 1 + d)~1/item:1 - d  trail  1L
+<module>#call:plt.show                                    lead   4L

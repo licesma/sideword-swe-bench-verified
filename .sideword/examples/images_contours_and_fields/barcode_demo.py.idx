@@ -1,0 +1,7 @@
+sideword/1  examples/images_contours_and_fields/barcode_demo.py  6 records  ~140 tok
+<module>                      doc   7L
+<module>#call:np.random.seed  lead  1L
+x                             lead  1L
+ax1                           lead  1L
+ax2                           lead  1L
+<module>#import:matplotlib    lead  9L

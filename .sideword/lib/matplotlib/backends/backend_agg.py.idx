@@ -1,0 +1,37 @@
+sideword/1  lib/matplotlib/backends/backend_agg.py  36 records  ~2320 tok
+<module>                                                  doc    21L
+RendererAgg                                               doc    4L
+RendererAgg.lock                                          lead   10L
+RendererAgg.__getstate__#return                           lead   2L
+RendererAgg.draw_path#assign:nmax                         lead   1L
+RendererAgg.draw_path#assign:nmax                         trail  1L
+RendererAgg.draw_path#if:nmax > 100 and npts > nmax and path.should_simplify and rgbFace is None and gc.get_hatch() is None/for:ii0, ii1 in zip(i0, i1)/if:c is not None/assign:c[0] trail  1L
+RendererAgg.draw_mathtext                                 doc    3L
+RendererAgg.draw_text#param:self                          post   1L
+RendererAgg.draw_text#if:len(s) == 1 and ord(s) > 127/else/call:font.set_text lead   2L
+RendererAgg.draw_text#assign:xo, yo                       lead   1L
+RendererAgg.get_text_width_height_descent#param:self      post   1L
+RendererAgg.get_text_width_height_descent#if:ismath in ["TeX", "TeX!"]/assign:texmanager lead   1L
+RendererAgg.get_text_width_height_descent#assign:w, h     trail  1L
+RendererAgg.get_text_width_height_descent#assign:w        trail  1L
+RendererAgg.draw_tex#assign:size                          lead   2L
+RendererAgg.get_canvas_width_height#return                lead   1L
+RendererAgg._get_agg_font                                 doc    3L
+RendererAgg.points_to_pixels#return                       lead   1L
+RendererAgg.option_image_nocomposite#param:self           post   1L
+RendererAgg.option_image_nocomposite#return               lead   3L
+RendererAgg.option_scale_image#return                     lead   1L
+RendererAgg.restore_region#if:bbox is not None or xy is not None/call:self._renderer.restore_region lead   2L
+RendererAgg.start_filter                                  doc    3L
+RendererAgg.stop_filter                                   doc    16L
+FigureCanvasAgg                                           doc    10L
+FigureCanvasAgg.draw                                      doc    3L
+FigureCanvasAgg.draw#with:RendererAgg.lock/call:super().draw lead   2L
+FigureCanvasAgg.tostring_rgb                              doc    9L
+FigureCanvasAgg.tostring_argb                             doc    9L
+FigureCanvasAgg.buffer_rgba                               doc    9L
+FigureCanvasAgg.print_png                                 doc    48L
+FigureCanvasAgg.print_png#if:pil_kwargs is not None/if:"pnginfo" not in pil_kwargs lead   2L
+FigureCanvasAgg.print_jpg                                 lead   3L
+FigureCanvasAgg.print_jpg                                 doc    30L
+FigureCanvasAgg.print_jpg#assign:image                    lead   2L

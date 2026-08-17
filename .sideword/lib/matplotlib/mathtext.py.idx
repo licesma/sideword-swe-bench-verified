@@ -1,0 +1,220 @@
+sideword/1  lib/matplotlib/mathtext.py  219 records  ~9280 tok
+<module>                                                  doc     16L
+get_unicode_index                                         lead    2L
+get_unicode_index                                         doc     11L
+get_unicode_index#if:not math                             lead    1L
+get_unicode_index#if:symbol == '-'                        lead    5L
+get_unicode_index#try~1                                   trail   1L
+get_unicode_index#try~2                                   trail   1L
+MathtextBackend                                           doc     15L
+MathtextBackend.set_canvas_size                           doc     1L
+MathtextBackend.render_glyph                              doc     4L
+MathtextBackend.render_rect_filled                        doc     3L
+MathtextBackend.get_results                               doc     4L
+MathtextBackend.get_hinting_type                          doc     4L
+MathtextBackendAgg                                        doc     4L
+MathtextBackendPs                                         doc     3L
+MathtextBackendPdf                                        doc     1L
+MathtextBackendSvg                                        doc     4L
+MathtextBackendPath                                       doc     4L
+MathtextBackendCairo                                      doc     4L
+Fonts                                                     doc     7L
+Fonts.__init__                                            doc     9L
+Fonts.destroy                                             doc     4L
+Fonts.get_kern                                            doc     15L
+Fonts.get_metrics                                         doc     29L
+Fonts.set_canvas_size                                     doc     4L
+Fonts.render_glyph                                        doc     15L
+Fonts.render_rect_filled                                  doc     3L
+Fonts.get_xheight                                         doc     3L
+Fonts.get_underline_thickness                             doc     4L
+Fonts.get_used_characters                                 doc     5L
+Fonts.get_results                                         doc     4L
+Fonts.get_sized_alternatives_for_symbol                   doc     6L
+TruetypeFonts                                             doc     4L
+TruetypeFonts._get_info#assign:metrics/arg:iceberg        lead    1L
+TruetypeFonts.get_xheight#if:pclt is None/assign:metrics  lead    1L
+TruetypeFonts.get_underline_thickness#return              lead    3L
+BakomaFonts                                               doc     6L
+BakomaFonts._size_alternatives                            lead    3L
+BakomaFonts._size_alternatives#key:[                      lead    2L
+UnicodeFonts                                              doc     10L
+UnicodeFonts.__init__#if:rcParams['mathtext.fallback_to_cm'] lead    1L
+UnicodeFonts._get_glyph#if:found_symbol                   lead    2L
+UnicodeFonts._get_glyph#if:not found_symbol~2/if:self.cm_fallback/else/assign:uniindex trail   1L
+DejaVuFonts.__init__#if:isinstance(self, DejaVuSerifFonts) lead    1L
+DejaVuFonts.__init__#call:self._fontmap.update            lead    1L
+DejaVuFonts._get_glyph#if:sym == r'\prime'                lead    1L
+DejaVuFonts._get_glyph#if:sym == r'\prime'/else/assign:uniindex lead    1L
+DejaVuFonts._get_glyph#if:sym == r'\prime'/else/return    lead    1L
+DejaVuSerifFonts                                          doc     5L
+DejaVuSansFonts                                           doc     5L
+StixFonts                                                 doc     11L
+StixFonts._map_virtual_font#assign:mapping                lead    2L
+StixFonts._map_virtual_font#if:mapping is not None/assign:lo lead    1L
+StixFonts._map_virtual_font#if:mapping is not None/if:range[0] <= uniindex <= range[1]/elif:not doing_sans_conversion/assign:uniindex lead    1L
+StixFonts._map_virtual_font#if:fontname in ('it', 'rm', 'bf') and 0xe000 <= uniindex <= 0xf8ff lead    1L
+StixFonts.get_sized_alternatives_for_symbol#if:sym == r'\__sqrt__' lead    2L
+StixSansFonts                                             doc     4L
+StandardPsFonts                                           doc     6L
+StandardPsFonts.fontmap#key:cal                           trail   1L
+StandardPsFonts.fontmap#key:rm                            trail   1L
+StandardPsFonts.fontmap#key:tt                            trail   1L
+StandardPsFonts.fontmap#key:it                            trail   1L
+StandardPsFonts.fontmap#key:sf                            trail   1L
+StandardPsFonts.fontmap#key:bf                            trail   1L
+StandardPsFonts.fontmap#key:None                          trail   1L
+StandardPsFonts._get_info                                 doc     1L
+StandardPsFonts._get_info#if:fontname == 'it' and (len(sym) > 1 or not unicodedata.category(sym).startswith("L")) lead    2L
+StandardPsFonts._get_info#assign:metrics/arg:iceberg      lead    1L
+SHRINK_FACTOR                                             lead~1  2L
+SHRINK_FACTOR                                             lead~2  20L
+SHRINK_FACTOR                                             lead~3  2L
+NUM_SIZE_LEVELS                                           lead    2L
+FontConstantsBase                                         doc     5L
+FontConstantsBase.script_space                            lead    1L
+FontConstantsBase.subdrop                                 lead    1L
+FontConstantsBase.sup1                                    lead    1L
+FontConstantsBase.sub1                                    lead    1L
+FontConstantsBase.sub2                                    lead    2L
+FontConstantsBase.delta                                   lead    2L
+FontConstantsBase.delta_slanted                           lead    3L
+FontConstantsBase.delta_integral                          lead    2L
+_font_constant_mapping                                    lead    1L
+_font_constant_mapping#key:Bitstream Vera Sans            lead    1L
+_get_font_constant_set#if:constants is STIXFontConstants and isinstance(state.font_output, StixSansFonts) lead    2L
+Node                                                      doc     3L
+Node.shrink                                               doc     4L
+Node.grow                                                 doc     4L
+Box                                                       doc     3L
+Vbox                                                      doc     3L
+Hbox                                                      doc     3L
+Char                                                      doc     10L
+Char.__init__#call:self._update_metrics                   lead    2L
+Char.get_kerning                                          doc     5L
+Char.render                                               doc     3L
+Accent                                                    doc     5L
+Accent.render                                             doc     3L
+List                                                      doc     3L
+List.shift_amount                                         trail   1L
+List.children                                             trail   1L
+List.glue_set                                             lead    1L
+List.glue_set                                             trail   1L
+List.glue_sign                                            trail   1L
+List.glue_order                                           trail   1L
+List._determine_order                                     doc     5L
+Hlist                                                     doc     3L
+Hlist.kern                                                doc     7L
+Hlist.hpack                                               lead~1  1L
+Hlist.hpack                                               lead~2  12L
+Hlist.hpack                                               doc     18L
+Hlist.hpack#assign:h                                      lead    3L
+Vlist                                                     doc     3L
+Vlist.vpack                                               doc     14L
+Vlist.vpack#assign:w                                      lead    3L
+Rule                                                      doc     9L
+Hrule                                                     doc     3L
+Vrule                                                     doc     3L
+Glue                                                      doc     6L
+GlueSpec                                                  doc     3L
+Fil                                                       lead    1L
+HCentered                                                 doc     4L
+VCentered                                                 doc     4L
+Kern                                                      doc     9L
+SubSuperCluster                                           doc     7L
+AutoHeightChar                                            doc     7L
+AutoHeightChar.__init__#for:fontname, sym in alternatives/if:char.height + char.depth >= target_total - 0.2 * xHeight lead    2L
+AutoWidthChar                                             doc     7L
+Ship                                                      doc     9L
+Ship.max_push                                             trail   1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, List)/if:len(p.children) == 0 lead    1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, List)/if:len(p.children) == 0/else/if:isinstance(p, Hlist)/else/call:self.vlist_out lead    1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, Box)/assign:rule_height lead    1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, Glue)/assign:glue_spec lead    1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, Glue)/if:glue_sign != 0 trail   1L
+Ship.hlist_out#for:p in box.children/if:isinstance(p, Char)/elif:isinstance(p, Glue)/if:glue_sign != 0/if:glue_sign == 1 trail   1L
+Ship.vlist_out#for:p in box.children/if:isinstance(p, Kern)/elif:isinstance(p, Glue)/if:glue_sign != 0 trail   1L
+Ship.vlist_out#for:p in box.children/if:isinstance(p, Kern)/elif:isinstance(p, Glue)/if:glue_sign != 0/if:glue_sign == 1 trail   1L
+Ship.vlist_out#for:p in box.children/if:isinstance(p, Kern)/elif:isinstance(p, Glue)/if:glue_sign != 0/if:glue_sign == 1/elif:glue_spec.shrink_order == glue_order trail   1L
+Error                                                     lead    2L
+Error                                                     doc     3L
+Parser                                                    doc     8L
+Parser.__init__#assign:p.accent~1                         lead    1L
+Parser.__init__#for:key, val in vars(p).items()~1         lead    1L
+Parser.__init__#assign:p.placeable~2                      lead~1  1L
+Parser.__init__#assign:p.placeable~2                      lead~2  1L
+Parser.__init__#assign:p.placeable~2                      lead~3  1L
+Parser.__init__#assign:p.placeable~2                      lead~4  1L
+Parser.__init__#assign:p.placeable~2                      lead~5  1L
+Parser.__init__#assign:p.token~2                          lead    1L
+Parser.__init__#for:key, val in vars(p).items()~2         lead    1L
+Parser.parse                                              doc     6L
+Parser.State                                              lead    4L
+Parser.State                                              doc     6L
+Parser.get_state                                          doc     3L
+Parser.pop_state                                          doc     3L
+Parser.push_state                                         doc     4L
+Parser.non_math#call:self.push_state                      lead    1L
+Parser._make_space#assign:state                           lead    1L
+Parser._space_widths#key:r'\,'                            trail   1L
+Parser._space_widths#key:r'\thinspace'                    trail   1L
+Parser._space_widths#key:r'\/'                            trail   1L
+Parser._space_widths#key:r'\>'                            trail   1L
+Parser._space_widths#key:r'\:'                            trail   1L
+Parser._space_widths#key:r'\;'                            trail   1L
+Parser._space_widths#key:r'\ '                            trail   1L
+Parser._space_widths#key:r'~'                             trail   1L
+Parser._space_widths#key:r'\enspace'                      trail   1L
+Parser._space_widths#key:r'\quad'                         trail   1L
+Parser._space_widths#key:r'\qquad'                        trail   1L
+Parser._space_widths#key:r'\!'                            trail   1L
+Parser.symbol#if:c in self._spaced_symbols/assign:prev_char lead    2L
+Parser.symbol#if:c in self._spaced_symbols/if:c in self._binary_operators and (len(s[:loc].split()) == 0 or prev_char == '{' or prev_char in self._left_delim) lead    1L
+Parser.symbol#if:c in self._spaced_symbols/elif:c in self._punctuation_symbols/if:c == ',' lead    1L
+Parser.symbol#if:c in self._spaced_symbols/elif:c in self._punctuation_symbols/if:c == '.' and s[loc - 1].isdigit() and s[loc + 1].isdigit() lead    1L
+Parser._char_over_chars#key:r'AA'                         lead    3L
+Parser._snowflake                                         lead    1L
+Parser.operatorname#for:c in toks[0]                      lead    1L
+Parser.start_group#if:len(toks)                           lead    1L
+Parser.subsuper#assign:napostrophes                       lead    2L
+Parser.subsuper#if:len(toks) == 0/elif:len(toks) == 1/if:not napostrophes/return trail   1L
+Parser.subsuper#if:len(toks) == 0/elif:len(toks) in (2, 3)/assign:nucleus lead    1L
+Parser.subsuper#if:len(toks) == 0/elif:len(toks) in (4, 5)/assign:nucleus lead    1L
+Parser.subsuper#if:napostrophes/call:super.kern           lead    2L
+Parser.subsuper#if:self.is_overunder(nucleus)             lead    1L
+Parser.subsuper#assign:last_char                          lead    7L
+Parser.subsuper#if:isinstance(nucleus, Hlist)/if:len(new_children)/if:isinstance(new_children[-1], Kern) and hasattr(new_children[-2], '_metrics') lead    1L
+Parser.subsuper#if:isinstance(nucleus, Hlist)/assign:nucleus lead    1L
+Parser.subsuper#assign:constants                          lead    1L
+Parser.subsuper#assign:superkern                          lead    1L
+Parser.subsuper#if:super is None/assign:x                 lead    1L
+Parser.subsuper#if:super is None/else/if:sub is None/else trail   1L
+Parser.subsuper#if:super is None/else/if:sub is None/else/assign:clr lead    1L
+Parser._genfrac#if:style != self._math_style_dict['displaystyle'] lead    1L
+Parser._genfrac#assign:vlist/arg:[cnum, Vbox(0, thickness * 2.0), Hrule(state, rule), Vbox(0, thickness * 2.0), cden ]/item:cnum trail   1L
+Parser._genfrac#assign:vlist/arg:[cnum, Vbox(0, thickness * 2.0), Hrule(state, rule), Vbox(0, thickness * 2.0), cden ]/item:Vbox(0, thickness * 2.0)~1/arg:0 trail   1L
+Parser._genfrac#assign:vlist/arg:[cnum, Vbox(0, thickness * 2.0), Hrule(state, rule), Vbox(0, thickness * 2.0), cden ]/item:Hrule(state, rule)/arg:state trail   1L
+Parser._genfrac#assign:vlist/arg:[cnum, Vbox(0, thickness * 2.0), Hrule(state, rule), Vbox(0, thickness * 2.0), cden ]/item:Vbox(0, thickness * 2.0)~2/arg:0 trail   1L
+Parser._genfrac#assign:vlist/arg:[cnum, Vbox(0, thickness * 2.0), Hrule(state, rule), Vbox(0, thickness * 2.0), cden ]/item:cden trail   1L
+Parser._genfrac#assign:metrics                            lead    2L
+Parser.sqrt#assign:height~1                               lead    2L
+Parser.sqrt#assign:padded_body                            lead    1L
+Parser.sqrt#call:rightside.vpack                          lead    1L
+Parser.sqrt#if:root is None                               lead    2L
+Parser.sqrt#assign:hlist/arg:[root_vlist, Kern(-check.width * 0.5), check, rightside]/item:root_vlist trail   1L
+Parser.sqrt#assign:hlist/arg:[root_vlist, Kern(-check.width * 0.5), check, rightside]/item:Kern(-check.width * 0.5) lead    1L
+Parser.sqrt#assign:hlist/arg:[root_vlist, Kern(-check.width * 0.5), check, rightside]/item:check trail   1L
+Parser.sqrt#assign:hlist/arg:[root_vlist, Kern(-check.width * 0.5), check, rightside]/item:rightside trail   1L
+Parser.overline#assign:rightside                          lead    1L
+Parser.overline#call:rightside.vpack                      lead    1L
+Parser._auto_sized_delimiter#if:front != '.'              lead    1L
+MathTextParser                                            lead    2L
+MathTextParser.__init__                                   doc     3L
+MathTextParser.parse                                      doc     10L
+MathTextParser.parse#if:self._parser is None              lead    2L
+MathTextParser.to_mask                                    doc     17L
+MathTextParser.to_rgba                                    doc     19L
+MathTextParser.to_png                                     doc     21L
+MathTextParser.get_depth                                  doc     13L
+math_to_image                                             doc     24L
+math_to_image#import:matplotlib.backends                  lead    1L

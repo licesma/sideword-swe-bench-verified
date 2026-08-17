@@ -1,0 +1,64 @@
+sideword/1  lib/matplotlib/_constrained_layout.py  63 records  ~3930 tok
+<module>                                                  doc    16L
+<module>                                                  lead   1L
+<module>#import:logging                                   lead   27L
+_axes_all_finite_sized                                    doc    4L
+do_constrained_layout                                     lead   1L
+do_constrained_layout                                     doc~1  22L
+do_constrained_layout                                     doc~2  38L
+do_constrained_layout#assign:gss                          lead   1L
+do_constrained_layout#if:fig._layoutbox.constrained_layout_called < 1/for:gs in gss/call:_make_ghost_gridspec_slots lead   1L
+do_constrained_layout#for:nnn in range(2)/for:ax in fig.axes lead   4L
+do_constrained_layout#for:nnn in range(2)/for:ax in fig.axes/if:ax._layoutbox is not None/call:_make_layout_margins lead   2L
+do_constrained_layout#for:nnn in range(2)/assign:suptitle lead   1L
+do_constrained_layout#for:nnn in range(2)/if:do_suptitle/if:np.isfinite(height)/call:suptitle._layoutbox.edit_height lead   1L
+do_constrained_layout#for:nnn in range(2)/if:fig._layoutbox.constrained_layout_called < 1 lead   7L
+do_constrained_layout#for:nnn in range(2)/if:fig._layoutbox.constrained_layout_called < 1/assign:figlb lead   5L
+do_constrained_layout#for:nnn in range(2)/if:fig._layoutbox.constrained_layout_called < 1/for:child in figlb.children/if:child._is_gridspec_layoutbox()/call:_arrange_subplotspecs lead   3L
+do_constrained_layout#for:nnn in range(2)/if:_axes_all_finite_sized(fig) lead   1L
+do_constrained_layout#for:nnn in range(2)/if:_axes_all_finite_sized(fig)/for:ax in fig.axes lead   1L
+do_constrained_layout#for:nnn in range(2)/if:_axes_all_finite_sized(fig)/for:ax in fig.axes/if:ax._layoutbox is not None/call:ax._set_position lead   4L
+_make_ghost_gridspec_slots                                doc    7L
+_make_ghost_gridspec_slots#for:nn, hss in enumerate(hassubplotspec)/if:not hss/assign:ax lead   2L
+_make_layout_margins                                      doc    5L
+_make_layout_margins#if:not (np.isfinite(bbox.width) and np.isfinite(bbox.height)) lead   1L
+_make_layout_margins#if:not (np.isfinite(bbox.width) and np.isfinite(bbox.height))/return lead   2L
+_make_layout_margins#assign:h_padt                        lead   1L
+_make_layout_margins#if:fig._layoutbox.constrained_layout_called < 1 lead   4L
+_align_spines                                             doc    6L
+_align_spines#assign:nrows, ncols                         lead   1L
+_align_spines#assign:axs                                  lead   1L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/assign:rownum0min, colnum0min lead   5L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignleft and colnum0min == colnumCmin lead   2L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignleft and colnum0min == colnumCmin/call:layoutbox.align lead   2L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignright and colnum0max == colnumCmax/call:layoutbox.align lead   1L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not aligntop and rownum0min == rownumCmin lead   2L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not aligntop and rownum0min == rownumCmin/call:_log.debug lead   1L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignbot and rownum0max == rownumCmax/call:_log.debug lead   1L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignbot and rownum0max == rownumCmax post   17L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignheight and drows0 == drowsC/elif:_in_same_column(colnum0min, colnum0max, colnumCmin, colnumCmax)/if:height0 > heightC/call:axc._poslayoutbox.constrain_height_min lead   2L
+_align_spines#for:nn, ax in enumerate(axs[:-1])/for:mm in range(nn+1, len(axs))/if:not alignwidth and dcols0 == dcolsC lead   1L
+_arrange_subplotspecs                                     doc    4L
+_arrange_subplotspecs#for:child in gs.children/if:child._is_subplotspec_layoutbox()/for:child2 in child.children/if:child2._is_gridspec_layoutbox() lead   1L
+_arrange_subplotspecs#for:child0 in sschildren            lead   1L
+_arrange_subplotspecs#for:child0 in sschildren/for:childc in sschildren/assign:thepad~1 lead   2L
+_arrange_subplotspecs#for:child0 in sschildren/for:childc in sschildren/assign:thepad~2 lead   2L
+layoutcolorbarsingle                                      doc    5L
+layoutcolorbarsingle#if:location in ('left', 'right')/if:location == 'right'/call:layoutbox.hstack lead   1L
+layoutcolorbarsingle#if:location in ('left', 'right')/call:layoutbox.match_heights lead   1L
+layoutcolorbarsingle#if:location in ('left', 'right')/call:lbpos.constrain_width lead   1L
+layoutcolorbarsingle#if:location in ('left', 'right')/elif:location in ('bottom', 'top')/call:layoutbox.match_widths lead   1L
+layoutcolorbarsingle#if:location in ('left', 'right')/elif:location in ('bottom', 'top')/call:lbpos.constrain_height lead   1L
+_getmaxminrowcolumn#assign:maxrow                         lead   1L
+layoutcolorbargridspec                                    doc    5L
+layoutcolorbargridspec#assign:gslb                        lead   1L
+layoutcolorbargridspec#assign:(minrow, maxrow, minax_row, maxax_row, mincol, maxcol, minax_col, maxax_col) lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/for:ax in parents post   4L
+layoutcolorbargridspec#if:location in ('left', 'right')/for:ch in gslb.children lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/for:ch in gslb.children/if:location == 'right'/if:col_stop <= maxcol/assign:order/item:subspec._layoutbox post   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/assign:maxposlb lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/call:lbpos.constrain_height lead   6L
+layoutcolorbargridspec#if:location in ('left', 'right')/call:lbpos.constrain_width lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/elif:location in ('bottom', 'top')/for:ch in gslb.children lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/elif:location in ('bottom', 'top')/assign:maxposlb lead   1L
+layoutcolorbargridspec#if:location in ('left', 'right')/elif:location in ('bottom', 'top')/call:lbpos.constrain_height lead   1L

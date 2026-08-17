@@ -1,0 +1,10 @@
+sideword/1  examples/subplots_axes_and_figures/axes_margins.py  9 records  ~480 tok
+<module>                                                  doc    12L
+<module>#call:ax1.margins/arg:0.05                        trail  1L
+<module>#call:ax2.margins/arg:2~1                         trail  1L
+<module>#call:ax3.margins/arg:x                           trail  1L
+<module>#assign:y, x                                      lead   10L
+<module>#assign:ax2.use_sticky_edges                      lead   3L
+cells#arg:x                                               trail  1L
+<module>#for:ax, status in zip((ax1, ax2), ('Is', 'Is Not'))/call:ax.add_patch trail  1L
+<module>#import:matplotlib                                lead   9L

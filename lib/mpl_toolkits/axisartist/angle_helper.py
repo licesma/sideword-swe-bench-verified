@@ -74,7 +74,6 @@ def select_step_hour(dv):
 
 def select_step_sub(dv):
 
-    # subarcsec or degree
     tmp = 10.**(int(math.log10(dv))-1.)
 
     factor = 1./tmp
@@ -107,7 +106,6 @@ def select_step(v1, v2, nv, hour=False, include_last=True,
         _select_step = select_step_degree
         cycle = 360.
 
-    # for degree
     if dv > 1./threshold_factor:
         step, factor = _select_step(dv)
     else:
@@ -118,17 +116,11 @@ def select_step(v1, v2, nv, hour=False, include_last=True,
     f1, f2, fstep = v1*factor, v2*factor, step/factor
     levs = np.arange(np.floor(f1/step), np.ceil(f2/step)+0.5, dtype=int) * step
 
-    # n : number of valid levels. If there is a cycle, e.g., [0, 90, 180,
-    # 270, 360], the grid line needs to be extended from 0 to 360, so
-    # we need to return the whole array. However, the last level (360)
-    # needs to be ignored often. In this case, so we return n=4.
 
     n = len(levs)
 
-    # we need to check the range of values
-    # for example, -90 to 90, 0 to 360,
 
-    if factor == 1. and levs[-1] >= levs[0]+cycle:  # check for cycle
+    if factor == 1. and levs[-1] >= levs[0]+cycle:
         nv = int(cycle / step)
         if include_last:
             levs = levs[0] + np.arange(0, nv+1, 1) * step
@@ -214,7 +206,6 @@ class FormatterDMS(object):
     fmt_d = "$%d" + deg_mark + "$"
     fmt_ds = r"$%d.%s" + deg_mark + "$"
 
-    # %s for sign
     fmt_d_m = r"$%s%d" + deg_mark + r"\,%02d" + min_mark + "$"
     fmt_d_ms = r"$%s%d" + deg_mark + r"\,%02d.%s" + min_mark + "$"
 
@@ -223,9 +214,7 @@ class FormatterDMS(object):
     fmt_ss_partial = "%02d.%s" + sec_mark + "$"
 
     def _get_number_fraction(self, factor):
-        ## check for fractional numbers
         number_fraction = None
-        # check for 60
 
         for threshold in [1, 60, 3600]:
             if factor <= threshold:
@@ -306,7 +295,7 @@ class FormatterDMS(object):
             else:
                 return r
 
-        else:  # factor > 3600.
+        else:
             return [r"$%s^{\circ}$" % (str(v),) for v in ss*values]
 
 
@@ -318,7 +307,6 @@ class FormatterHMS(FormatterDMS):
     fmt_d = "$%d" + deg_mark + "$"
     fmt_ds = r"$%d.%s" + deg_mark + "$"
 
-    # %s for sign
     fmt_d_m = r"$%s%d" + deg_mark + r"\,%02d" + min_mark+"$"
     fmt_d_ms = r"$%s%d" + deg_mark + r"\,%02d.%s" + min_mark+"$"
 
@@ -326,14 +314,11 @@ class FormatterHMS(FormatterDMS):
     fmt_s_partial = "%02d" + sec_mark + "$"
     fmt_ss_partial = "%02d.%s" + sec_mark + "$"
 
-    def __call__(self, direction, factor, values):  # hour
+    def __call__(self, direction, factor, values):
         return super().__call__(direction, factor, np.asarray(values) / 15)
 
 
 class ExtremeFinderCycle(ExtremeFinderSimple):
-    """
-    When there is a cycle, e.g., longitude goes from 0-360.
-    """
     def __init__(self, nx, ny,
                  lon_cycle=360., lat_cycle=None,
                  lon_minmax=None, lat_minmax=(-90, 90)):
@@ -343,22 +328,10 @@ class ExtremeFinderCycle(ExtremeFinderSimple):
         self.lat_minmax = lat_minmax
 
     def __call__(self, transform_xy, x1, y1, x2, y2):
-        """
-        get extreme values.
-
-        x1, y1, x2, y2 in image coordinates (0-based)
-        nx, ny : number of divisions in each axis
-        """
         x_, y_ = np.linspace(x1, x2, self.nx), np.linspace(y1, y2, self.ny)
         x, y = np.meshgrid(x_, y_)
         lon, lat = transform_xy(np.ravel(x), np.ravel(y))
 
-        # iron out jumps, but algorithm should be improved.
-        # This is just naive way of doing and my fail for some cases.
-        # Consider replacing this with numpy.unwrap
-        # We are ignoring invalid warnings. They are triggered when
-        # comparing arrays with NaNs using > We are already handling
-        # that correctly using np.nanmin and np.nanmax
         with np.errstate(invalid='ignore'):
             if self.lon_cycle is not None:
                 lon0 = np.nanmin(lon)
@@ -380,7 +353,6 @@ class ExtremeFinderCycle(ExtremeFinderSimple):
         lon_min, lon_max, lat_min, lat_max = \
                  self._add_pad(lon_min, lon_max, lat_min, lat_max)
 
-        # check cycle
         if self.lon_cycle:
             lon_max = min(lon_max, lon_min + self.lon_cycle)
         if self.lat_cycle:

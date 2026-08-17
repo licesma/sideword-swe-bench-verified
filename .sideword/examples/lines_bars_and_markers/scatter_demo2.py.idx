@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/scatter_demo2.py  4 records  ~140 tok
+<module>                                         doc    7L
+<module>#with:cbook.get_sample_data('goog.npz')  lead   3L
+<module>#assign:price_data                       trail  1L
+volume                                           lead   1L

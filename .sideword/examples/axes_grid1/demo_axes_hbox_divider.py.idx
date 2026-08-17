@@ -1,0 +1,6 @@
+sideword/1  examples/axes_grid1/demo_axes_hbox_divider.py  5 records  ~90 tok
+<module>                                                  doc    7L
+make_heights_equal#param:fig                              post   1L
+rect                                                      trail  1L
+<module>#if:__name__ == "__main__"/call:make_heights_equal/arg:fig trail  1L
+ax3                                                       lead   1L

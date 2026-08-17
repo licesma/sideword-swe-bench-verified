@@ -1,0 +1,213 @@
+sideword/1  lib/matplotlib/axis.py  212 records  ~8000 tok
+<module>                                                  doc    3L
+_line_AI                                                  lead   2L
+Tick                                                      doc    21L
+Tick.__init__#param:size                                  trail  1L
+Tick.__init__#param:gridOn                                trail  1L
+Tick.__init__#param:gridOn                                post   1L
+Tick.__init__#param:kw                                    trail  1L
+Tick.__init__                                             doc    5L
+Tick.apply_tickdir                                        doc    1L
+Tick.get_tick_padding                                     doc    1L
+Tick.set_clip_path#call:martist.Artist.set_clip_path      lead   1L
+Tick.contains                                             doc    6L
+Tick.set_pad                                              doc    7L
+Tick.get_pad                                              doc    1L
+Tick._get_text1                                           doc    1L
+Tick._get_text2                                           doc    1L
+Tick._get_tick1line                                       doc    1L
+Tick._get_tick2line                                       doc    1L
+Tick._get_gridline                                        doc    1L
+Tick.get_loc                                              doc    1L
+Tick.set_label1                                           doc    7L
+Tick.set_label2                                           doc    7L
+Tick.get_view_interval                                    doc    1L
+Tick._apply_params#if:any(k in kw for k in ['size', 'width', 'pad', 'tickdir'])/assign:self._width lead   2L
+Tick._apply_params#if:any(k in kw for k in ['size', 'width', 'pad', 'tickdir'])/call:self.apply_tickdir lead   2L
+Tick._apply_params#if:any(k in kw for k in ['size', 'width', 'pad', 'tickdir'])/assign:trans~1 lead   1L
+Tick._apply_params#for:k, v in label_kw.items()/assign:v  lead   3L
+Tick.update_position                                      doc    1L
+XTick                                                     doc    4L
+XTick._get_text1                                          doc    1L
+XTick._get_text1#assign:trans, vert, horiz                lead   3L
+XTick._get_text2                                          doc    1L
+XTick._get_text2#assign:trans, vert, horiz                lead   1L
+XTick._get_tick1line                                      doc    1L
+XTick._get_tick1line#assign:l                             lead   1L
+XTick._get_tick2line                                      doc    1L
+XTick._get_tick2line#assign:l                             lead   1L
+XTick._get_gridline                                       doc    1L
+XTick._get_gridline#assign:l                              lead   1L
+XTick.update_position                                     doc    1L
+XTick.get_view_interval#return                            lead   1L
+YTick                                                     doc    4L
+YTick._get_text1                                          lead   1L
+YTick._get_text1                                          doc    1L
+YTick._get_text1#assign:trans, vert, horiz                lead   1L
+YTick._get_text2                                          doc    1L
+YTick._get_text2#assign:trans, vert, horiz                lead   1L
+YTick._get_tick1line                                      doc    1L
+YTick._get_tick1line#param:self                           post   1L
+YTick._get_tick2line                                      doc    1L
+YTick._get_tick2line#assign:l                             lead   1L
+YTick._get_gridline                                       doc    1L
+YTick._get_gridline#assign:l                              lead   1L
+YTick.update_position                                     doc    1L
+YTick.get_view_interval                                   doc    1L
+Ticker                                                    doc    10L
+_LazyTickList                                             doc    6L
+_LazyTickList.__get__#if:instance is None/else/if:self._major lead   5L
+Axis                                                      doc    29L
+Axis.__init__                                             doc    9L
+Axis._major_tick_kw                                       lead   1L
+Axis.majorTicks                                           lead   3L
+Axis.set_label_coords                                     doc    13L
+Axis.cla                                                  doc    1L
+Axis.cla#call:self.label.set_text/arg:''                  trail  1L
+Axis.cla#assign:self.callbacks                            lead   1L
+Axis._gridOnMajor                                         lead   1L
+Axis.reset_ticks                                          doc    5L
+Axis.reset_ticks#try~1                                    lead   1L
+Axis.set_tick_params                                      doc    6L
+Axis.set_tick_params#for:d in dicts                       lead   2L
+Axis.set_tick_params#if:reset/else/if:which == 'major' or which == 'both' lead   1L
+Axis.set_tick_params#if:reset/else/if:'labelcolor' in kwtrans lead   2L
+Axis._translate_tick_kw#assign:kwkeys                     lead   1L
+Axis._translate_tick_kw#for:key in kw                     lead   1L
+Axis.get_view_interval                                    doc    1L
+Axis.set_view_interval                                    doc    12L
+Axis.get_data_interval                                    doc    1L
+Axis.set_data_interval                                    doc    11L
+Axis.get_inverted                                         doc    7L
+Axis.set_inverted                                         doc    7L
+Axis.set_default_intervals                                doc    4L
+Axis.set_default_intervals                                post   8L
+Axis.iter_ticks                                           doc    3L
+Axis.get_ticklabel_extents                                doc    4L
+Axis.set_smart_bounds                                     doc    1L
+Axis.get_smart_bounds                                     doc    1L
+Axis._update_ticks                                        doc    4L
+Axis._update_ticks#if:self._smart_bounds and ticks/assign:data_low, data_high lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_low <= view_low/assign:ilow lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_low <= view_low/else/assign:good_locs lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_low <= view_low/else/if:len(good_locs)/assign:ilow lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_low <= view_low/else/if:len(good_locs)/else/assign:ilow lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_high >= view_high/assign:ihigh lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_high >= view_high/else/assign:good_locs lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_high >= view_high/else/if:len(good_locs)/assign:ihigh lead   1L
+Axis._update_ticks#if:self._smart_bounds and ticks/if:data_high >= view_high/else/if:len(good_locs)/else/assign:ihigh lead   1L
+Axis._update_ticks#for:tick in ticks/try/except:AssertionError/pass lead   2L
+Axis._get_tick_bboxes                                     doc    1L
+Axis.get_tightbbox                                        doc    4L
+Axis.get_tightbbox#assign:ticklabelBoxes, ticklabelBoxes2 lead   1L
+Axis.draw                                                 doc    1L
+Axis.draw#call:self._update_label_position                lead   4L
+Axis.get_gridlines                                        doc    1L
+Axis.get_label                                            doc    1L
+Axis.get_offset_text                                      doc    1L
+Axis.get_pickradius                                       doc    1L
+Axis.get_majorticklabels                                  doc    1L
+Axis.get_minorticklabels                                  doc    1L
+Axis.get_ticklabels                                       doc    19L
+Axis.get_majorticklines                                   doc    1L
+Axis.get_minorticklines                                   doc    1L
+Axis.get_ticklines                                        doc    1L
+Axis.get_majorticklocs                                    doc    1L
+Axis.get_minorticklocs                                    doc    1L
+Axis.get_minorticklocs#assign:major_locs                  lead   1L
+Axis.get_minorticklocs#assign:tol                         lead   2L
+Axis.get_ticklocs                                         doc    1L
+Axis.get_ticks_direction                                  doc    14L
+Axis._get_tick                                            doc    1L
+Axis._copy_tick_props                                     doc    1L
+Axis.get_label_text                                       doc    1L
+Axis.get_major_locator                                    doc    1L
+Axis.get_minor_locator                                    doc    1L
+Axis.get_major_formatter                                  doc    1L
+Axis.get_minor_formatter                                  doc    1L
+Axis.get_major_ticks                                      doc    1L
+Axis.get_major_ticks#while:len(self.majorTicks) < numticks/assign:tick lead   1L
+Axis.get_minor_ticks                                      doc    1L
+Axis.get_minor_ticks#while:len(self.minorTicks) < numticks/assign:tick lead   1L
+Axis.grid                                                 doc    21L
+Axis.grid#if:len(kwargs)/if:not b and b is not None       trail  1L
+Axis.update_units                                         doc    5L
+Axis._update_axisinfo                                     doc    4L
+Axis.convert_units#if:munits.ConversionInterface.is_numlike(x) lead   1L
+Axis.set_units                                            doc    7L
+Axis.get_units                                            doc    1L
+Axis.set_label_text                                       doc    12L
+Axis.set_major_formatter                                  doc    7L
+Axis.set_minor_formatter                                  doc    7L
+Axis.set_major_locator                                    doc    7L
+Axis.set_minor_locator                                    doc    7L
+Axis.set_pickradius                                       doc    7L
+Axis.set_ticklabels                                       doc    19L
+Axis.set_ticklabels#for:t in ticklabels/try               lead   2L
+Axis.set_ticklabels#for:t in ticklabels/try/except:AttributeError lead   1L
+Axis.set_ticklabels#assign:ticklabels                     lead   1L
+Axis.set_ticklabels#for:tick_label, tick in zip(ticklabels, ticks)/call:tick.label1.set_text lead   1L
+Axis.set_ticklabels#for:tick_label, tick in zip(ticklabels, ticks)/call:tick.label2.set_text lead   1L
+Axis.set_ticklabels#for:tick_label, tick in zip(ticklabels, ticks)/if:tick.label1.get_visible() lead   1L
+Axis.set_ticks                                            doc    8L
+Axis.set_ticks#assign:ticks                               lead   1L
+Axis._get_tick_boxes_siblings                             doc    6L
+Axis._update_label_position                               doc    4L
+Axis._update_offset_text_position                         doc    4L
+Axis.pan                                                  doc    1L
+Axis.zoom                                                 doc    1L
+Axis.axis_date                                            doc    8L
+Axis.axis_date#if:isinstance(tz, str)                     lead   3L
+Axis.get_tick_space                                       doc    1L
+Axis.get_tick_space#raise:NotImplementedError             lead   1L
+Axis._get_ticks_position                                  doc    13L
+Axis.get_label_position                                   doc    3L
+Axis.set_label_position                                   doc    7L
+_make_getset_interval                                     doc    4L
+_make_getset_interval.getter#return                       lead   1L
+_make_getset_interval.setter#if:ignore                    lead   1L
+XAxis.contains                                            doc    2L
+XAxis._get_label#assign:label                             lead   2L
+XAxis._get_offset_text#assign:offsetText                  lead   1L
+XAxis.set_label_position                                  doc    7L
+XAxis._get_tick_boxes_siblings                            doc    6L
+XAxis._get_tick_boxes_siblings#assign:grp                 lead   1L
+XAxis._get_tick_boxes_siblings#for:nn, axx in enumerate(grp.get_siblings(self.axes)) lead   1L
+XAxis._update_label_position                              doc    4L
+XAxis._update_label_position#assign:bboxes, bboxes2       lead   2L
+XAxis._update_label_position#if:self.label_position == 'bottom'/try/except:KeyError/assign:spinebbox lead   1L
+XAxis._update_label_position#if:self.label_position == 'bottom'/else/try/except:KeyError/assign:spinebbox lead   1L
+XAxis._update_offset_text_position                        doc    4L
+XAxis.get_text_heights                                    doc    4L
+XAxis.get_text_heights#assign:padPixels                   lead   1L
+XAxis.set_ticks_position                                  doc    12L
+XAxis.tick_top                                            doc    3L
+XAxis.tick_top#call:self.set_tick_params                  lead   1L
+XAxis.tick_bottom                                         doc    3L
+XAxis.tick_bottom#call:self.set_tick_params               lead   1L
+XAxis.get_ticks_position                                  doc    3L
+XAxis.set_default_intervals#assign:xmin, xmax             lead   1L
+XAxis.get_tick_space#assign:size                          lead   2L
+YAxis.contains                                            doc    4L
+YAxis._get_label#assign:label                             lead   2L
+YAxis._get_label#assign:label/arg:fontproperties          lead   1L
+YAxis._get_offset_text#assign:offsetText                  lead   1L
+YAxis.set_label_position                                  doc    7L
+YAxis._get_tick_boxes_siblings                            doc    6L
+YAxis._get_tick_boxes_siblings#assign:grp                 lead   1L
+YAxis._get_tick_boxes_siblings#for:axx in grp.get_siblings(self.axes) lead   1L
+YAxis._update_label_position                              doc    4L
+YAxis._update_label_position#assign:bboxes, bboxes2       lead   2L
+YAxis._update_label_position#if:self.label_position == 'left'/try/except:KeyError/assign:spinebbox lead   1L
+YAxis._update_label_position#if:self.label_position == 'left'/else/try/except:KeyError/assign:spinebbox lead   1L
+YAxis._update_offset_text_position                        doc    4L
+YAxis.set_offset_position                                 doc    5L
+YAxis.get_text_widths#assign:padPixels                    lead   1L
+YAxis.set_ticks_position                                  doc    12L
+YAxis.tick_right                                          doc    3L
+YAxis.tick_right#call:self.set_tick_params                lead   2L
+YAxis.tick_left                                           doc    3L
+YAxis.tick_left#call:self.set_tick_params                 lead   2L
+YAxis.get_ticks_position                                  doc    3L
+YAxis.set_default_intervals#assign:ymin, ymax             lead   1L
+YAxis.get_tick_space#assign:size                          lead   1L

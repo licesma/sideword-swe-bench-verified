@@ -1,0 +1,4 @@
+sideword/1  examples/misc/rasterization_demo.py  3 records  ~85 tok
+<module>                                                  doc   6L
+<module>#call:plt.savefig~1                               lead  1L
+<module>#if:not plt.rcParams["text.usetex"]/call:plt.savefig/arg:"test_rasterization.svg" post  1L

@@ -1,0 +1,6 @@
+sideword/1  examples/mplot3d/scatter3d.py  5 records  ~170 tok
+<module>                                                  doc   7L
+<module>#import:mpl_toolkits.mplot3d                      lead  1L
+<module>#call:np.random.seed                              lead  1L
+randrange                                                 doc   4L
+<module>#for:m, zlow, zhigh in [('o', -50, -25), ('^', -30, -5)] lead  2L

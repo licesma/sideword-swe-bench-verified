@@ -1,0 +1,14 @@
+sideword/1  examples/images_contours_and_fields/trigradient_demo.py  13 records  ~550 tok
+<module>                             doc   8L
+dipole_potential                     lead  3L
+dipole_potential                     doc   1L
+n_angles                             lead  4L
+triang                               lead  2L
+<module>#call:triang.set_mask        lead  1L
+refiner                              lead  3L
+tci                                  lead  3L
+<module>#assign:(Ex, Ey)             lead  1L
+<module>#assign:fig, ax              lead  3L
+<module>#assign:ax.use_sticky_edges  lead  1L
+<module>#call:ax.quiver              lead  1L
+<module>#import:matplotlib           lead  9L

@@ -1,0 +1,9 @@
+sideword/1  examples/subplots_axes_and_figures/axes_demo.py  8 records  ~140 tok
+<module>                      doc    7L
+<module>#call:np.random.seed  lead   1L
+dt                            lead   1L
+r#arg:-t[:1000] / 0.05        trail  1L
+s                             trail  1L
+<module>#call:plt.plot~1      lead   1L
+a                             lead   1L
+<module>#assign:a~2           lead   1L

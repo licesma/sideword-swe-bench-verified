@@ -1,0 +1,12 @@
+sideword/1  tutorials/intermediate/imshow_extent.py  11 records  ~1280 tok
+<module>                                                  doc   24L
+index_to_coordinate                                       doc   1L
+get_index_label_pos                                       doc   3L
+get_color                                                 doc   1L
+lookup_extent                                             doc   1L
+plot_imshow_with_labels                                   doc   1L
+plot_imshow_with_labels#assign:left, right, bottom, top   lead  1L
+plot_imshow_with_labels#for:index in ["[0, 0]", "[0, N']", "[M', 0]", "[M', N']"] lead  1L
+<module>#call:generate_imshow_demo_grid~1                 lead  6L
+extents                                                   lead  48L
+<module>#call:generate_imshow_demo_grid~2                 lead  25L

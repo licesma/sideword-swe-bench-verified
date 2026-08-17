@@ -1,0 +1,14 @@
+sideword/1  examples/misc/svg_filter_line.py  13 records  ~280 tok
+<module>                                             doc   10L
+<module>#assign:l1,                                  lead  1L
+xx                                                   lead  1L
+<module>#for:l in [l1, l2]~1/call:shadow.set_color   lead  1L
+<module>#for:l in [l1, l2]~1/call:shadow.set_zorder  lead  2L
+ot                                                   lead  1L
+<module>#for:l in [l1, l2]~1/call:shadow.set_gid     lead  1L
+<module>#import:io                                   lead  1L
+filter_def                                           lead  1L
+<module>#assign:tree, xmlid                          lead  1L
+<module>#call:tree.insert                            lead  1L
+shadow                                               lead  1L
+<module>#for:l in [l1, l2]~2/call:shadow.set         lead  1L

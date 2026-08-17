@@ -1,0 +1,111 @@
+sideword/1  lib/matplotlib/collections.py  110 records  ~8110 tok
+<module>                                                  doc    10L
+Collection                                                doc    46L
+Collection._transforms                                    lead   6L
+Collection._edge_default                                  lead   2L
+Collection.__init__#param:norm                            trail  1L
+Collection.__init__#param:cmap                            trail  1L
+Collection.__init__                                       doc    5L
+Collection._us_linestyles                                 lead   2L
+Collection._linestyles                                    lead   1L
+Collection._us_lw                                         lead   1L
+Collection._is_filled                                     trail  1L
+Collection.__init__#if:offsets is not None/if:offsets.shape == (2,) lead   1L
+Collection.get_datalim#if:isinstance(offsets, np.ma.MaskedArray)/assign:offsets/arg:np.nan post   1L
+Collection.get_window_extent#return                       lead   2L
+Collection._prepare_points#param:self                     post   1L
+Collection._prepare_points#if:not transOffset.is_affine/assign:transOffset lead   1L
+Collection._prepare_points#if:isinstance(offsets, np.ma.MaskedArray)/assign:offsets/arg:np.nan post   2L
+Collection.draw#if:self._hatch/try/except:AttributeError/call:cbook.warn_deprecated lead   1L
+Collection.draw#assign:trans                              lead   5L
+Collection.set_pickradius                                 doc    8L
+Collection.contains                                       doc    6L
+Collection.contains#assign:pickradius                     lead   1L
+Collection.set_urls                                       doc    5L
+Collection.set_hatch                                      doc    31L
+Collection.get_hatch                                      doc    1L
+Collection.set_offsets                                    doc    7L
+Collection.set_offsets#if:offsets.shape == (2,)           trail  1L
+Collection.set_offsets#if:self._uniform_offsets is None   lead   1L
+Collection.get_offsets                                    doc    1L
+Collection.get_offsets#if:self._uniform_offsets is None   lead   1L
+Collection.set_offset_position                            doc    11L
+Collection.get_offset_position                            doc    8L
+Collection.set_linewidth                                  doc    9L
+Collection.set_linewidth#assign:self._us_lw               lead   1L
+Collection.set_linewidth#assign:self._linewidths, self._linestyles lead   1L
+Collection.set_linestyle                                  doc    23L
+Collection.set_linestyle#assign:self._us_linestyles       lead   1L
+Collection.set_linestyle#assign:self._linewidths, self._linestyles lead   1L
+Collection.set_capstyle                                   doc    8L
+Collection.set_joinstyle                                  doc    8L
+Collection._bcast_lwls                                    doc    20L
+Collection._bcast_lwls#if:len(dashes) != len(linewidths)  lead   1L
+Collection._bcast_lwls#assign:dashes                      lead   1L
+Collection.set_antialiased                                doc    7L
+Collection.set_color                                      doc    12L
+Collection.set_facecolor                                  doc    12L
+Collection._set_edgecolor#try~2/if:c.lower() == 'face'    trail  1L
+Collection.set_edgecolor                                  doc    9L
+Collection.set_alpha                                      doc    7L
+Collection.update_scalarmappable                          doc    1L
+Collection.get_fill                                       doc    1L
+Collection.update_from                                    doc    1L
+Collection._A                                             lead   1L
+Collection.update_from#assign:self.stale                  lead   1L
+<module>#call:docstring.interpd.update~1                  lead   3L
+_CollectionWithSizes                                      doc    3L
+_CollectionWithSizes.get_sizes                            doc    9L
+_CollectionWithSizes.set_sizes                            doc    11L
+PathCollection                                            doc    4L
+PathCollection.__init__                                   doc    6L
+PathCollection.legend_elements                            doc    52L
+PolyCollection.__init__                                   doc    18L
+PolyCollection.set_verts                                  doc    1L
+PolyCollection.set_verts#if:isinstance(verts, np.ma.MaskedArray)/assign:verts/arg:float post   1L
+PolyCollection.set_verts_and_codes                        doc    1L
+BrokenBarHCollection                                      doc    4L
+BrokenBarHCollection.__init__                             doc    9L
+BrokenBarHCollection.span_where                           doc    8L
+RegularPolyCollection                                     doc    1L
+RegularPolyCollection.__init__                            doc    30L
+StarPolygonCollection                                     doc    1L
+AsteriskPolygonCollection                                 doc    1L
+LineCollection                                            doc    10L
+LineCollection.__init__                                   lead   1L
+LineCollection.__init__                                   doc    69L
+LineCollection.set_verts                                  trail  1L
+LineCollection.get_segments                               doc    7L
+LineCollection.set_color                                  doc    10L
+LineCollection.get_colors                                 trail  1L
+EventCollection                                           doc    7L
+EventCollection.__init__#param:positions                  trail  1L
+EventCollection.__init__                                  doc    47L
+EventCollection.get_positions                             doc    3L
+EventCollection.set_positions                             doc    3L
+EventCollection.add_positions                             doc    3L
+EventCollection.is_horizontal                             doc    3L
+EventCollection.get_orientation                           doc    4L
+EventCollection.switch_orientation                        doc    4L
+EventCollection.set_orientation                           doc    5L
+EventCollection.get_linelength                            doc    3L
+EventCollection.set_linelength                            doc    3L
+EventCollection.get_lineoffset                            doc    3L
+EventCollection.set_lineoffset                            doc    3L
+EventCollection.get_linewidth                             doc    1L
+EventCollection.get_color                                 doc    3L
+CircleCollection                                          doc    1L
+CircleCollection.__init__                                 doc    6L
+EllipseCollection                                         doc    1L
+EllipseCollection.__init__                                doc    30L
+EllipseCollection._set_transforms                         doc    1L
+PatchCollection                                           doc    9L
+PatchCollection.__init__                                  doc    20L
+TriMesh                                                   doc    5L
+TriMesh.__init__#assign:xy                                lead   2L
+TriMesh.convert_mesh_to_paths                             doc    6L
+TriMesh.draw#assign:tri                                   lead   1L
+QuadMesh                                                  doc    30L
+QuadMesh._coordinates                                     lead   1L
+QuadMesh.convert_mesh_to_paths                            doc    6L
+QuadMesh.convert_mesh_to_triangles                        doc    5L

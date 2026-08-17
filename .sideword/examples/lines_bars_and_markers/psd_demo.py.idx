@@ -1,0 +1,13 @@
+sideword/1  examples/lines_bars_and_markers/psd_demo.py  12 records  ~540 tok
+<module>                               doc    11L
+<module>#call:np.random.seed           lead   1L
+<module>#assign:dt~2                   lead   18L
+fig                                    lead   1L
+ax2                                    lead   2L
+ax3                                    lead   2L
+ax4                                    lead   1L
+<module>#assign:fs~2                   lead   4L
+<module>#call:ax1.set_ylabel~1/arg:''  trail  1L
+prng                                   lead   6L
+prng#arg:19680801                      trail  1L
+<module>#call:ax1.set_ylabel~2/arg:''  trail  1L

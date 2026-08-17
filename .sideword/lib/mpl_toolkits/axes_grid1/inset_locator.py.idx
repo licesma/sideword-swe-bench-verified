@@ -1,0 +1,14 @@
+sideword/1  lib/mpl_toolkits/axes_grid1/inset_locator.py  13 records  ~3180 tok
+<module>                                  doc   3L
+BboxPatch.__init__                        doc   12L
+BboxPatch.get_path#assign:x0, y0, x1, y1  lead  1L
+BboxConnector.get_bbox_edge_pos           doc   20L
+BboxConnector.connect_bbox                doc   31L
+BboxConnector.__init__                    doc   29L
+BboxConnector.get_path#return             lead  1L
+BboxConnectorPatch.__init__               doc   35L
+BboxConnectorPatch.get_path#assign:path1  lead  1L
+_add_inset_axes                           doc   1L
+inset_axes                                doc   102L
+zoomed_inset_axes                         doc   69L
+mark_inset                                doc   31L

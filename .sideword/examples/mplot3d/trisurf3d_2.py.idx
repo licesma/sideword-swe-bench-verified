@@ -1,0 +1,14 @@
+sideword/1  examples/mplot3d/trisurf3d_2.py  13 records  ~320 tok
+<module>                              doc     11L
+<module>#import:mpl_toolkits.mplot3d  lead    1L
+u                                     lead~1  3L
+u                                     lead~2  1L
+x                                     lead    2L
+tri                                   lead    1L
+ax                                    lead    2L
+n_angles                              lead~1  3L
+n_angles                              lead~2  1L
+<module>#assign:x~2                   lead    1L
+triang                                lead    1L
+xmid                                  lead    1L
+<module>#assign:ax~2                  lead    1L

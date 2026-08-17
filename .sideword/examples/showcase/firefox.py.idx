@@ -1,0 +1,10 @@
+sideword/1  examples/showcase/firefox.py  9 records  ~140 tok
+<module>                      doc   7L
+firefox                       lead  1L
+<module>#assign:codes, verts  lead  1L
+<module>#assign:verts[:, 1]   lead  1L
+patch                         lead  1L
+<module>#assign:patch~2       lead  1L
+<module>#call:ax.set_xlim     lead  1L
+<module>#call:ax.set_xticks   lead  1L
+<module>#call:plt.show        lead  1L

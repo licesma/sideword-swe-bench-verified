@@ -1,10 +1,3 @@
-"""
-A collection of utility functions and classes.  Originally, many
-(but not all) were from the Python Cookbook -- hence the name cbook.
-
-This module is safe to import from anywhere within matplotlib;
-it imports matplotlib only at runtime.
-"""
 
 import collections
 import collections.abc
@@ -43,13 +36,6 @@ def unicode_safe(s):
 
     if isinstance(s, bytes):
         try:
-            # On some systems, locale.getpreferredencoding returns None,
-            # which can break unicode; and the sage project reports that
-            # some systems have incorrect locale specifications, e.g.,
-            # an encoding instead of a valid locale name.  Another
-            # pathological case that has been reported is an empty string.
-            # On some systems, getpreferredencoding sets the locale, which has
-            # side effects.  Passing False eliminates those side effects.
             preferredencoding = locale.getpreferredencoding(
                 matplotlib.rcParams['axes.formatter.use_locale']).strip()
             if not preferredencoding:
@@ -69,9 +55,6 @@ def _exception_printer(exc):
 
 
 class _StrongRef:
-    """
-    Wrapper similar to a weakref, but keeping a strong reference to the object.
-    """
 
     def __init__(self, obj):
         self._obj = obj
@@ -135,10 +118,6 @@ class CallbackRegistry(object):
               traceback.print_exc()
     """
 
-    # We maintain two mappings:
-    #   callbacks: signal -> {cid -> callback}
-    #   _func_cid_map: signal -> {callback -> cid}
-    # (actually, callbacks are weakrefs to the actual callbacks).
 
     def __init__(self, exception_handler=_exception_printer):
         self.exception_handler = exception_handler
@@ -146,13 +125,6 @@ class CallbackRegistry(object):
         self._cid_gen = itertools.count()
         self._func_cid_map = {}
 
-    # In general, callbacks may not be pickled; thus, we simply recreate an
-    # empty dictionary at unpickling.  In order to ensure that `__setstate__`
-    # (which just defers to `__init__`) is called, `__getstate__` must
-    # return a truthy value (for pickle protocol>=3, i.e. Py3, the
-    # *actual* behavior is that `__setstate__` will be called as long as
-    # `__getstate__` does not return `None`, but this is undocumented -- see
-    # http://bugs.python.org/issue12290).
 
     def __getstate__(self):
         return {'exception_handler': self.exception_handler}
@@ -161,8 +133,6 @@ class CallbackRegistry(object):
         self.__init__(**state)
 
     def connect(self, s, func):
-        """Register *func* to be called when signal *s* is generated.
-        """
         self._func_cid_map.setdefault(s, {})
         try:
             proxy = WeakMethod(func, self._remove_proxy)
@@ -188,8 +158,6 @@ class CallbackRegistry(object):
                 del self._func_cid_map[signal]
 
     def disconnect(self, cid):
-        """Disconnect the callback registered with callback id *cid*.
-        """
         for eventname, callbackd in list(self.callbacks.items()):
             try:
                 del callbackd[cid]
@@ -203,19 +171,11 @@ class CallbackRegistry(object):
                 return
 
     def process(self, s, *args, **kwargs):
-        """
-        Process signal *s*.
-
-        All of the functions registered to receive callbacks on *s* will be
-        called with ``*args`` and ``**kwargs``.
-        """
         for cid, ref in list(self.callbacks.get(s, {}).items()):
             func = ref()
             if func is not None:
                 try:
                     func(*args, **kwargs)
-                # this does not capture KeyboardInterrupt, SystemExit,
-                # and GeneratorExit
                 except Exception as exc:
                     if self.exception_handler is not None:
                         self.exception_handler(exc)
@@ -224,11 +184,6 @@ class CallbackRegistry(object):
 
 
 class silent_list(list):
-    """
-    override repr when returning a list of matplotlib artists to
-    prevent long, meaningless output.  This is meant to be used for a
-    homogeneous list of a given type
-    """
     def __init__(self, type, seq=None):
         self.type = type
         if seq is not None:
@@ -240,7 +195,6 @@ class silent_list(list):
     __str__ = __repr__
 
     def __getstate__(self):
-        # store a dictionary of this SilentList's state
         return {'type': self.type, 'seq': self[:]}
 
     def __setstate__(self, state):
@@ -249,49 +203,10 @@ class silent_list(list):
 
 
 class IgnoredKeywordWarning(UserWarning):
-    """
-    A class for issuing warnings about keyword arguments that will be ignored
-    by matplotlib
-    """
     pass
 
 
 def local_over_kwdict(local_var, kwargs, *keys):
-    """
-    Enforces the priority of a local variable over potentially conflicting
-    argument(s) from a kwargs dict. The following possible output values are
-    considered in order of priority:
-
-        local_var > kwargs[keys[0]] > ... > kwargs[keys[-1]]
-
-    The first of these whose value is not None will be returned. If all are
-    None then None will be returned. Each key in keys will be removed from the
-    kwargs dict in place.
-
-    Parameters
-    ----------
-        local_var : any object
-            The local variable (highest priority)
-
-        kwargs : dict
-            Dictionary of keyword arguments; modified in place
-
-        keys : str(s)
-            Name(s) of keyword arguments to process, in descending order of
-            priority
-
-    Returns
-    -------
-        out : any object
-            Either local_var or one of kwargs[key] for key in keys
-
-    Raises
-    ------
-        IgnoredKeywordWarning
-            For each key in keys that is removed from kwargs but not used as
-            the output value
-
-    """
     out = local_var
     for key in keys:
         kwarg_val = kwargs.pop(key, None)
@@ -305,15 +220,10 @@ def local_over_kwdict(local_var, kwargs, *keys):
 
 
 def strip_math(s):
-    """
-    Remove latex formatting from mathtext.
-
-    Only handles fully math and fully non-math strings.
-    """
     if len(s) >= 2 and s[0] == s[-1] == "$":
         s = s[1:-1]
         for tex, plain in [
-                (r"\times", "x"),  # Specifically for Formatter support.
+                (r"\times", "x"),
                 (r"\mathdefault", ""),
                 (r"\rm", ""),
                 (r"\cal", ""),
@@ -343,7 +253,6 @@ class Bunch(types.SimpleNamespace):
 
 @deprecated('3.1', alternative='np.iterable')
 def iterable(obj):
-    """return true if *obj* is iterable"""
     try:
         iter(obj)
     except TypeError:
@@ -353,7 +262,6 @@ def iterable(obj):
 
 @deprecated("3.1", alternative="isinstance(..., collections.abc.Hashable)")
 def is_hashable(obj):
-    """Returns true if *obj* can be hashed"""
     try:
         hash(obj)
     except TypeError:
@@ -362,15 +270,10 @@ def is_hashable(obj):
 
 
 def is_writable_file_like(obj):
-    """Return whether *obj* looks like a file object with a *write* method."""
     return callable(getattr(obj, 'write', None))
 
 
 def file_requires_unicode(x):
-    """
-    Return whether the given writable file-like object requires Unicode to be
-    written to it.
-    """
     try:
         x.write(b'')
     except TypeError:
@@ -381,51 +284,18 @@ def file_requires_unicode(x):
 
 @deprecated('3.0', alternative='isinstance(..., numbers.Number)')
 def is_numlike(obj):
-    """return true if *obj* looks like a number"""
     return isinstance(obj, (numbers.Number, np.number))
 
 
 def to_filehandle(fname, flag='r', return_opened=False, encoding=None):
-    """
-    Convert a path to an open file handle or pass-through a file-like object.
-
-    Consider using `open_file_cm` instead, as it allows one to properly close
-    newly created file objects more easily.
-
-    Parameters
-    ----------
-    fname : str or PathLike or file-like object
-        If `str` or `os.PathLike`, the file is opened using the flags specified
-        by *flag* and *encoding*.  If a file-like object, it is passed through.
-    flag : str, default 'r'
-        Passed as the *mode* argument to `open` when *fname* is `str` or
-        `os.PathLike`; ignored if *fname* is file-like.
-    return_opened : bool, default False
-        If True, return both the file object and a boolean indicating whether
-        this was a new file (that the caller needs to close).  If False, return
-        only the new file.
-    encoding : str or None, default None
-        Passed as the *mode* argument to `open` when *fname* is `str` or
-        `os.PathLike`; ignored if *fname* is file-like.
-
-    Returns
-    -------
-    fh : file-like
-    opened : bool
-        *opened* is only returned if *return_opened* is True.
-    """
     if isinstance(fname, os.PathLike):
         fname = os.fspath(fname)
     if isinstance(fname, str):
         if fname.endswith('.gz'):
-            # get rid of 'U' in flag for gzipped files.
             flag = flag.replace('U', '')
             fh = gzip.open(fname, flag)
         elif fname.endswith('.bz2'):
-            # python may not be complied with bz2 support,
-            # bury import until we need it
             import bz2
-            # get rid of 'U' in flag for bz2 files
             flag = flag.replace('U', '')
             fh = bz2.BZ2File(fname, flag)
         else:
@@ -443,7 +313,6 @@ def to_filehandle(fname, flag='r', return_opened=False, encoding=None):
 
 @contextlib.contextmanager
 def open_file_cm(path_or_file, mode="r", encoding=None):
-    r"""Pass through file objects and context-manage `.PathLike`\s."""
     fh, opened = to_filehandle(path_or_file, mode, True, encoding)
     if opened:
         with fh:
@@ -453,24 +322,10 @@ def open_file_cm(path_or_file, mode="r", encoding=None):
 
 
 def is_scalar_or_string(val):
-    """Return whether the given object is a scalar or string like."""
     return isinstance(val, str) or not np.iterable(val)
 
 
 def get_sample_data(fname, asfileobj=True):
-    """
-    Return a sample data file.  *fname* is a path relative to the
-    `mpl-data/sample_data` directory.  If *asfileobj* is `True`
-    return a file object, otherwise just a file path.
-
-    Set the rc parameter examples.directory to the directory where we should
-    look, if sample_data files are stored in a location different than
-    default (which is 'mpl-data/sample_data` at the same level of 'matplotlib`
-    Python module files).
-
-    If the filename ends in .gz, the file is implicitly ungzipped.
-    """
-    # Don't trigger deprecation warning when just fetching.
     if dict.__getitem__(matplotlib.rcParams, 'examples.directory'):
         root = matplotlib.rcParams['examples.directory']
     else:
@@ -516,14 +371,6 @@ def flatten(seq, scalarp=is_scalar_or_string):
 
 @deprecated("3.0")
 def mkdirs(newdir, mode=0o777):
-    """
-    make directory *newdir* recursively, and set *mode*.  Equivalent to ::
-
-        > mkdir -p NEWDIR
-        > chmod MODE NEWDIR
-    """
-    # this functionality is now in core python as of 3.2
-    # LPY DROP
     os.makedirs(newdir, mode=mode, exist_ok=True)
 
 
@@ -554,46 +401,24 @@ def get_realpath_and_stat(path):
     return realpath, stat_key
 
 
-# A regular expression used to determine the amount of space to
-# remove.  It looks for the first sequence of spaces immediately
-# following the first newline, or at the beginning of the string.
 _find_dedent_regex = re.compile(r"(?:(?:\n\r?)|^)( *)\S")
-# A cache to hold the regexs that actually remove the indent.
 _dedent_regex = {}
 
 
 @deprecated("3.1", alternative="inspect.cleandoc")
 def dedent(s):
-    """
-    Remove excess indentation from docstring *s*.
 
-    Discards any leading blank lines, then removes up to n whitespace
-    characters from each line, where n is the number of leading
-    whitespace characters in the first line. It differs from
-    textwrap.dedent in its deletion of leading blank lines and its use
-    of the first non-blank line to determine the indentation.
-
-    It is also faster in most cases.
-    """
-    # This implementation has a somewhat obtuse use of regular
-    # expressions.  However, this function accounted for almost 30% of
-    # matplotlib startup time, so it is worthy of optimization at all
-    # costs.
-
-    if not s:      # includes case of s is None
+    if not s:
         return ''
 
     match = _find_dedent_regex.match(s)
     if match is None:
         return s
 
-    # This is the number of spaces to remove from the left-hand side.
     nshift = match.end(1) - match.start(1)
     if nshift == 0:
         return s
 
-    # Get a regex that will remove *up to* nshift spaces from the
-    # beginning of each line.  If it isn't in the cache, generate it.
     unindent = _dedent_regex.get(nshift, None)
     if unindent is None:
         unindent = re.compile("\n\r? {0,%d}" % nshift)
@@ -605,19 +430,12 @@ def dedent(s):
 
 @deprecated("3.0")
 def listFiles(root, patterns='*', recurse=1, return_folders=0):
-    """
-    Recursively list files
-
-    from Parmar and Martelli in the Python Cookbook
-    """
     import os.path
     import fnmatch
-    # Expand patterns from semicolon-separated string to list
     pattern_list = patterns.split(';')
     results = []
 
     for dirname, dirs, files in os.walk(root):
-        # Append to results all relevant files (and perhaps folders)
         for name in files:
             fullname = os.path.normpath(os.path.join(dirname, name))
             if return_folders or os.path.isfile(fullname):
@@ -625,7 +443,6 @@ def listFiles(root, patterns='*', recurse=1, return_folders=0):
                     if fnmatch.fnmatch(name, pattern):
                         results.append(fullname)
                         break
-        # Block recursion if recursion was disallowed
         if not recurse:
             break
 
@@ -633,11 +450,6 @@ def listFiles(root, patterns='*', recurse=1, return_folders=0):
 
 
 class maxdict(dict):
-    """
-    A dictionary with a maximum size; this doesn't override all the
-    relevant methods to constrain the size, just setitem, so use with
-    caution
-    """
     def __init__(self, maxsize):
         dict.__init__(self)
         self.maxsize = maxsize
@@ -653,18 +465,12 @@ class maxdict(dict):
 
 
 class Stack(object):
-    """
-    Stack of elements with a movable cursor.
-
-    Mimics home/back/forward in a web browser.
-    """
 
     def __init__(self, default=None):
         self.clear()
         self._default = default
 
     def __call__(self):
-        """Return the current element, or None."""
         if not len(self._elements):
             return self._default
         else:
@@ -677,52 +483,33 @@ class Stack(object):
         return self._elements[ind]
 
     def forward(self):
-        """Move the position forward and return the current element."""
         self._pos = min(self._pos + 1, len(self._elements) - 1)
         return self()
 
     def back(self):
-        """Move the position back and return the current element."""
         if self._pos > 0:
             self._pos -= 1
         return self()
 
     def push(self, o):
-        """
-        Push *o* to the stack at current position.  Discard all later elements.
-
-        *o* is returned.
-        """
         self._elements = self._elements[:self._pos + 1] + [o]
         self._pos = len(self._elements) - 1
         return self()
 
     def home(self):
-        """
-        Push the first element onto the top of the stack.
-
-        The first element is returned.
-        """
         if not len(self._elements):
             return
         self.push(self._elements[0])
         return self()
 
     def empty(self):
-        """Return whether the stack is empty."""
         return len(self._elements) == 0
 
     def clear(self):
-        """Empty the stack."""
         self._pos = -1
         self._elements = []
 
     def bubble(self, o):
-        """
-        Raise *o* to the top of the stack.  *o* must be present in the stack.
-
-        *o* is returned.
-        """
         if o not in self._elements:
             raise ValueError('Unknown element o')
         old = self._elements[:]
@@ -738,7 +525,6 @@ class Stack(object):
         return o
 
     def remove(self, o):
-        """Remove *o* from the stack."""
         if o not in self._elements:
             raise ValueError('Unknown element o')
         old = self._elements[:]
@@ -748,8 +534,7 @@ class Stack(object):
                 self.push(thiso)
 
 
-def report_memory(i=0):  # argument may go away
-    """Return the memory consumed by the process."""
+def report_memory(i=0):
     def call(command, os_name):
         try:
             return subprocess.check_output(command)
@@ -783,7 +568,6 @@ _safezip_msg = 'In safezip, len(args[0])=%d but len(args[%d])=%d'
 
 @deprecated("3.1")
 def safezip(*args):
-    """make sure *args* are equal len before zipping"""
     Nx = len(args[0])
     for i, arg in enumerate(args[1:]):
         if len(arg) != Nx:
@@ -794,10 +578,6 @@ def safezip(*args):
 def safe_masked_invalid(x, copy=False):
     x = np.array(x, subok=True, copy=copy)
     if not x.dtype.isnative:
-        # Note that the argument to `byteswap` is 'inplace',
-        # thus if we have already made a copy, do the byteswap in
-        # place, else make a copy with the byte order swapped.
-        # Be explicit that we are swapping the byte order of the dtype
         x = x.byteswap(copy).newbyteorder('S')
 
     try:
@@ -809,23 +589,10 @@ def safe_masked_invalid(x, copy=False):
 
 
 def print_cycles(objects, outstream=sys.stdout, show_progress=False):
-    """
-    *objects*
-        A list of objects to find cycles in.  It is often useful to
-        pass in gc.garbage to find the cycles that are preventing some
-        objects from being garbage collected.
-
-    *outstream*
-        The stream for output.
-
-    *show_progress*
-        If True, print the number of objects reached as they are found.
-    """
     import gc
 
     def print_path(path):
         for i, step in enumerate(path):
-            # next "wraps around"
             next = path[(i + 1) % len(path)]
 
             outstream.write("   %s -- " % type(step))
@@ -854,18 +621,12 @@ def print_cycles(objects, outstream=sys.stdout, show_progress=False):
 
         referents = gc.get_referents(obj)
         for referent in referents:
-            # If we've found our way back to the start, this is
-            # a cycle, so print it out
             if referent is start:
                 print_path(current_path)
 
-            # Don't go back through the original list of objects, or
-            # through temporary references to the object, since those
-            # are just an artifact of the cycle detector itself.
             elif referent is objects or isinstance(referent, types.FrameType):
                 continue
 
-            # We haven't seen this object before, so recurse
             elif id(referent) not in all:
                 recurse(referent, start, all, current_path + [obj])
 
@@ -917,7 +678,6 @@ class Grouper(object):
         return weakref.ref(item) in self._mapping
 
     def clean(self):
-        """Clean dead weak references from the dictionary."""
         mapping = self._mapping
         to_drop = [key for key in mapping if key() is None]
         for key in to_drop:
@@ -925,9 +685,6 @@ class Grouper(object):
             val.remove(key)
 
     def join(self, a, *args):
-        """
-        Join given arguments into the same set.  Accepts one or more arguments.
-        """
         mapping = self._mapping
         set_a = mapping.setdefault(weakref.ref(a), [weakref.ref(a)])
 
@@ -943,7 +700,6 @@ class Grouper(object):
         self.clean()
 
     def joined(self, a, b):
-        """Return whether *a* and *b* are members of the same set."""
         self.clean()
         return (self._mapping.get(weakref.ref(a), object())
                 is self._mapping.get(weakref.ref(b)))
@@ -955,39 +711,18 @@ class Grouper(object):
             set_a.remove(weakref.ref(a))
 
     def __iter__(self):
-        """
-        Iterate over each of the disjoint sets as a list.
-
-        The iterator is invalid if interleaved with calls to join().
-        """
         self.clean()
         unique_groups = {id(group): group for group in self._mapping.values()}
         for group in unique_groups.values():
             yield [x() for x in group]
 
     def get_siblings(self, a):
-        """Return all of the items joined with *a*, including itself."""
         self.clean()
         siblings = self._mapping.get(weakref.ref(a), [weakref.ref(a)])
         return [x() for x in siblings]
 
 
 def simple_linear_interpolation(a, steps):
-    """
-    Resample an array with ``steps - 1`` points between original point pairs.
-
-    Parameters
-    ----------
-    a : array, shape (n, ...)
-    steps : int
-
-    Returns
-    -------
-    array, shape ``((n - 1) * steps + 1, ...)``
-
-    Along each column of *a*, ``(steps - 1)`` points are introduced between
-    each original values; the values are linearly interpolated.
-    """
     fps = a.reshape((len(a), -1))
     xp = np.arange(len(a)) * steps
     x = np.arange((len(a) - 1) * steps + 1)
@@ -996,37 +731,6 @@ def simple_linear_interpolation(a, steps):
 
 
 def delete_masked_points(*args):
-    """
-    Find all masked and/or non-finite points in a set of arguments,
-    and return the arguments with only the unmasked points remaining.
-
-    Arguments can be in any of 5 categories:
-
-    1) 1-D masked arrays
-    2) 1-D ndarrays
-    3) ndarrays with more than one dimension
-    4) other non-string iterables
-    5) anything else
-
-    The first argument must be in one of the first four categories;
-    any argument with a length differing from that of the first
-    argument (and hence anything in category 5) then will be
-    passed through unchanged.
-
-    Masks are obtained from all arguments of the correct length
-    in categories 1, 2, and 4; a point is bad if masked in a masked
-    array or if it is a nan or inf.  No attempt is made to
-    extract a mask from categories 2, 3, and 4 if :meth:`np.isfinite`
-    does not yield a Boolean array.
-
-    All input arguments that are not passed unchanged are returned
-    as ndarrays after removing the points or rows corresponding to
-    masks in any of the arguments.
-
-    A vastly simpler version of this function was originally
-    written as a helper for Axes.scatter().
-
-    """
     if not len(args):
         return ()
     if is_scalar_or_string(args[0]):
@@ -1043,13 +747,13 @@ def delete_masked_points(*args):
             else:
                 x = np.asarray(x)
         margs.append(x)
-    masks = []    # list of masks that are True where good
+    masks = []
     for i, x in enumerate(margs):
         if seqlist[i]:
             if x.ndim > 1:
-                continue  # Don't try to get nan locations unless 1-D.
+                continue
             if isinstance(x, np.ma.MaskedArray):
-                masks.append(~np.ma.getmaskarray(x))  # invert the mask
+                masks.append(~np.ma.getmaskarray(x))
                 xd = x.data
             else:
                 xd = x
@@ -1057,7 +761,7 @@ def delete_masked_points(*args):
                 mask = np.isfinite(xd)
                 if isinstance(mask, np.ndarray):
                     masks.append(mask)
-            except Exception:  # Fixme: put in tuple of possible exceptions?
+            except Exception:
                 pass
     if len(masks):
         mask = np.logical_and.reduce(masks)
@@ -1073,47 +777,17 @@ def delete_masked_points(*args):
 
 
 def _combine_masks(*args):
-    """
-    Find all masked and/or non-finite points in a set of arguments,
-    and return the arguments as masked arrays with a common mask.
-
-    Arguments can be in any of 5 categories:
-
-    1) 1-D masked arrays
-    2) 1-D ndarrays
-    3) ndarrays with more than one dimension
-    4) other non-string iterables
-    5) anything else
-
-    The first argument must be in one of the first four categories;
-    any argument with a length differing from that of the first
-    argument (and hence anything in category 5) then will be
-    passed through unchanged.
-
-    Masks are obtained from all arguments of the correct length
-    in categories 1, 2, and 4; a point is bad if masked in a masked
-    array or if it is a nan or inf.  No attempt is made to
-    extract a mask from categories 2 and 4 if :meth:`np.isfinite`
-    does not yield a Boolean array.  Category 3 is included to
-    support RGB or RGBA ndarrays, which are assumed to have only
-    valid values and which are passed through unchanged.
-
-    All input arguments that are not passed unchanged are returned
-    as masked arrays if any masked points are found, otherwise as
-    ndarrays.
-
-    """
     if not len(args):
         return ()
     if is_scalar_or_string(args[0]):
         raise ValueError("First argument must be a sequence")
     nrecs = len(args[0])
-    margs = []  # Output args; some may be modified.
-    seqlist = [False] * len(args)  # Flags: True if output will be masked.
-    masks = []    # List of masks.
+    margs = []
+    seqlist = [False] * len(args)
+    masks = []
     for i, x in enumerate(args):
         if is_scalar_or_string(x) or len(x) != nrecs:
-            margs.append(x)  # Leave it unmodified.
+            margs.append(x)
         else:
             if isinstance(x, np.ma.MaskedArray) and x.ndim > 1:
                 raise ValueError("Masked arrays must be 1-D")
@@ -1123,7 +797,7 @@ def _combine_masks(*args):
                 seqlist[i] = True
                 if np.ma.is_masked(x):
                     masks.append(np.ma.getmaskarray(x))
-            margs.append(x)  # Possibly modified.
+            margs.append(x)
     if len(masks):
         mask = np.logical_or.reduce(masks)
         for i, x in enumerate(margs):
@@ -1134,85 +808,8 @@ def _combine_masks(*args):
 
 def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
                   autorange=False):
-    """
-    Returns list of dictionaries of statistics used to draw a series
-    of box and whisker plots. The `Returns` section enumerates the
-    required keys of the dictionary. Users can skip this function and
-    pass a user-defined set of dictionaries to the new `axes.bxp` method
-    instead of relying on MPL to do the calculations.
-
-    Parameters
-    ----------
-    X : array-like
-        Data that will be represented in the boxplots. Should have 2 or
-        fewer dimensions.
-
-    whis : float, string, or sequence (default = 1.5)
-        As a float, determines the reach of the whiskers beyond the
-        first and third quartiles. In other words, where IQR is the
-        interquartile range (`Q3-Q1`), the upper whisker will extend to last
-        datum less than `Q3 + whis*IQR`. Similarly, the lower whisker will
-        extend to the first datum greater than `Q1 - whis*IQR`.
-        Beyond the whiskers, data are considered outliers
-        and are plotted as individual points. This can be set to an
-        ascending sequence of percentiles (e.g., [5, 95]) to set the
-        whiskers at specific percentiles of the data. Finally, `whis`
-        can be the string ``'range'`` to force the whiskers to the
-        minimum and maximum of the data. In the edge case that the 25th
-        and 75th percentiles are equivalent, `whis` can be automatically
-        set to ``'range'`` via the `autorange` option.
-
-    bootstrap : int, optional
-        Number of times the confidence intervals around the median
-        should be bootstrapped (percentile method).
-
-    labels : array-like, optional
-        Labels for each dataset. Length must be compatible with
-        dimensions of `X`.
-
-    autorange : bool, optional (False)
-        When `True` and the data are distributed such that the 25th and 75th
-        percentiles are equal, ``whis`` is set to ``'range'`` such that the
-        whisker ends are at the minimum and maximum of the data.
-
-    Returns
-    -------
-    bxpstats : list of dict
-        A list of dictionaries containing the results for each column
-        of data. Keys of each dictionary are the following:
-
-        ========   ===================================
-        Key        Value Description
-        ========   ===================================
-        label      tick label for the boxplot
-        mean       arithmetic mean value
-        med        50th percentile
-        q1         first quartile (25th percentile)
-        q3         third quartile (75th percentile)
-        cilo       lower notch around the median
-        cihi       upper notch around the median
-        whislo     end of the lower whisker
-        whishi     end of the upper whisker
-        fliers     outliers
-        ========   ===================================
-
-    Notes
-    -----
-    Non-bootstrapping approach to confidence interval uses Gaussian-
-    based asymptotic approximation:
-
-    .. math::
-
-        \\mathrm{med} \\pm 1.57 \\times \\frac{\\mathrm{iqr}}{\\sqrt{N}}
-
-    General approach from:
-    McGill, R., Tukey, J.W., and Larsen, W.A. (1978) "Variations of
-    Boxplots", The American Statistician, 32:12-16.
-
-    """
 
     def _bootstrap_median(data, N=5000):
-        # determine 95% confidence intervals of the median
         M = len(data)
         percentiles = [2.5, 97.5]
 
@@ -1225,8 +822,6 @@ def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
 
     def _compute_conf_interval(data, med, iqr, bootstrap):
         if bootstrap is not None:
-            # Do a bootstrap estimate of notch locations.
-            # get conf. intervals around median
             CI = _bootstrap_median(data, N=bootstrap)
             notch_min = CI[0]
             notch_max = CI[1]
@@ -1238,10 +833,8 @@ def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
 
         return notch_min, notch_max
 
-    # output is a list of dicts
     bxpstats = []
 
-    # convert X to a list of lists
     X = _reshape_2D(X, "X")
 
     ncols = len(X)
@@ -1253,18 +846,14 @@ def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
     input_whis = whis
     for ii, (x, label) in enumerate(zip(X, labels)):
 
-        # empty dict
         stats = {}
         if label is not None:
             stats['label'] = label
 
-        # restore whis to the input values in case it got changed in the loop
         whis = input_whis
 
-        # note tricksiness, append up here and then mutate below
         bxpstats.append(stats)
 
-        # if empty, bail
         if len(x) == 0:
             stats['fliers'] = np.array([])
             stats['mean'] = np.nan
@@ -1278,26 +867,20 @@ def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
             stats['med'] = np.nan
             continue
 
-        # up-convert to an array, just to be safe
         x = np.asarray(x)
 
-        # arithmetic mean
         stats['mean'] = np.mean(x)
 
-        # medians and quartiles
         q1, med, q3 = np.percentile(x, [25, 50, 75])
 
-        # interquartile range
         stats['iqr'] = q3 - q1
         if stats['iqr'] == 0 and autorange:
             whis = 'range'
 
-        # conf. interval around median
         stats['cilo'], stats['cihi'] = _compute_conf_interval(
             x, med, stats['iqr'], bootstrap
         )
 
-        # lowest/highest non-outliers
         if np.isscalar(whis):
             if np.isreal(whis):
                 loval = q1 - whis * stats['iqr']
@@ -1312,56 +895,43 @@ def boxplot_stats(X, whis=1.5, bootstrap=None, labels=None,
             loval = np.percentile(x, whis[0])
             hival = np.percentile(x, whis[1])
 
-        # get high extreme
         wiskhi = x[x <= hival]
         if len(wiskhi) == 0 or np.max(wiskhi) < q3:
             stats['whishi'] = q3
         else:
             stats['whishi'] = np.max(wiskhi)
 
-        # get low extreme
         wisklo = x[x >= loval]
         if len(wisklo) == 0 or np.min(wisklo) > q1:
             stats['whislo'] = q1
         else:
             stats['whislo'] = np.min(wisklo)
 
-        # compute a single array of outliers
         stats['fliers'] = np.hstack([
             x[x < stats['whislo']],
             x[x > stats['whishi']],
         ])
 
-        # add in the remaining stats
         stats['q1'], stats['med'], stats['q3'] = q1, med, q3
 
     return bxpstats
 
 
-# The ls_mapper maps short codes for line style to their full name used by
-# backends; the reverse mapper is for mapping full names to short ones.
 ls_mapper = {'-': 'solid', '--': 'dashed', '-.': 'dashdot', ':': 'dotted'}
 ls_mapper_r = {v: k for k, v in ls_mapper.items()}
 
 
 def contiguous_regions(mask):
-    """
-    Return a list of (ind0, ind1) such that mask[ind0:ind1].all() is
-    True and we cover all such regions
-    """
     mask = np.asarray(mask, dtype=bool)
 
     if not mask.size:
         return []
 
-    # Find the indices of region changes, and correct offset
     idx, = np.nonzero(mask[:-1] != mask[1:])
     idx += 1
 
-    # List operations are faster for moderately sized arrays
     idx = idx.tolist()
 
-    # Add first and/or last index if needed
     if mask[0]:
         idx = [0] + idx
     if mask[-1]:
@@ -1371,8 +941,6 @@ def contiguous_regions(mask):
 
 
 def is_math_text(s):
-    # Did we find an even number of non-escaped dollar signs?
-    # If so, treat is as math text.
     s = str(s)
     dollar_count = s.count(r'$') - s.count(r'\$')
     even_dollars = (dollar_count > 0 and dollar_count % 2 == 0)
@@ -1380,10 +948,6 @@ def is_math_text(s):
 
 
 def _to_unmasked_float_array(x):
-    """
-    Convert a sequence to a float array; if input was a masked array, masked
-    values are converted to nans.
-    """
     if hasattr(x, 'mask'):
         return np.ma.asarray(x, float).filled(np.nan)
     else:
@@ -1391,10 +955,6 @@ def _to_unmasked_float_array(x):
 
 
 def _check_1d(x):
-    '''
-    Converts a sequence of less than 1 dimension, to an array of 1
-    dimension; leaves everything else untouched.
-    '''
     if not hasattr(x, 'shape') or len(x.shape) < 1:
         return np.atleast_1d(x)
     else:
@@ -1406,132 +966,45 @@ def _check_1d(x):
 
 
 def _reshape_2D(X, name):
-    """
-    Use Fortran ordering to convert ndarrays and lists of iterables to lists of
-    1D arrays.
-
-    Lists of iterables are converted by applying `np.asarray` to each of their
-    elements.  1D ndarrays are returned in a singleton list containing them.
-    2D ndarrays are converted to the list of their *columns*.
-
-    *name* is used to generate the error message for invalid inputs.
-    """
-    # Iterate over columns for ndarrays, over rows otherwise.
     X = np.atleast_1d(X.T if isinstance(X, np.ndarray) else np.asarray(X))
     if len(X) == 0:
         return [[]]
     elif X.ndim == 1 and np.ndim(X[0]) == 0:
-        # 1D array of scalars: directly return it.
         return [X]
     elif X.ndim in [1, 2]:
-        # 2D array, or 1D array of iterables: flatten them first.
         return [np.reshape(x, -1) for x in X]
     else:
         raise ValueError("{} must have 2 or fewer dimensions".format(name))
 
 
 def violin_stats(X, method, points=100):
-    """
-    Returns a list of dictionaries of data which can be used to draw a series
-    of violin plots. See the `Returns` section below to view the required keys
-    of the dictionary. Users can skip this function and pass a user-defined set
-    of dictionaries to the `axes.vplot` method instead of using MPL to do the
-    calculations.
 
-    Parameters
-    ----------
-    X : array-like
-        Sample data that will be used to produce the gaussian kernel density
-        estimates. Must have 2 or fewer dimensions.
-
-    method : callable
-        The method used to calculate the kernel density estimate for each
-        column of data. When called via `method(v, coords)`, it should
-        return a vector of the values of the KDE evaluated at the values
-        specified in coords.
-
-    points : scalar, default = 100
-        Defines the number of points to evaluate each of the gaussian kernel
-        density estimates at.
-
-    Returns
-    -------
-
-    A list of dictionaries containing the results for each column of data.
-    The dictionaries contain at least the following:
-
-        - coords: A list of scalars containing the coordinates this particular
-          kernel density estimate was evaluated at.
-        - vals: A list of scalars containing the values of the kernel density
-          estimate at each of the coordinates given in `coords`.
-        - mean: The mean value for this column of data.
-        - median: The median value for this column of data.
-        - min: The minimum value for this column of data.
-        - max: The maximum value for this column of data.
-    """
-
-    # List of dictionaries describing each of the violins.
     vpstats = []
 
-    # Want X to be a list of data sequences
     X = _reshape_2D(X, "X")
 
     for x in X:
-        # Dictionary of results for this distribution
         stats = {}
 
-        # Calculate basic stats for the distribution
         min_val = np.min(x)
         max_val = np.max(x)
 
-        # Evaluate the kernel density estimate
         coords = np.linspace(min_val, max_val, points)
         stats['vals'] = method(x, coords)
         stats['coords'] = coords
 
-        # Store additional statistics for this distribution
         stats['mean'] = np.mean(x)
         stats['median'] = np.median(x)
         stats['min'] = min_val
         stats['max'] = max_val
 
-        # Append to output
         vpstats.append(stats)
 
     return vpstats
 
 
 def pts_to_prestep(x, *args):
-    """
-    Convert continuous line to pre-steps.
-
-    Given a set of ``N`` points, convert to ``2N - 1`` points, which when
-    connected linearly give a step function which changes values at the
-    beginning of the intervals.
-
-    Parameters
-    ----------
-    x : array
-        The x location of the steps. May be empty.
-
-    y1, ..., yp : array
-        y arrays to be turned into steps; all must be the same length as ``x``.
-
-    Returns
-    -------
-    out : array
-        The x and y values converted to steps in the same order as the input;
-        can be unpacked as ``x_out, y1_out, ..., yp_out``.  If the input is
-        length ``N``, each of these arrays will be length ``2N + 1``. For
-        ``N=0``, the length will be 0.
-
-    Examples
-    --------
-    >> x_s, y1_s, y2_s = pts_to_prestep(x, y1, y2)
-    """
     steps = np.zeros((1 + len(args), max(2 * len(x) - 1, 0)))
-    # In all `pts_to_*step` functions, only assign *once* using `x` and `args`,
-    # as converting to an array may be expensive.
     steps[0, 0::2] = x
     steps[0, 1::2] = steps[0, 0:-2:2]
     steps[1:, 0::2] = args
@@ -1540,33 +1013,6 @@ def pts_to_prestep(x, *args):
 
 
 def pts_to_poststep(x, *args):
-    """
-    Convert continuous line to post-steps.
-
-    Given a set of ``N`` points convert to ``2N + 1`` points, which when
-    connected linearly give a step function which changes values at the end of
-    the intervals.
-
-    Parameters
-    ----------
-    x : array
-        The x location of the steps. May be empty.
-
-    y1, ..., yp : array
-        y arrays to be turned into steps; all must be the same length as ``x``.
-
-    Returns
-    -------
-    out : array
-        The x and y values converted to steps in the same order as the input;
-        can be unpacked as ``x_out, y1_out, ..., yp_out``.  If the input is
-        length ``N``, each of these arrays will be length ``2N + 1``. For
-        ``N=0``, the length will be 0.
-
-    Examples
-    --------
-    >> x_s, y1_s, y2_s = pts_to_poststep(x, y1, y2)
-    """
     steps = np.zeros((1 + len(args), max(2 * len(x) - 1, 0)))
     steps[0, 0::2] = x
     steps[0, 1::2] = steps[0, 2::2]
@@ -1576,37 +1022,10 @@ def pts_to_poststep(x, *args):
 
 
 def pts_to_midstep(x, *args):
-    """
-    Convert continuous line to mid-steps.
-
-    Given a set of ``N`` points convert to ``2N`` points which when connected
-    linearly give a step function which changes values at the middle of the
-    intervals.
-
-    Parameters
-    ----------
-    x : array
-        The x location of the steps. May be empty.
-
-    y1, ..., yp : array
-        y arrays to be turned into steps; all must be the same length as
-        ``x``.
-
-    Returns
-    -------
-    out : array
-        The x and y values converted to steps in the same order as the input;
-        can be unpacked as ``x_out, y1_out, ..., yp_out``.  If the input is
-        length ``N``, each of these arrays will be length ``2N``.
-
-    Examples
-    --------
-    >> x_s, y1_s, y2_s = pts_to_midstep(x, y1, y2)
-    """
     steps = np.zeros((1 + len(args), 2 * len(x)))
     x = np.asanyarray(x)
     steps[0, 1:-1:2] = steps[0, 2::2] = (x[:-1] + x[1:]) / 2
-    steps[0, :1] = x[:1]  # Also works for zero-sized input.
+    steps[0, :1] = x[:1]
     steps[0, -1:] = x[-1:]
     steps[1:, 0::2] = args
     steps[1:, 1::2] = steps[1:, 0::2]
@@ -1621,26 +1040,6 @@ STEP_LOOKUP_MAP = {'default': lambda x, y: (x, y),
 
 
 def index_of(y):
-    """
-    A helper function to get the index of an input to plot
-    against if x values are not explicitly given.
-
-    Tries to get `y.index` (works if this is a pd.Series), if that
-    fails, return np.arange(y.shape[0]).
-
-    This will be extended in the future to deal with more types of
-    labeled data.
-
-    Parameters
-    ----------
-    y : scalar or array-like
-        The proposed y-value
-
-    Returns
-    -------
-    x, y : ndarray
-       The x and y values to plot.
-    """
     try:
         return y.index.values, y.values
     except AttributeError:
@@ -1650,11 +1049,6 @@ def index_of(y):
 
 def safe_first_element(obj):
     if isinstance(obj, collections.abc.Iterator):
-        # needed to accept `array.flat` as input.
-        # np.flatiter reports as an instance of collections.Iterator
-        # but can still be indexed via [].
-        # This has the side effect of re-setting the iterator, but
-        # that is acceptable.
         try:
             return obj[0]
         except TypeError:
@@ -1665,68 +1059,20 @@ def safe_first_element(obj):
 
 
 def sanitize_sequence(data):
-    """Converts dictview object to list"""
     return (list(data) if isinstance(data, collections.abc.MappingView)
             else data)
 
 
 def normalize_kwargs(kw, alias_mapping=None, required=(), forbidden=(),
                      allowed=None):
-    """Helper function to normalize kwarg inputs
-
-    The order they are resolved are:
-
-     1. aliasing
-     2. required
-     3. forbidden
-     4. allowed
-
-    This order means that only the canonical names need appear in
-    `allowed`, `forbidden`, `required`
-
-    Parameters
-    ----------
-
-    alias_mapping, dict, optional
-        A mapping between a canonical name to a list of
-        aliases, in order of precedence from lowest to highest.
-
-        If the canonical value is not in the list it is assumed to have
-        the highest priority.
-
-    required : iterable, optional
-        A tuple of fields that must be in kwargs.
-
-    forbidden : iterable, optional
-        A list of keys which may not be in kwargs
-
-    allowed : tuple, optional
-        A tuple of allowed fields.  If this not None, then raise if
-        `kw` contains any keys not in the union of `required`
-        and `allowed`.  To allow only the required fields pass in
-        ``()`` for `allowed`
-
-    Raises
-    ------
-    TypeError
-        To match what python raises if invalid args/kwargs are passed to
-        a callable.
-
-    """
-    # deal with default value of alias_mapping
     if alias_mapping is None:
         alias_mapping = dict()
 
-    # make a local so we can pop
     kw = dict(kw)
-    # output dictionary
     ret = dict()
 
-    # hit all alias mappings
     for canonical, alias_list in alias_mapping.items():
 
-        # the alias lists are ordered from lowest to highest priority
-        # so we know to use the last value in this list
         tmp = []
         seen = []
         for a in alias_list:
@@ -1735,15 +1081,12 @@ def normalize_kwargs(kw, alias_mapping=None, required=(), forbidden=(),
                 seen.append(a)
             except KeyError:
                 pass
-        # if canonical is not in the alias_list assume highest priority
         if canonical not in alias_list:
             try:
                 tmp.append(kw.pop(canonical))
                 seen.append(canonical)
             except KeyError:
                 pass
-        # if we found anything in this set of aliases put it in the return
-        # dict
         if tmp:
             ret[canonical] = tmp[-1]
             if len(tmp) > 1:
@@ -1753,8 +1096,6 @@ def normalize_kwargs(kw, alias_mapping=None, required=(), forbidden=(),
                     f"{seen[-1]!r}.  Passing multiple aliases for the same "
                     f"property will raise a TypeError %(removal)s.")
 
-    # at this point we know that all keys which are aliased are removed, update
-    # the return dictionary from the cleaned local copy of the input
     ret.update(kw)
 
     fail_keys = [k for k in required if k not in ret]
@@ -1798,17 +1139,6 @@ removing these folders and trying again.
 
 @deprecated("3.0")
 class Locked(object):
-    """
-    Context manager to handle locks.
-
-    Based on code from conda.
-
-    (c) 2012-2013 Continuum Analytics, Inc. / https://www.continuum.io/
-    All Rights Reserved
-
-    conda is distributed under the terms of the BSD 3-clause license.
-    Consult LICENSE_CONDA or https://opensource.org/licenses/BSD-3-Clause.
-    """
     LOCKFN = '.matplotlib_lock'
 
     class TimeoutError(RuntimeError):
@@ -1840,7 +1170,7 @@ class Locked(object):
                 os.makedirs(self.lock_path)
             except OSError:
                 pass
-        else:  # PID lock already here --- someone else will remove it.
+        else:
             self.remove = False
 
     def __exit__(self, exc_type, exc_value, traceback):
@@ -1854,20 +1184,6 @@ class Locked(object):
 
 @contextlib.contextmanager
 def _lock_path(path):
-    """
-    Context manager for locking a path.
-
-    Usage::
-
-        with _lock_path(path):
-            ...
-
-    Another thread or process that attempts to lock the same path will wait
-    until this context manager is exited.
-
-    The lock is implemented by creating a temporary file in the parent
-    directory, so that directory must exist and be writable.
-    """
     path = Path(path)
     lock_path = path.with_name(path.name + ".matplotlib-lock")
     retries = 50
@@ -1894,56 +1210,22 @@ other Matplotlib process is running, remove this file and try again.""".format(
 def _topmost_artist(
         artists,
         _cached_max=functools.partial(max, key=operator.attrgetter("zorder"))):
-    """Get the topmost artist of a list.
-
-    In case of a tie, return the *last* of the tied artists, as it will be
-    drawn on top of the others. `max` returns the first maximum in case of
-    ties, so we need to iterate over the list in reverse order.
-    """
     return _cached_max(reversed(artists))
 
 
 def _str_equal(obj, s):
-    """Return whether *obj* is a string equal to string *s*.
-
-    This helper solely exists to handle the case where *obj* is a numpy array,
-    because in such cases, a naive ``obj == s`` would yield an array, which
-    cannot be used in a boolean context.
-    """
     return isinstance(obj, str) and obj == s
 
 
 def _str_lower_equal(obj, s):
-    """Return whether *obj* is a string equal, when lowercased, to string *s*.
-
-    This helper solely exists to handle the case where *obj* is a numpy array,
-    because in such cases, a naive ``obj == s`` would yield an array, which
-    cannot be used in a boolean context.
-    """
     return isinstance(obj, str) and obj.lower() == s
 
 
 def _define_aliases(alias_d, cls=None):
-    """Class decorator for defining property aliases.
-
-    Use as ::
-
-        @cbook._define_aliases({"property": ["alias", ...], ...})
-        class C: ...
-
-    For each property, if the corresponding ``get_property`` is defined in the
-    class so far, an alias named ``get_alias`` will be defined; the same will
-    be done for setters.  If neither the getter nor the setter exists, an
-    exception will be raised.
-
-    The alias map is stored as the ``_alias_map`` attribute on the class and
-    can be used by `~.normalize_kwargs` (which assumes that higher priority
-    aliases come last).
-    """
-    if cls is None:  # Return the actual class decorator.
+    if cls is None:
         return functools.partial(_define_aliases, alias_d)
 
-    def make_alias(name):  # Enforce a closure over *name*.
+    def make_alias(name):
         @functools.wraps(getattr(cls, name))
         def method(self, *args, **kwargs):
             return getattr(self, name)(*args, **kwargs)
@@ -1964,7 +1246,6 @@ def _define_aliases(alias_d, cls=None):
                 "Neither getter nor setter exists for {!r}".format(prop))
 
     if hasattr(cls, "_alias_map"):
-        # Need to decide on conflict resolution policy.
         raise NotImplementedError("Parent class already defines aliases")
     cls._alias_map = alias_d
     return cls
@@ -1997,10 +1278,8 @@ def _array_perimeter(arr):
     >>> _array_perimeter(a)
     array([ 0,  1,  2,  3, 13, 23, 22, 21, 20, 10])
     """
-    # note we use Python's half-open ranges to avoid repeating
-    # the corners
-    forward = np.s_[0:-1]      # [0 ... -1)
-    backward = np.s_[-1:0:-1]  # [-1 ... 0)
+    forward = np.s_[0:-1]
+    backward = np.s_[-1:0:-1]
     return np.concatenate((
         arr[0, forward],
         arr[forward, -1],
@@ -2011,8 +1290,6 @@ def _array_perimeter(arr):
 
 @contextlib.contextmanager
 def _setattr_cm(obj, **kwargs):
-    """Temporarily set some attributes; restore original state at context exit.
-    """
     sentinel = object()
     origs = [(attr, getattr(obj, attr, sentinel)) for attr in kwargs]
     try:
@@ -2028,21 +1305,11 @@ def _setattr_cm(obj, **kwargs):
 
 
 def _warn_external(message, category=None):
-    """
-    `warnings.warn` wrapper that sets *stacklevel* to "outside Matplotlib".
-
-    The original emitter of the warning can be obtained by patching this
-    function back to `warnings.warn`, i.e. ``cbook._warn_external =
-    warnings.warn`` (or ``functools.partial(warnings.warn, stacklevel=2)``,
-    etc.).
-    """
     frame = sys._getframe()
     for stacklevel in itertools.count(1):  # lgtm[py/unused-loop-variable]
         if frame is None:
-            # when called in embedded context may hit frame is None
             break
         if not re.match(r"\A(matplotlib|mpl_toolkits)(\Z|\.)",
-                        # Work around sphinx-gallery not setting __name__.
                         frame.f_globals.get("__name__", "")):
             break
         frame = frame.f_back
@@ -2070,20 +1337,14 @@ class _OrderedSet(collections.abc.MutableSet):
         self._od.pop(key, None)
 
 
-# Agg's buffers are unmultiplied RGBA8888, which neither PyQt4 nor cairo
-# support; however, both do support premultiplied ARGB32.
 
 
 def _premultiplied_argb32_to_unmultiplied_rgba8888(buf):
-    """
-    Convert a premultiplied ARGB32 buffer to an unmultiplied RGBA8888 buffer.
-    """
-    rgba = np.take(  # .take() ensures C-contiguity of the result.
+    rgba = np.take(
         buf,
         [2, 1, 0, 3] if sys.byteorder == "little" else [1, 2, 3, 0], axis=2)
     rgb = rgba[..., :-1]
     alpha = rgba[..., -1]
-    # Un-premultiply alpha.  The formula is the same as in cairo-png.c.
     mask = alpha != 0
     for channel in np.rollaxis(rgb, -1):
         channel[mask] = (
@@ -2093,9 +1354,6 @@ def _premultiplied_argb32_to_unmultiplied_rgba8888(buf):
 
 
 def _unmultiplied_rgba8888_to_premultiplied_argb32(rgba8888):
-    """
-    Convert an unmultiplied RGBA8888 buffer to a premultiplied ARGB32 buffer.
-    """
     if sys.byteorder == "little":
         argb32 = np.take(rgba8888, [2, 1, 0, 3], axis=2)
         rgb24 = argb32[..., :-1]
@@ -2104,21 +1362,12 @@ def _unmultiplied_rgba8888_to_premultiplied_argb32(rgba8888):
         argb32 = np.take(rgba8888, [3, 0, 1, 2], axis=2)
         alpha8 = argb32[..., :1]
         rgb24 = argb32[..., 1:]
-    # Only bother premultiplying when the alpha channel is not fully opaque,
-    # as the cost is not negligible.  The unsafe cast is needed to do the
-    # multiplication in-place in an integer buffer.
     if alpha8.min() != 0xff:
         np.multiply(rgb24, alpha8 / 0xff, out=rgb24, casting="unsafe")
     return argb32
 
 
 def _check_and_log_subprocess(command, logger, **kwargs):
-    """
-    Run *command* using `subprocess.check_output`.  If it succeeds, return the
-    output (stdout and stderr); if not, raise an exception whose text includes
-    the failed command and captured output.  Both the command and the output
-    are logged at DEBUG level on *logger*.
-    """
     logger.debug(command)
     try:
         report = subprocess.check_output(
@@ -2135,10 +1384,6 @@ def _check_and_log_subprocess(command, logger, **kwargs):
 
 
 def _check_not_matrix(**kwargs):
-    """
-    If any value in *kwargs* is a `np.matrix`, raise a TypeError with the key
-    name in its message.
-    """
     for k, v in kwargs.items():
         if isinstance(v, np.matrix):
             raise TypeError(f"Argument {k!r} cannot be a np.matrix")

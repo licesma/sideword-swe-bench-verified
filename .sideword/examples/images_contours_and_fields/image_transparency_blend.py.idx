@@ -1,0 +1,19 @@
+sideword/1  examples/images_contours_and_fields/image_transparency_blend.py  18 records  ~880 tok
+<module>                                doc     18L
+<module>#assign:xmin, xmax, ymin, ymax  lead    1L
+means_high                              lead    1L
+greys                                   lead    1L
+vmax                                    lead    1L
+alphas                                  lead~1  9L
+alphas                                  lead~2  1L
+colors                                  lead    1L
+<module>#assign:colors[..., -1]~1       lead    1L
+<module>#assign:fig, ax~2               lead    2L
+<module>#assign:alphas~2                lead~1  8L
+<module>#assign:alphas~2                lead~2  2L
+<module>#assign:alphas~3/arg:alphas     trail   1L
+<module>#assign:colors~3                lead    1L
+<module>#assign:colors[..., -1]~2       lead    1L
+<module>#assign:fig, ax~3               lead    2L
+<module>#call:ax.contour~1              lead    1L
+<module>#import:matplotlib              lead    9L

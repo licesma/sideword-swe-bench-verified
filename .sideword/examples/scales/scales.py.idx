@@ -1,0 +1,12 @@
+sideword/1  examples/scales/scales.py  11 records  ~240 tok
+<module>                      doc   10L
+<module>#call:np.random.seed  lead  1L
+y                             lead  1L
+<module>#assign:fig, axs      lead  1L
+ax                            lead  1L
+<module>#assign:ax~2          lead  1L
+<module>#assign:ax~3          lead  1L
+<module>#assign:ax~4          lead  1L
+forward~1                     lead  1L
+forward~2                     lead  1L
+<module>#import:matplotlib    lead  9L

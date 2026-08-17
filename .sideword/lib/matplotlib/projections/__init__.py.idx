@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/projections/__init__.py  6 records  ~170 tok
+ProjectionRegistry                       doc  3L
+ProjectionRegistry.register              doc  3L
+ProjectionRegistry.get_projection_class  doc  3L
+ProjectionRegistry.get_projection_names  doc  3L
+get_projection_class                     doc  5L
+get_projection_names                     doc  3L

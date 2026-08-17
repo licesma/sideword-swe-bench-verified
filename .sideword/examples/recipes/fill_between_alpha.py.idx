@@ -1,0 +1,15 @@
+sideword/1  examples/recipes/fill_between_alpha.py  14 records  ~860 tok
+<module>                                         doc   15L
+<module>#with:cbook.get_sample_data('goog.npz')  lead  1L
+date                                             lead  1L
+<module>#assign:fig, (ax1, ax2)                  lead  1L
+<module>#assign:Nsteps, Nwalkers                 lead  14L
+S1                                               lead  1L
+X1                                               lead  1L
+mu1                                              lead  2L
+<module>#assign:fig, ax~1                        lead  1L
+Nsteps                                           lead  11L
+S                                                lead  1L
+lower_bound                                      lead  1L
+<module>#call:ax.fill_between~4                  lead  2L
+<module>#call:plt.show                           lead  6L

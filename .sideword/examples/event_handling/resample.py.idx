@@ -1,0 +1,13 @@
+sideword/1  examples/event_handling/resample.py  12 records  ~290 tok
+<module>                                          doc    9L
+DataDisplayDownsampler                            lead   1L
+DataDisplayDownsampler.downsample#assign:mask~1   lead   1L
+DataDisplayDownsampler.downsample#assign:mask~2   lead   2L
+DataDisplayDownsampler.downsample#assign:ratio    lead   1L
+DataDisplayDownsampler.downsample#assign:xdata~1  lead   1L
+DataDisplayDownsampler.downsample#assign:xdata~2  lead   1L
+DataDisplayDownsampler.update#assign:lims         lead   1L
+xdata                                             lead   1L
+<module>#assign:d.line,                           lead   1L
+<module>#call:ax.set_autoscale_on/arg:False       trail  1L
+<module>#call:ax.callbacks.connect                lead   1L

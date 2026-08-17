@@ -1,0 +1,589 @@
+---
+style: numpy
+---
+
+## <module> {doc}
+
+The legend module defines the Legend class, which is responsible for
+drawing legends associated with axes and/or figures.
+
+.. important::
+
+    It is unlikely that you would ever create a Legend instance
+    manually.  Most users would normally create a legend via the
+    :meth:`~matplotlib.axes.Axes.legend` function. For more details on legends
+    there is also a :doc:`legend guide </tutorials/intermediate/legend_guide>`.
+
+The Legend class can be considered as a container of legend handles and
+legend texts. Creation of corresponding legend handles from the plot elements
+in the axes or figures (e.g., lines, patches, etc.) are specified by the
+handler map, which defines the mapping between the plot elements and the
+legend handlers to be used (the default legend handlers are defined in the
+:mod:`~matplotlib.legend_handler` module).  Note that not all kinds of
+artist are supported by the legend yet by default but it is possible to
+extend the legend handler's capabilities to support arbitrary objects. See
+the :doc:`legend guide </tutorials/intermediate/legend_guide>` for more
+information.
+
+
+## DraggableLegend.__init__ {doc}
+
+        Wrapper around a `.Legend` to support mouse dragging.
+
+        Parameters
+        ----------
+        legend : `.Legend`
+            The `.Legend` instance to wrap.
+        use_blit : bool, optional
+            Use blitting for faster image composition. For details see
+            :ref:`func-animation`.
+        update : {'loc', 'bbox'}, optional
+            If "loc", update the *loc* parameter of the legend upon finalizing.
+            If "bbox", update the *bbox_to_anchor* parameter.
+        
+
+## DraggableLegend._update_loc#if:bbox.width == 0 or bbox.height == 0 {lead}
+if bbox has zero width or height, the transformation is
+ill-defined. Fall back to the defaul bbox_to_anchor.
+
+## Legend {doc}
+
+    Place a legend on the axes at location loc.
+
+    
+
+## Legend.codes#key:best {trail}
+only implemented for axes legends
+
+## Legend.__init__#param:numpoints {trail}
+the number of points in the legend line
+
+## Legend.__init__#param:markerscale {trail}
+the relative size of legend markers
+
+## Legend.__init__#param:markerscale {post}
+vs. original
+
+## Legend.__init__#param:markerfirst {trail}
+controls ordering (left-to-right) of
+
+## Legend.__init__#param:markerfirst {post}
+legend marker and label
+
+## Legend.__init__#param:scatterpoints {trail}
+number of scatter points
+
+## Legend.__init__#param:prop {trail}
+properties for the legend texts
+
+## Legend.__init__#param:fontsize {trail}
+keyword to set font size directly
+
+## Legend.__init__#param:borderpad {lead}
+spacing & pad defined as a fraction of the font-size
+
+## Legend.__init__#param:borderpad {trail}
+the whitespace inside the legend border
+
+## Legend.__init__#param:labelspacing {trail}
+the vertical space between the legend
+
+## Legend.__init__#param:labelspacing {post}
+entries
+
+## Legend.__init__#param:handlelength {trail}
+the length of the legend handles
+
+## Legend.__init__#param:handleheight {trail}
+the height of the legend handles
+
+## Legend.__init__#param:handletextpad {trail}
+the pad between the legend handle
+
+## Legend.__init__#param:handletextpad {post}
+and text
+
+## Legend.__init__#param:borderaxespad {trail}
+the pad between the axes and legend
+
+## Legend.__init__#param:borderaxespad {post}
+border
+
+## Legend.__init__#param:columnspacing {trail}
+spacing between columns
+
+## Legend.__init__#param:ncol {trail}
+number of columns
+
+## Legend.__init__#param:mode {trail}
+mode for horizontal distribution of columns.
+
+## Legend.__init__#param:mode {post}
+None, "expand"
+
+## Legend.__init__#param:fancybox {trail}
+True use a fancy box, false use a rounded
+
+## Legend.__init__#param:fancybox {post}
+box, none use rc
+
+## Legend.__init__#param:title {trail}
+set a title for the legend
+
+## Legend.__init__#param:title_fontsize {trail}
+set to ax.fontsize if None
+
+## Legend.__init__#param:framealpha {trail}
+set frame alpha
+
+## Legend.__init__#param:edgecolor {trail}
+frame patch edgecolor
+
+## Legend.__init__#param:facecolor {trail}
+frame patch facecolor
+
+## Legend.__init__#param:bbox_to_anchor {trail}
+bbox that the legend will be anchored.
+
+## Legend.__init__#param:bbox_transform {trail}
+transform for the bbox
+
+## Legend.__init__#param:frameon {trail}
+draw frame
+
+## Legend.__init__ {doc}
+
+        Parameters
+        ----------
+        parent : `~matplotlib.axes.Axes` or `.Figure`
+            The artist that contains the legend.
+
+        handles : sequence of `.Artist`
+            A list of Artists (lines, patches) to be added to the legend.
+
+        labels : sequence of strings
+            A list of labels to show next to the artists. The length of handles
+            and labels should be the same. If they are not, they are truncated
+            to the smaller of both lengths.
+
+        Other Parameters
+        ----------------
+
+        %(_legend_kw_doc)s
+
+        Notes
+        -----
+
+        Users can specify any arbitrary location for the legend using the
+        *bbox_to_anchor* keyword argument. bbox_to_anchor can be an instance
+        of BboxBase(or its derivatives) or a tuple of 2 or 4 floats.
+        See :meth:`set_bbox_to_anchor` for more detail.
+
+        The legend location can be specified by setting *loc* with a tuple of
+        2 floats, which is interpreted as the lower-left corner of the legend
+        in the normalized axes coordinate.
+        
+
+## Legend.__init__#import:matplotlib.axes {lead}
+local import only to avoid circularity
+
+## Legend._custom_handler_map {lead}
+: A dictionary with the extra handler mappings for this Legend
+: instance.
+
+## Legend.__init__#assign:_lab, _hand {lead}
+trim handles and labels if illegal label...
+
+## Legend.__init__#if:scatteryoffsets is None {lead}
+introduce y-offset for handles of the scatter plot
+
+## Legend._legend_box {lead}
+_legend_box is an OffsetBox instance that contains all
+legend items and will be initialized from _init_legend_box()
+method.
+
+## Legend.__init__#if:facecolor is None {lead}
+We use FancyBboxPatch to draw a legend frame. The location
+and size of the box will be updated during the drawing time.
+
+## Legend.__init__#if:fancybox is None {lead}
+The width and height of the legendPatch will be set (in the
+draw()) to the length that includes the padding. Thus we set
+pad=0 here.
+
+## Legend.__init__#call:self._init_legend_box {lead}
+init with null renderer
+
+## Legend.__init__#if:framealpha is None {lead}
+If shadow is activated use framealpha if not
+explicitly passed. See Issue 8943
+
+## Legend.__init__#assign:self._loc_used_default~2 {trail}
+ignore changes done by _set_loc
+
+## Legend.__init__#if:title_fontsize is None {lead}
+figure out title fontsize:
+
+## Legend._set_artist_props {doc}
+
+        Set the boilerplate props for artists added to axes.
+        
+
+## Legend._set_artist_props#if:self.isaxes/assign:a.axes {lead}
+a.set_axes(self.axes)
+
+## Legend._set_loc#assign:self._loc_used_default {lead}
+find_offset function will be provided to _legend_box and
+_legend_box will draw itself at the location of the return
+value of the find_offset.
+
+## Legend._findoffset {doc}
+Helper function to locate the legend.
+
+## Legend._findoffset#if:self._loc == 0 {trail}
+"best".
+
+## Legend._findoffset#if:self._loc == 0/elif:self._loc in Legend.codes.values() {trail}
+Fixed location.
+
+## Legend._findoffset#if:self._loc == 0/else {trail}
+Axes or figure coordinates.
+
+## Legend.draw {doc}
+Draw everything that belongs to the legend.
+
+## Legend.draw#if:self._mode in ["expand"] {lead}
+if mode == fill, set the width of the legend_box to the
+width of the parent (minus pads)
+
+## Legend.draw#assign:bbox {lead}
+update the location and size of the legend. This needs to
+be done in any case to clip the figure right.
+
+## Legend._approx_text_height {doc}
+
+        Return the approximate height of the text. This is used to place
+        the legend handle.
+        
+
+## Legend._default_handler_map {lead}
+_default_handler_map defines the default mapping between plot
+elements and the legend handlers.
+
+## Legend.get_default_handler_map#decorator:classmethod {lead}
+(get|set|update)_default_handler_maps are public interfaces to
+modify the default handler map.
+
+## Legend.get_default_handler_map {doc}
+
+        A class method that returns the default handler map.
+        
+
+## Legend.set_default_handler_map {doc}
+
+        A class method to set the default handler map.
+        
+
+## Legend.update_default_handler_map {doc}
+
+        A class method to update the default handler map.
+        
+
+## Legend.get_legend_handler_map {doc}
+
+        Return the handler map.
+        
+
+## Legend.get_legend_handler {doc}
+
+        Return a legend handler from *legend_handler_map* that
+        corresponds to *orig_handler*.
+
+        *legend_handler_map* should be a dictionary object (that is
+        returned by the get_legend_handler_map method).
+
+        It first checks if the *orig_handle* itself is a key in the
+        *legend_handler_map* and return the associated value.
+        Otherwise, it checks for each of the classes in its
+        method-resolution-order. If no matching key is found, it
+        returns ``None``.
+        
+
+## Legend.get_legend_handler#try/except:(TypeError, KeyError) {trail}
+TypeError if unhashable.
+
+## Legend._init_legend_box {doc}
+
+        Initialize the legend_box. The legend_box is an instance of
+        the OffsetBox, which is packed with legend handles and
+        texts. Once packed, their location is calculated during the
+        drawing time.
+        
+
+## Legend._init_legend_box#assign:text_list {lead}
+legend_box is a HPacker, horizontally packed with
+columns. Each column is a VPacker, vertically packed with
+legend items. Each legend item is HPacker packed with
+legend handleBox and labelBox. handleBox is an instance of
+offsetbox.DrawingArea which contains legend handle. labelBox
+is an instance of offsetbox.TextArea which contains legend
+text.
+
+## Legend._init_legend_box#assign:text_list {trail}
+the list of text instances
+
+## Legend._init_legend_box#assign:handle_list {trail}
+the list of text instances
+
+## Legend._init_legend_box#assign:descent {lead}
+The approximate height and descent of text. These values are
+only used for plotting the legend handle.
+
+## Legend._init_legend_box#assign:height {lead}
+0.35 and 0.7 are just heuristic numbers and may need to be improved.
+
+## Legend._init_legend_box#assign:height {post}
+each handle needs to be drawn inside a box of (x, y, w, h) =
+(0, -descent, width, height).  And their coordinates should
+be given in the display coordinates.
+
+## Legend._init_legend_box#assign:legend_handler_map {lead}
+The transformation of each handle will be automatically set
+to self.get_transform(). If the artist does not use its
+default transform (e.g., Collections), you need to
+manually set their transform to the self.get_transform().
+
+## Legend._init_legend_box#for:orig_handle, lab in zip(handles, labels)/if:handler is None/call:handle_list.append {lead}
+We don't have a handle for this artist, so we just defer
+to None.
+
+## Legend._init_legend_box#for:orig_handle, lab in zip(handles, labels)/if:handler is None/else/call:handle_list.append {lead}
+Create the artist for the legend which represents the
+original artist/handle.
+
+## Legend._init_legend_box#if:handles_and_labels/assign:ncol {lead}
+We calculate number of rows in each column. The first
+(num_largecol) columns will have (nrows+1) rows, and remaining
+(num_smallcol) columns will have (nrows) rows.
+
+## Legend._init_legend_box#if:handles_and_labels/assign:rows_per_col {lead}
+starting index of each column and number of rows in it.
+
+## Legend._init_legend_box#for:i0, di in cols/assign:itemBoxes {lead}
+pack handleBox and labelBox into itemBox
+
+## Legend._init_legend_box#for:i0, di in cols/if:markerfirst {lead}
+minimumdescent=False for the text of the last row of the column
+
+## Legend._init_legend_box#for:i0, di in cols/assign:alignment {lead}
+pack columnBox
+
+## Legend._auto_legend_data {doc}
+
+        Returns list of vertices and extents covered by the plot.
+
+        Returns a two long list.
+
+        First element is a list of (x, y) vertices (in
+        display-coordinates) covered by all the lines and line
+        collections, in the legend's handles.
+
+        Second element is a list of bounding boxes for all the patches in
+        the legend's handles.
+        
+
+## Legend._auto_legend_data#assert:self.isaxes {lead}
+should always hold because function is only called internally
+
+## Legend.draw_frame {doc}
+
+        Set draw frame to b.
+
+        Parameters
+        ----------
+        b : bool
+        
+
+## Legend.get_children {doc}
+Return a list of child artists.
+
+## Legend.get_frame {doc}
+
+        Return the `~.patches.Rectangle` instances used to frame the legend.
+        
+
+## Legend.get_lines {doc}
+Return a list of `~.lines.Line2D` instances in the legend.
+
+## Legend.get_patches {doc}
+Return a list of `~.patches.Patch` instances in the legend.
+
+## Legend.get_texts {doc}
+Return a list of `~.text.Text` instances in the legend.
+
+## Legend.set_title {doc}
+
+        Set the legend title. Fontproperties can be optionally set
+        with *prop* parameter.
+        
+
+## Legend.get_title {doc}
+Return the `.Text` instance for the legend title.
+
+## Legend.get_window_extent {doc}
+Return extent of the legend.
+
+## Legend.get_tightbbox {doc}
+
+        Like `.Legend.get_window_extent`, but uses the box for the legend.
+
+        Parameters
+        ----------
+        renderer : `.RendererBase` instance
+            renderer that will be used to draw the figures (i.e.
+            ``fig.canvas.get_renderer()``)
+
+        Returns
+        -------
+        `.BboxBase` : containing the bounding box in figure pixel co-ordinates.
+        
+
+## Legend.get_frame_on {doc}
+Get whether the legend box patch is drawn.
+
+## Legend.set_frame_on {doc}
+
+        Set whether the legend box patch is drawn.
+
+        Parameters
+        ----------
+        b : bool
+        
+
+## Legend.get_bbox_to_anchor {doc}
+Return the bbox that the legend will be anchored to.
+
+## Legend.set_bbox_to_anchor {doc}
+
+        Set the bbox that the legend will be anchored to.
+
+        *bbox* can be
+
+        - A `.BboxBase` instance
+        - A tuple of ``(left, bottom, width, height)`` in the given transform
+          (normalized axes coordinate if None)
+        - A tuple of ``(left, bottom)`` where the width and height will be
+          assumed to be zero.
+        
+
+## Legend._get_anchored_bbox {doc}
+
+        Place the *bbox* inside the *parentbbox* according to a given
+        location code. Return the (x,y) coordinate of the bbox.
+
+        - loc: a location code in range(1, 11).
+          This corresponds to the possible values for self._loc, excluding
+          "best".
+
+        - bbox: bbox to be placed, display coordinate units.
+        - parentbbox: a parent box which will contain the bbox. In
+            display coordinates.
+        
+
+## Legend._get_anchored_bbox#assert:loc in range(1, 11) {trail}
+called only internally
+
+## Legend._find_best_position {doc}
+
+        Determine the best location to place the legend.
+
+        *consider* is a list of ``(x, y)`` pairs to consider as a potential
+        lower-left corner of the legend. All are display coords.
+        
+
+## Legend._find_best_position#assert:self.isaxes {lead}
+should always hold because function is only called internally
+
+## Legend._find_best_position#if:self._loc_used_default and verts.shape[0] > 200000/call:cbook._warn_external {lead}
+this size results in a 3+ second render time on a good machine
+
+## Legend._find_best_position#for:idx, (l, b) in enumerate(consider)/assign:badness~2 {lead}
+XXX TODO: If markers are present, it would be good to
+take them into account when checking vertex overlaps in
+the next line.
+
+## Legend._find_best_position#for:idx, (l, b) in enumerate(consider)/call:candidates.append {lead}
+Include the index to favor lower codes in case of a tie.
+
+## Legend.set_draggable {doc}
+
+        Enable or disable mouse dragging support of the legend.
+
+        Parameters
+        ----------
+        state : bool
+            Whether mouse dragging is enabled.
+        use_blit : bool, optional
+            Use blitting for faster image composition. For details see
+            :ref:`func-animation`.
+        update : {'loc', 'bbox'}, optional
+            The legend parameter to be changed when dragged:
+
+            - 'loc': update the *loc* parameter of the legend
+            - 'bbox': update the *bbox_to_anchor* parameter of the legend
+
+        Returns
+        -------
+        If *state* is ``True`` this returns the `~.DraggableLegend` helper
+        instance. Otherwise this returns ``None``.
+        
+
+## Legend.get_draggable {doc}
+Return ``True`` if the legend is draggable, ``False`` otherwise.
+
+## _get_legend_handles {lead}
+Helper functions to parse legend arguments for both `figure.legend` and
+`axes.legend`:
+
+## _get_legend_handles {doc}
+
+    Return a generator of artists that can be used as handles in
+    a legend.
+
+    
+
+## _get_legend_handles#for:ax in axs/if:hasattr(ax, 'parasites') {lead}
+support parasite axes:
+
+## _get_legend_handles_labels {doc}
+
+    Return handles and labels for legend, internal method.
+
+    
+
+## _parse_legend_args {doc}
+
+    Get the handles and labels from the calls to either ``figure.legend``
+    or ``axes.legend``.
+
+    ``axs`` is a list of axes (to get legend artists from)
+    
+
+## _parse_legend_args#if:handles and labels {lead}
+if got both handles and labels as kwargs, make same length
+
+## _parse_legend_args#if:handles and labels/elif:labels is not None and handles is None/assign:handles {lead}
+Get as many handles as there are labels.
+
+## _parse_legend_args#if:handles and labels/elif:len(args) == 0 {lead}
+No arguments - automatically detect labels and handles.
+
+## _parse_legend_args#if:handles and labels/elif:len(args) == 1 {lead}
+One argument. User defined labels - automatic handle detection.
+
+## _parse_legend_args#if:handles and labels/elif:len(args) == 1/assign:handles {lead}
+Get as many handles as there are labels.
+
+## _parse_legend_args#if:handles and labels/elif:len(args) >= 2 {lead}
+Two arguments:
+  * user defined handles and labels

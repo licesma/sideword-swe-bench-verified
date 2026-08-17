@@ -1,0 +1,20 @@
+sideword/1  lib/mpl_toolkits/mplot3d/proj3d.py  19 records  ~450 tok
+<module>                                       doc     3L
+line2d                                         doc     3L
+line2d#assign:x0, y0                           lead    1L
+line2d#if:x0 == x1                             lead    0L
+line2d_dist                                    doc     4L
+_line2d_seg_dist                               doc     8L
+line2d_seg_dist                                doc     8L
+mod                                            doc     1L
+view_transformation#assign:n~1                 post~1  1L
+view_transformation#assign:n~1                 post~2  8L
+view_transformation#assign:n~1                 post~3  1L
+view_transformation#assign:n~2                 lead    1L
+view_transformation#assign:Mt                  lead    0L
+view_transformation#assign:Mt                  post    1L
+ortho_transformation#assign:a                  lead    1L
+_proj_transform_vec#assign:txs, tys, tzs       lead    1L
+_proj_transform_vec_clip#assign:txs, tys, tzs  lead    1L
+proj_transform                                 doc     3L
+proj_transform_clip                            doc     5L

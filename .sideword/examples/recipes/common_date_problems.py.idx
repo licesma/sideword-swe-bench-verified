@@ -1,0 +1,7 @@
+sideword/1  examples/recipes/common_date_problems.py  6 records  ~810 tok
+<module>                         doc   47L
+date                             lead  1L
+<module>#assign:fig, ax~2        lead  14L
+<module>#call:fig.autofmt_xdate  lead  1L
+<module>#assign:ax.fmt_xdata     lead  2L
+<module>#call:plt.show           lead  3L

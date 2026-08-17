@@ -1,0 +1,25 @@
+sideword/1  lib/matplotlib/type1font.py  24 records  ~990 tok
+_TokenType                                                lead   1L
+Type1Font                                                 doc    13L
+Type1Font.__init__                                        doc    4L
+Type1Font._read                                           doc    3L
+Type1Font._read#while:rawdata/if:type == 1                trail  1L
+Type1Font._read#while:rawdata/if:type == 1/elif:type == 2 trail  1L
+Type1Font._read#while:rawdata/if:type == 1/elif:type == 3 trail  1L
+Type1Font._split                                          doc    8L
+Type1Font._split#assign:idx~1                             lead   1L
+Type1Font._split#assign:idx~3                             lead   2L
+Type1Font._split#assign:binary                            lead   4L
+Type1Font._tokens                                         doc    4L
+Type1Font._tokens#while:pos < len(text)/if:match/elif:text[pos] == b'('/while:depth/if:match.group() == b'('/else trail  1L
+Type1Font._parse                                          doc    5L
+Type1Font._parse#assign:prop                              lead   1L
+Type1Font._parse#assign:convert                           lead   3L
+Type1Font._parse#for:token, value in filtered/if:token is _TokenType.name and value.startswith(b'/')/if:token is _TokenType.name/else trail  1L
+Type1Font._parse#if:'FontName' not in prop                lead   1L
+Type1Font._transformer.fontmatrix#assign:as_string        lead   2L
+Type1Font._transformer.replace.replacer#assign:token, value~1/arg:tokens trail  1L
+Type1Font._transformer.replace.replacer#assign:token, value~2/arg:tokens trail  1L
+Type1Font._transformer.replace.replacer#if:value != b'['  trail  1L
+Type1Font._transformer.replace.replacer#if:value != b'['/else trail  1L
+Type1Font.transform                                       doc    8L

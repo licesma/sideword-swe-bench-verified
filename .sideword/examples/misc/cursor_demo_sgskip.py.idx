@@ -1,0 +1,11 @@
+sideword/1  examples/misc/cursor_demo_sgskip.py  10 records  ~300 tok
+<module>                                        doc    18L
+Cursor.lx#arg:color                             trail  1L
+Cursor.ly#arg:color                             trail  1L
+Cursor.txt                                      lead   1L
+Cursor.mouse_move#call:self.lx.set_ydata        lead   1L
+SnaptoCursor                                    doc    4L
+SnaptoCursor.lx#arg:color                       trail  1L
+SnaptoCursor.ly#arg:color                       trail  1L
+SnaptoCursor.txt                                lead   1L
+SnaptoCursor.mouse_move#call:self.lx.set_ydata  lead   1L

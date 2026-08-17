@@ -1,0 +1,11 @@
+sideword/1  lib/matplotlib/cbook/deprecation.py  10 records  ~1770 tok
+MatplotlibDeprecationWarning                              doc    10L
+warn_deprecated                                           doc    49L
+deprecated                                                doc    63L
+deprecated.deprecate.finalize~1#try/except:AttributeError trail  1L
+deprecated.deprecate#if:not old_doc/assign:new_doc        lead   2L
+_rename_parameter                                         doc    17L
+_rename_parameter#return                                  lead   4L
+_delete_parameter                                         doc    19L
+_delete_parameter.wrapper#if:name in arguments and arguments[name] != _deprecated_parameter lead   2L
+_make_keyword_only                                        doc    9L

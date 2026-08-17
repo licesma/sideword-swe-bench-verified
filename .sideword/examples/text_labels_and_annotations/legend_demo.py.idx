@@ -1,0 +1,22 @@
+sideword/1  examples/text_labels_and_annotations/legend_demo.py  21 records  ~690 tok
+<module>                                                  doc   12L
+<module>#assign:l1,                                       lead  3L
+x                                                         lead  2L
+<module>#for:n in range(1, 5)                             lead  1L
+<module>#call:ax1.plot~1                                  lead  1L
+<module>#assign:fig, axes                                 lead  2L
+<module>#assign:fig, (ax1, ax2)                           lead  2L
+p1                                                        lead  1L
+<module>#assign:p3,                                       lead  1L
+l                                                         lead  3L
+x_left                                                    lead  2L
+<module>#assign:l~2                                       lead  1L
+HandlerDashedLines                                        lead  3L
+HandlerDashedLines                                        doc   3L
+HandlerDashedLines.create_artists#assign:numlines         lead  1L
+HandlerDashedLines.create_artists#assign:ydata            lead  2L
+HandlerDashedLines.create_artists#for:i in range(numlines) lead  2L
+HandlerDashedLines.create_artists#for:i in range(numlines)/try~1 lead  2L
+line                                                      lead  2L
+lc                                                        lead  1L
+<module>#call:ax.legend~2                                 lead  1L

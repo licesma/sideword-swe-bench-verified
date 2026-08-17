@@ -1,0 +1,75 @@
+sideword/1  lib/mpl_toolkits/mplot3d/art3d.py  74 records  ~2770 tok
+<module>                                                  lead  3L
+<module>                                                  doc   4L
+_norm_angle                                               doc   1L
+norm_angle                                                doc   1L
+_norm_text_angle                                          doc   1L
+norm_text_angle                                           doc   1L
+get_dir_vector                                            doc   20L
+Text3D                                                    doc   18L
+Text3D.get_tightbbox#return                               lead  2L
+text_2d_to_3d                                             doc   1L
+Line3D                                                    doc   3L
+Line3D.__init__                                           doc   3L
+Line3D.set_3d_properties#try/assign:zs                    lead  2L
+Line3D.set_data_3d                                        doc   16L
+Line3D.get_data_3d                                        doc   8L
+line_2d_to_3d                                             doc   1L
+_path_to_3d_segment                                       doc   1L
+path_to_3d_segment                                        doc   1L
+_paths_to_3d_segments                                     doc   1L
+paths_to_3d_segments                                      doc   1L
+_path_to_3d_segment_with_codes                            doc   1L
+path_to_3d_segment_with_codes                             doc   1L
+_paths_to_3d_segments_with_codes                          doc   3L
+paths_to_3d_segments_with_codes                           doc   3L
+Line3DCollection                                          doc   3L
+Line3DCollection.set_sort_zpos                            doc   1L
+Line3DCollection.set_segments                             doc   3L
+Line3DCollection.do_3d_projection                         doc   3L
+Line3DCollection.do_3d_projection#assign:minz             lead  1L
+line_collection_2d_to_3d                                  doc   1L
+Patch3D                                                   doc   3L
+Patch3D._facecolor2d                                      lead  1L
+PathPatch3D                                               doc   3L
+PathPatch3D._facecolor2d                                  lead  1L
+_get_patch_verts                                          doc   1L
+get_patch_verts                                           doc   1L
+patch_2d_to_3d                                            doc   1L
+pathpatch_2d_to_3d                                        doc   1L
+Patch3DCollection                                         doc   3L
+Patch3DCollection.__init__                                doc   15L
+Patch3DCollection.set_sort_zpos                           doc   1L
+Patch3DCollection.set_3d_properties#call:self.update_scalarmappable lead  2L
+Path3DCollection                                          doc   3L
+Path3DCollection.__init__                                 doc   15L
+Path3DCollection.set_sort_zpos                            doc   1L
+Path3DCollection.set_3d_properties#call:self.update_scalarmappable lead  2L
+patch_collection_2d_to_3d                                 doc   17L
+Poly3DCollection                                          doc   3L
+Poly3DCollection.__init__                                 doc   11L
+Poly3DCollection.set_zsort                                doc   10L
+Poly3DCollection.get_vector                               doc   1L
+Poly3DCollection.get_vector#if:len(segments3d)/else/assign:xs, ys, zs lead  1L
+Poly3DCollection.set_verts                                doc   1L
+Poly3DCollection.set_verts#call:PolyCollection.set_verts  lead  1L
+Poly3DCollection.set_verts_and_codes                      doc   1L
+Poly3DCollection.set_verts_and_codes#call:self.set_verts  lead  2L
+Poly3DCollection.set_verts_and_codes#assign:self._codes3d lead  1L
+Poly3DCollection.set_3d_properties#call:self.update_scalarmappable lead  2L
+Poly3DCollection.set_sort_zpos                            doc   1L
+Poly3DCollection.do_3d_projection                         doc   3L
+Poly3DCollection.do_3d_projection#if:self._A is not None  lead  1L
+Poly3DCollection.do_3d_projection#assign:cface            lead  1L
+Poly3DCollection.do_3d_projection#assign:z_segments_2d    lead  1L
+Poly3DCollection.do_3d_projection#if:self._sort_zpos is not None lead  1L
+Poly3DCollection.do_3d_projection#if:self._sort_zpos is not None/elif:tzs.size > 0/return lead  3L
+Poly3DCollection.set_alpha                                doc   7L
+poly_collection_2d_to_3d                                  doc   1L
+juggle_axes                                               doc   5L
+rotate_axes                                               doc   5L
+_get_colors                                               doc   1L
+get_colors                                                doc   1L
+_zalpha                                                   doc   1L
+_zalpha#if:len(zs) == 0                                   lead  4L
+zalpha                                                    doc   1L

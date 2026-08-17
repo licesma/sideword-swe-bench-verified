@@ -1,0 +1,5 @@
+sideword/1  examples/axisartist/demo_axisline_style.py  4 records  ~130 tok
+<module>                                                  doc   7L
+<module>#for:direction in ["xzero", "yzero"]/call:ax.axis[direction].set_axisline_style lead  1L
+<module>#for:direction in ["xzero", "yzero"]/call:ax.axis[direction].set_visible lead  1L
+<module>#for:direction in ["left", "right", "bottom", "top"]/call:ax.axis[direction].set_visible lead  1L

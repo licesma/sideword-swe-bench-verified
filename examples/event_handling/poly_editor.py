@@ -1,31 +1,14 @@
-"""
-===========
-Poly Editor
-===========
-
-This is an example to show how to build cross-GUI applications using
-Matplotlib event handling to interact with objects on the canvas.
-"""
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.artist import Artist
 
 
 def dist(x, y):
-    """
-    Return the distance between two points.
-    """
     d = x - y
     return np.sqrt(np.dot(d, d))
 
 
 def dist_point_to_segment(p, s0, s1):
-    """
-    Get the distance of a point to a segment.
-      *p*, *s0*, *s1* are *xy* sequences
-    This algorithm from
-    http://geomalgorithms.com/a02-_lines.html
-    """
     v = s1 - s0
     w = p - s0
     c1 = np.dot(w, v)
@@ -40,23 +23,9 @@ def dist_point_to_segment(p, s0, s1):
 
 
 class PolygonInteractor(object):
-    """
-    A polygon editor.
-
-    Key-bindings
-
-      't' toggle vertex markers on and off.  When vertex markers are on,
-          you can move them, delete them
-
-      'd' delete the vertex under point
-
-      'i' insert a vertex at point.  You must be within epsilon of the
-          line connecting two existing vertices
-
-    """
 
     showverts = True
-    epsilon = 5  # max pixel distance to count as a vertex hit
+    epsilon = 5
 
     def __init__(self, ax, poly):
         if poly.figure is None:
@@ -73,7 +42,7 @@ class PolygonInteractor(object):
         self.ax.add_line(self.line)
 
         self.cid = self.poly.add_callback(self.poly_changed)
-        self._ind = None  # the active vert
+        self._ind = None
 
         canvas.mpl_connect('draw_event', self.draw_callback)
         canvas.mpl_connect('button_press_event', self.button_press_callback)
@@ -86,20 +55,14 @@ class PolygonInteractor(object):
         self.background = self.canvas.copy_from_bbox(self.ax.bbox)
         self.ax.draw_artist(self.poly)
         self.ax.draw_artist(self.line)
-        # do not need to blit here, this will fire before the screen is
-        # updated
 
     def poly_changed(self, poly):
-        'this method is called whenever the polygon object is called'
-        # only copy the artist props to the line (except visibility)
         vis = self.line.get_visible()
         Artist.update_from(self.line, poly)
-        self.line.set_visible(vis)  # don't use the poly visibility state
+        self.line.set_visible(vis)
 
     def get_ind_under_point(self, event):
-        'get the index of the vertex under point if within epsilon tolerance'
 
-        # display coords
         xy = np.asarray(self.poly.xy)
         xyt = self.poly.get_transform().transform(xy)
         xt, yt = xyt[:, 0], xyt[:, 1]
@@ -113,7 +76,6 @@ class PolygonInteractor(object):
         return ind
 
     def button_press_callback(self, event):
-        'whenever a mouse button is pressed'
         if not self.showverts:
             return
         if event.inaxes is None:
@@ -123,7 +85,6 @@ class PolygonInteractor(object):
         self._ind = self.get_ind_under_point(event)
 
     def button_release_callback(self, event):
-        'whenever a mouse button is released'
         if not self.showverts:
             return
         if event.button != 1:
@@ -131,7 +92,6 @@ class PolygonInteractor(object):
         self._ind = None
 
     def key_press_callback(self, event):
-        'whenever a key is pressed'
         if not event.inaxes:
             return
         if event.key == 't':
@@ -147,7 +107,7 @@ class PolygonInteractor(object):
                 self.line.set_data(zip(*self.poly.xy))
         elif event.key == 'i':
             xys = self.poly.get_transform().transform(self.poly.xy)
-            p = event.x, event.y  # display coords
+            p = event.x, event.y
             for i in range(len(xys) - 1):
                 s0 = xys[i]
                 s1 = xys[i + 1]
@@ -163,7 +123,6 @@ class PolygonInteractor(object):
             self.canvas.draw_idle()
 
     def motion_notify_callback(self, event):
-        'on mouse movement'
         if not self.showverts:
             return
         if self._ind is None:

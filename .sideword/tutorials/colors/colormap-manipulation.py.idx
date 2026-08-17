@@ -1,0 +1,13 @@
+sideword/1  tutorials/colors/colormap-manipulation.py  12 records  ~1350 tok
+<module>                      doc   28L
+<module>#call:print~2         lead  3L
+<module>#call:print~3         lead  6L
+<module>#call:print~6         lead  3L
+<module>#assign:viridis~2     lead  12L
+plot_examples                 doc   3L
+viridisBig                    lead  4L
+top                           lead  2L
+N                             lead  4L
+cdict                         lead  14L
+<module>#assign:cdict['red']  lead  18L
+<module>#import:matplotlib~2  lead  9L

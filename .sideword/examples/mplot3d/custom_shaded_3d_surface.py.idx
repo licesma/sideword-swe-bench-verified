@@ -1,0 +1,6 @@
+sideword/1  examples/mplot3d/custom_shaded_3d_surface.py  5 records  ~160 tok
+<module>                                                  doc   7L
+<module>#import:mpl_toolkits.mplot3d                      lead  1L
+<module>#with:cbook.get_sample_data('jacksboro_fault_dem.npz') as file, np.load(file) lead  1L
+<module>#assign:fig, ax                                   lead  1L
+rgb                                                       lead  2L

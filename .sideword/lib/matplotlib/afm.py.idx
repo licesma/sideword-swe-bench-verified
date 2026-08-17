@@ -1,0 +1,45 @@
+sideword/1  lib/matplotlib/afm.py  44 records  ~1890 tok
+_to_int#return                                            lead   5L
+_to_float#if:isinstance(x, bytes)                         lead   3L
+_to_float#if:isinstance(x, bytes)/assign:x                lead   2L
+_sanity_check                                             doc    3L
+_sanity_check#assign:pos                                  lead   2L
+_sanity_check#if:not line.startswith(b'StartFontMetrics') lead   4L
+_parse_header                                             doc    17L
+_parse_header#assign:header_converters/key:b'Notice'      lead   3L
+_parse_header#assign:header_converters/key:b'CapHeight'   trail  1L
+_parse_header#assign:header_converters/key:b'Capheight'   trail  1L
+_parse_char_metrics                                       doc    19L
+_parse_char_metrics#for:line in fh/assign:line            lead   2L
+_parse_char_metrics#for:line in fh/assign:line/arg:line.rstrip() trail  1L
+_parse_char_metrics#for:line in fh/assign:vals            lead   1L
+_parse_char_metrics#for:line in fh/if:not required_keys.issubset(vals) lead   1L
+_parse_char_metrics#for:line in fh/if:name == 'Euro'      lead   3L
+_parse_kern_pairs                                         doc    10L
+_parse_kern_pairs#for:line in fh/if:line.startswith(b'EndKernPairs')/call:next/arg:fh trail  1L
+_parse_composites                                         doc    25L
+_parse_optional                                           doc    12L
+_parse_afm                                                doc    17L
+AFM.__init__                                              doc    1L
+AFM.string_width_height                                   doc    4L
+AFM.get_str_bbox_and_descent                              doc    1L
+AFM.get_str_bbox                                          doc    1L
+AFM.get_name_char                                         doc    1L
+AFM.get_width_char                                        doc    3L
+AFM.get_width_from_char_name                              doc    1L
+AFM.get_height_char                                       doc    1L
+AFM.get_kern_dist                                         doc    3L
+AFM.get_kern_dist_from_name                               doc    4L
+AFM.get_fontname                                          doc    1L
+AFM.get_fullname                                          doc    1L
+AFM.get_fullname#if:name is None                          trail  1L
+AFM.get_familyname                                        doc    1L
+AFM.get_familyname#assign:name~2                          lead   1L
+AFM.family_name                                           doc    1L
+AFM.get_weight                                            doc    1L
+AFM.get_angle                                             doc    1L
+AFM.get_capheight                                         doc    1L
+AFM.get_xheight                                           doc    1L
+AFM.get_underline_thickness                               doc    1L
+AFM.get_horizontal_stem_width                             doc    4L
+AFM.get_vertical_stem_width                               doc    4L

@@ -1,0 +1,283 @@
+sideword/1  lib/matplotlib/axes/_base.py  282 records  ~19660 tok
+_process_plot_format                                      doc    16L
+_process_plot_format#try                                  lead   1L
+_process_plot_format#try/try                              lead   1L
+_process_plot_format#try/try/except:ValueError/return/item:linestyle trail  1L
+_process_plot_format#try/try/else/if:fmt != fmtint/return lead   1L
+_process_plot_format#try/try/else/if:fmt != fmtint/return/item:linestyle trail  1L
+_process_plot_format#try/try/else/if:fmt != fmtint/else/assign:color lead   1L
+_process_plot_format#try/except:ValueError/pass           trail  1L
+_process_plot_format#while:i < len(fmt)/if:fmt[i:i+2] in mlines.lineStyles trail  1L
+_process_plot_var_args                                    doc    11L
+_process_plot_var_args.__getstate__#return                lead   1L
+_process_plot_var_args.set_prop_cycle#if:not (args or kwargs) or (len(args) == 1 and args[0] is None) lead   1L
+_process_plot_var_args._prop_keys                         lead   1L
+_process_plot_var_args.__call__#if:self.axes.xaxis is not None and self.axes.yaxis is not None lead   1L
+_process_plot_var_args.__call__#assign:data               lead   1L
+_process_plot_var_args.__call__#if:data is not None/if:len(args) == 1/elif:len(args) == 2 trail  1L
+_process_plot_var_args.__call__#if:data is not None/if:len(args) == 1/elif:len(args) == 2/try lead   8L
+_process_plot_var_args.__call__#if:data is not None/if:len(args) == 1/elif:len(args) == 2/try/except:ValueError trail  1L
+_process_plot_var_args.__call__#if:data is not None/if:len(args) == 1/elif:len(args) == 2/try/else/if:replaced[1] is not args[1] trail  1L
+_process_plot_var_args.__call__#if:data is not None/if:len(args) == 1/elif:len(args) == 2/try/else/if:replaced[1] is not args[1]/else trail  1L
+_process_plot_var_args.__call__#while:args                lead   2L
+_process_plot_var_args.get_next_color                     doc    1L
+_process_plot_var_args._xy_from_xy#if:self.axes.xaxis is not None and self.axes.yaxis is not None/if:self.command != 'plot'/if:bx lead   12L
+_process_plot_var_args._xy_from_xy#assign:x               lead   2L
+_process_plot_var_args._getdefaults                       doc    6L
+_process_plot_var_args._getdefaults#if:any(kw.get(k, None) is None for k in prop_keys)/assign:default_dict lead   2L
+_process_plot_var_args._setdefaults                       doc    4L
+_process_plot_var_args._makeline#assign:kw                trail  1L
+_process_plot_var_args._makefill#assign:kw                trail  1L
+_process_plot_var_args._makefill#assign:ignores           lead   8L
+_process_plot_var_args._makefill#for:k, v in kwargs.items() lead   1L
+_process_plot_var_args._makefill#assign:default_dict      lead   4L
+_process_plot_var_args._makefill#assign:facecolor         lead   6L
+_process_plot_var_args._makefill#call:default_dict.pop    lead   1L
+_process_plot_var_args._makefill#call:self._setdefaults~2 lead   2L
+_process_plot_var_args._plot_args#if:any(v is None for v in tup) lead   3L
+_AxesBase.__init__#param:facecolor                        trail  1L
+_AxesBase.__init__#param:sharex                           trail  1L
+_AxesBase.__init__#param:sharey                           trail  1L
+_AxesBase.__init__                                        doc    28L
+_AxesBase.__init__#call:self._init_axis                   lead   1L
+_AxesBase._connected                                      trail  1L
+_AxesBase.fmt_xdata                                       lead   1L
+_AxesBase.__getstate__#assign:state                       lead   2L
+_AxesBase.__getstate__#for:grouper_name in [ '_shared_x_axes', '_shared_y_axes', '_twinned_axes'] lead   1L
+_AxesBase.__setstate__#for:grouper_name in [ '_shared_x_axes', '_shared_y_axes', '_twinned_axes'] lead   1L
+_AxesBase.get_window_extent                               doc    15L
+_AxesBase._init_axis                                      doc    1L
+_AxesBase.set_figure                                      doc    7L
+_AxesBase.dataLim                                         lead   1L
+_AxesBase._set_lim_and_transforms                         doc    12L
+_AxesBase._set_lim_and_transforms#assign:self.transScale  lead   3L
+_AxesBase.transLimits                                     lead   2L
+_AxesBase.transData                                       lead   3L
+_AxesBase.get_xaxis_transform                             doc    12L
+_AxesBase.get_xaxis_transform#if:which == 'grid'/elif:which == 'tick1'/return lead   1L
+_AxesBase.get_xaxis_transform#if:which == 'grid'/elif:which == 'tick2'/return lead   1L
+_AxesBase.get_xaxis_text1_transform                       doc    19L
+_AxesBase.get_xaxis_text2_transform                       doc    19L
+_AxesBase.get_yaxis_transform                             doc    12L
+_AxesBase.get_yaxis_transform#if:which == 'grid'/elif:which == 'tick1'/return lead   1L
+_AxesBase.get_yaxis_transform#if:which == 'grid'/elif:which == 'tick2'/return lead   1L
+_AxesBase.get_yaxis_text1_transform                       doc    19L
+_AxesBase.get_yaxis_text2_transform                       doc    19L
+_AxesBase._update_transScale#for:line in getattr(self, "lines", []) trail  1L
+_AxesBase.get_position                                    doc    15L
+_AxesBase.set_position                                    doc    18L
+_AxesBase.set_position#assign:self._layoutbox             lead   2L
+_AxesBase._set_position                                   doc    6L
+_AxesBase.reset_position                                  doc    6L
+_AxesBase.set_axes_locator                                doc    7L
+_AxesBase.get_axes_locator                                doc    3L
+_AxesBase._set_artist_props                               doc    1L
+_AxesBase._gen_axes_patch                                 doc    14L
+_AxesBase._gen_axes_spines                                doc    14L
+_AxesBase.cla                                             doc    1L
+_AxesBase.cla#param:self                                  post   1L
+_AxesBase.cla#if:hasattr(self, 'patch')                   lead   1L
+_AxesBase.cla#if:self._sharex is not None/assign:self.xaxis.major lead   2L
+_AxesBase.cla#if:rcParams['xtick.minor.visible']          lead   1L
+_AxesBase.cla#call:self._update_transScale                trail  1L
+_AxesBase._current_image                                  trail  1L
+_AxesBase.collections                                     trail  1L
+_AxesBase.cla#call:self.grid~1/arg:False                  trail  1L
+_AxesBase.cla#call:self._set_title_offset_trans           lead   2L
+_AxesBase._autotitlepos                                   lead   1L
+_AxesBase.patch                                           lead   3L
+_AxesBase.clear                                           doc    1L
+_AxesBase.get_facecolor                                   doc    1L
+_AxesBase.set_facecolor                                   doc    7L
+_AxesBase._set_title_offset_trans                         doc    4L
+_AxesBase.set_prop_cycle#if:len(args) == 1 and args[0] is None lead   1L
+_AxesBase.set_aspect                                      doc    52L
+_AxesBase.set_aspect#if:not (cbook._str_equal(aspect, 'equal') or cbook._str_equal(aspect, 'auto'))/assign:aspect/arg:aspect trail  1L
+_AxesBase.set_aspect#call:self.set_adjustable/arg:adjustable trail  1L
+_AxesBase.set_adjustable                                  doc    30L
+_AxesBase.get_anchor                                      doc    10L
+_AxesBase.set_anchor                                      doc    42L
+_AxesBase.get_data_ratio                                  doc    7L
+_AxesBase.get_data_ratio_log                              doc    7L
+_AxesBase.apply_aspect                                    doc    23L
+_AxesBase.apply_aspect#if:self.name != 'polar'/if:xscale == "linear" and yscale == "linear"/else trail  1L
+_AxesBase.apply_aspect#call:self._set_position            lead   2L
+_AxesBase.apply_aspect#if:abs(y_expander) < 0.005         lead   1L
+_AxesBase.apply_aspect#assign:xm                          lead   2L
+_AxesBase.apply_aspect#if:shared_x and shared_y           lead   1L
+_AxesBase.apply_aspect#if:shared_y                        lead   1L
+_AxesBase.apply_aspect#if:shared_y/else/assign:adjust_y   trail  1L
+_AxesBase.axis                                            doc    54L
+_AxesBase.axis#if:len(args) == 1 and isinstance(args[0], str)/if:s == 'on'/elif:s in ('equal', 'tight', 'scaled', 'normal', 'auto', 'image', 'square')/if:s == 'equal' lead   1L
+_AxesBase.axis#if:len(args) == 1 and isinstance(args[0], str)/if:s == 'on'/elif:s in ('equal', 'tight', 'scaled', 'normal', 'auto', 'image', 'square')/if:s == 'equal'/elif:s == 'scaled'/call:self.set_autoscale_on/arg:False trail  1L
+_AxesBase.axis#try/except:IndexError/assign:auto~1        trail  1L
+_AxesBase.axis#try/except:IndexError/if:xmin is None and xmax is None/assign:auto trail  1L
+_AxesBase.axis#try/except:IndexError/assign:auto~2        trail  1L
+_AxesBase.axis#try/except:IndexError/if:ymin is None and ymax is None/assign:auto trail  1L
+_AxesBase.get_legend                                      doc    1L
+_AxesBase.get_images                                      doc    1L
+_AxesBase.get_lines                                       doc    1L
+_AxesBase.get_xaxis                                       doc    1L
+_AxesBase.get_xgridlines                                  doc    1L
+_AxesBase.get_xticklines                                  doc    1L
+_AxesBase.get_yaxis                                       doc    1L
+_AxesBase.get_ygridlines                                  doc    1L
+_AxesBase.get_yticklines                                  doc    1L
+_AxesBase._sci                                            lead   1L
+_AxesBase._sci                                            doc    6L
+_AxesBase._gci                                            doc    4L
+_AxesBase.has_data                                        doc    7L
+_AxesBase.add_artist                                      doc    12L
+_AxesBase.add_child_axes                                  doc    5L
+_AxesBase.add_child_axes#assign:ax._axes                  lead   3L
+_AxesBase.add_collection                                  doc    3L
+_AxesBase.add_image                                       doc    3L
+_AxesBase.add_line                                        doc    3L
+_AxesBase._add_text                                       doc    3L
+_AxesBase._update_line_limits                             doc    3L
+_AxesBase._update_line_limits#if:line_trans == self.transData/elif:any(line_trans.contains_branch_seperately(self.transData))/assign:trans_to_data lead   2L
+_AxesBase._update_line_limits#if:line_trans == self.transData/elif:any(line_trans.contains_branch_seperately(self.transData))/if:self.transData.is_affine lead   3L
+_AxesBase._update_line_limits#if:line_trans == self.transData/else/assign:data_path lead   5L
+_AxesBase.add_patch                                       doc    3L
+_AxesBase._update_patch_limits                            doc    1L
+_AxesBase._update_patch_limits#param:self                 post   4L
+_AxesBase._update_patch_limits#if:isinstance(patch, mpatches.Rectangle) and ((not patch.get_width()) and (not patch.get_height())) lead   3L
+_AxesBase.add_table                                       doc    3L
+_AxesBase.add_container                                   doc    3L
+_AxesBase._on_units_changed                               doc    5L
+_AxesBase.relim                                           doc    10L
+_AxesBase.relim#call:self.dataLim.ignore                  lead   2L
+_AxesBase.update_datalim                                  doc    17L
+_AxesBase.update_datalim_bounds                           doc    8L
+_AxesBase._process_unit_info                              doc    1L
+_AxesBase._process_unit_info._process_single_axis#if:axis is None lead   1L
+_AxesBase._process_unit_info._process_single_axis#if:data is not None/if:not axis.have_units() lead   1L
+_AxesBase._process_unit_info._process_single_axis#if:kwargs is not None lead   1L
+_AxesBase._process_unit_info._process_single_axis#if:kwargs is not None/if:units != axis.units/if:data is not None lead   2L
+_AxesBase.in_axes                                         doc    4L
+_AxesBase.get_autoscale_on                                doc    3L
+_AxesBase.get_autoscalex_on                               doc    3L
+_AxesBase.get_autoscaley_on                               doc    3L
+_AxesBase.set_autoscale_on                                doc    7L
+_AxesBase.set_autoscalex_on                               doc    7L
+_AxesBase.set_autoscaley_on                               doc    7L
+_AxesBase.use_sticky_edges~1                              doc    13L
+_AxesBase.use_sticky_edges~2#assign:self._use_sticky_edges/arg:b post   1L
+_AxesBase.set_xmargin                                     doc    16L
+_AxesBase.set_ymargin                                     doc    16L
+_AxesBase.margins                                         doc    50L
+_AxesBase.set_rasterization_zorder                        doc    7L
+_AxesBase.get_rasterization_zorder                        doc    1L
+_AxesBase.autoscale                                       doc    26L
+_AxesBase.autoscale_view                                  doc    20L
+_AxesBase.autoscale_view#if:self.use_sticky_edges and ( (self._xmargin and scalex and self._autoscaleXon) or (self._ymargin and scaley and self._autoscaleYon))/else trail  1L
+_AxesBase.autoscale_view.handle_single_axis#if:not (scale and autoscaleon)/return trail  1L
+_AxesBase.autoscale_view.handle_single_axis#assign:finite_dl lead   1L
+_AxesBase.autoscale_view.handle_single_axis#if:len(finite_dl)/assign:x_finite lead   2L
+_AxesBase.autoscale_view.handle_single_axis#assign:vl     lead   1L
+_AxesBase.autoscale_view.handle_single_axis#assign:minpos lead   2L
+_AxesBase.autoscale_view.handle_single_axis#assign:do_lower_margin lead   2L
+_AxesBase.autoscale_view.handle_single_axis#if:np.isfinite(x1t) and np.isfinite(x0t)/else/assign:delta lead   1L
+_AxesBase.autoscale_view.handle_single_axis#call:set_bound/arg:x0 post   1L
+_AxesBase._update_title_position                          doc    4L
+_AxesBase._update_title_position#for:title in titles~1/call:title.set_position lead   1L
+_AxesBase._update_title_position#for:title in titles~1/assign:axs lead   1L
+_AxesBase._update_title_position#for:title in titles~1/for:ax in self.child_axes lead   1L
+_AxesBase._update_title_position#for:title in titles~1/for:ax in axs/try/except:AttributeError/assign:y lead   1L
+_AxesBase._update_title_position#for:title in titles~1/if:title.get_window_extent(renderer).ymin < top/if:title.get_window_extent(renderer).ymin < top lead   2L
+_AxesBase._update_title_position#for:title in titles~2/assign:x, y0 lead   1L
+_AxesBase.draw#decorator:martist.allow_rasterization      lead   1L
+_AxesBase.draw                                            doc    1L
+_AxesBase.draw#assign:self._stale                         lead   1L
+_AxesBase.draw#assign:locator                             lead   1L
+_AxesBase.draw#if:not (self.axison and self._frameon)     lead   4L
+_AxesBase.draw#assign:rasterization_zorder                lead   2L
+_AxesBase.draw#if:self.axison and self._frameon           lead   2L
+_AxesBase.draw_artist                                     doc    5L
+_AxesBase.redraw_in_frame                                 doc    5L
+_AxesBase.get_frame_on                                    lead   1L
+_AxesBase.get_frame_on                                    doc    1L
+_AxesBase.set_frame_on                                    doc    7L
+_AxesBase.get_axisbelow                                   doc    11L
+_AxesBase.set_axisbelow                                   doc    22L
+_AxesBase.grid                                            doc    35L
+_AxesBase.ticklabel_format                                doc    40L
+_AxesBase.ticklabel_format#if:scilimits is not None/try/expr:m + n + 1 trail  1L
+_AxesBase.locator_params                                  doc    32L
+_AxesBase.tick_params                                     doc    83L
+_AxesBase.set_axis_off                                    doc    5L
+_AxesBase.set_axis_on                                     doc    5L
+_AxesBase.invert_xaxis                                    lead   1L
+_AxesBase.invert_xaxis                                    doc    9L
+_AxesBase.xaxis_inverted                                  doc    11L
+_AxesBase.get_xbound                                      doc    9L
+_AxesBase.set_xbound                                      doc    18L
+_AxesBase.get_xlim                                        doc    20L
+_AxesBase._validate_converted_limits                      doc    10L
+_AxesBase.set_xlim#if:emit/for:other in self._shared_x_axes.get_siblings(self) lead   1L
+_AxesBase.get_xscale                                      doc    7L
+_AxesBase.set_xscale                                      doc    25L
+_AxesBase.get_xticks                                      doc    1L
+_AxesBase.set_xticks                                      doc    12L
+_AxesBase.get_xmajorticklabels                            doc    8L
+_AxesBase.get_xminorticklabels                            doc    8L
+_AxesBase.get_xticklabels                                 doc    19L
+_AxesBase.set_xticklabels                                 doc    28L
+_AxesBase.invert_yaxis                                    doc    9L
+_AxesBase.yaxis_inverted                                  doc    11L
+_AxesBase.get_ybound                                      doc    9L
+_AxesBase.set_ybound                                      doc    18L
+_AxesBase.get_ylim                                        doc    20L
+_AxesBase.set_ylim#if:emit/for:other in self._shared_y_axes.get_siblings(self) lead   1L
+_AxesBase.get_yscale                                      doc    7L
+_AxesBase.set_yscale                                      doc    25L
+_AxesBase.get_yticks                                      doc    1L
+_AxesBase.set_yticks                                      doc    12L
+_AxesBase.get_ymajorticklabels                            doc    8L
+_AxesBase.get_yminorticklabels                            doc    8L
+_AxesBase.get_yticklabels                                 doc    19L
+_AxesBase.set_yticklabels                                 doc    28L
+_AxesBase.xaxis_date                                      doc    8L
+_AxesBase.xaxis_date#call:self.xaxis.axis_date            lead   2L
+_AxesBase.yaxis_date                                      doc    8L
+_AxesBase.format_xdata                                    doc    6L
+_AxesBase.format_ydata                                    doc    6L
+_AxesBase.format_coord                                    doc    1L
+_AxesBase.minorticks_on                                   doc    6L
+_AxesBase.minorticks_off                                  doc    1L
+_AxesBase.can_zoom                                        lead   1L
+_AxesBase.can_zoom                                        doc    3L
+_AxesBase.can_pan                                         doc    3L
+_AxesBase.get_navigate                                    doc    3L
+_AxesBase.set_navigate                                    doc    7L
+_AxesBase.get_navigate_mode                               doc    3L
+_AxesBase.set_navigate_mode                               doc    7L
+_AxesBase._get_view                                       doc    13L
+_AxesBase._set_view                                       doc    11L
+_AxesBase._set_view_from_bbox                             doc    35L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/assign:xp, yp, scl lead   1L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/if:scl == 0 lead   1L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/if:scl > 1 lead   1L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/assign:tranD2C lead   1L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/assign:xwidth lead   1L
+_AxesBase._set_view_from_bbox#if:len(bbox) == 3/elif:len(bbox) != 4/call:cbook._warn_external lead   1L
+_AxesBase._set_view_from_bbox#assign:lastx, lasty, x, y   lead   1L
+_AxesBase._set_view_from_bbox#assign:inverse              lead   1L
+_AxesBase.start_pan                                       doc    15L
+_AxesBase.end_pan                                         doc    9L
+_AxesBase.drag_pan                                        doc    18L
+_AxesBase.drag_pan#assign:points[~valid]                  lead   1L
+_AxesBase.get_children#return                             lead   1L
+_AxesBase.contains#if:self._contains is not None          lead   1L
+_AxesBase.contains_point                                  doc    4L
+_AxesBase.get_default_bbox_extra_artists                  doc    7L
+_AxesBase.get_default_bbox_extra_artists#if:not (self.axison and self._frameon)/for:spine in self.spines.values() lead   1L
+_AxesBase.get_tightbbox                                   doc    37L
+_AxesBase.get_tightbbox#for:a in bbox_artists/assign:clip_extent lead   3L
+_AxesBase.get_tightbbox#for:a in bbox_artists/if:clip_extent is not None/if:np.all(clip_extent.extents == axbbox.extents)/continue lead   2L
+_AxesBase._make_twin_axes                                 doc    3L
+_AxesBase._make_twin_axes#if:'sharex' in kwargs and 'sharey' in kwargs lead   2L
+_AxesBase.twinx                                           doc    19L
+_AxesBase.twiny                                           doc    19L
+_AxesBase.get_shared_x_axes                               doc    1L
+_AxesBase.get_shared_y_axes                               doc    1L

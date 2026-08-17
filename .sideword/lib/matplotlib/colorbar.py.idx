@@ -1,0 +1,117 @@
+sideword/1  lib/matplotlib/colorbar.py  116 records  ~5800 tok
+<module>                                                  doc    20L
+_set_ticks_on_axis_warn#call:cbook._warn_external         lead   2L
+_ColorbarAutoLocator                                      doc    8L
+_ColorbarAutoLocator.__init__                             doc    5L
+_ColorbarAutoLocator.tick_values#if:vmin > vmax           lead   1L
+_ColorbarAutoMinorLocator                                 doc    8L
+_ColorbarAutoMinorLocator.__init__                        doc    4L
+_ColorbarLogLocator                                       doc    9L
+_ColorbarLogLocator.__init__                              doc    8L
+_ColorbarMappableDummy                                    doc    4L
+_ColorbarMappableDummy.set_norm                           doc    4L
+_ColorbarMappableDummy.set_cmap                           doc    4L
+_ColorbarMappableDummy.set_clim                           doc    4L
+_ColorbarMappableDummy.get_cmap                           doc    3L
+_ColorbarMappableDummy.get_clim                           doc    3L
+ColorbarBase                                              doc    34L
+ColorbarBase.n_rasterize                                  trail  1L
+ColorbarBase.__init__#param:spacing                       trail  1L
+ColorbarBase.ax                                           lead   1L
+ColorbarBase.__init__#if:np.iterable(ticks)/else/assign:self.locator trail  1L
+ColorbarBase.__init__#if:isinstance(format, str)/else/assign:self.formatter trail  1L
+ColorbarBase._extend_lower                                doc    1L
+ColorbarBase._extend_upper                                doc    1L
+ColorbarBase._patch_ax#assign:self.ax.set_xticks          lead   2L
+ColorbarBase.draw_all                                     doc    4L
+ColorbarBase.draw_all#call:self._process_values           lead   2L
+ColorbarBase.draw_all#call:self._find_range               lead   3L
+ColorbarBase.draw_all#assign:X, Y                         lead   2L
+ColorbarBase._get_ticker_locator_formatter                doc    6L
+ColorbarBase._get_ticker_locator_formatter#if:locator is None/if:self.boundaries is None/if:isinstance(self.norm, colors.NoNorm)/elif:isinstance(self.norm, colors.SymLogNorm)/assign:locator lead   2L
+ColorbarBase._use_auto_colorbar_locator                   doc    4L
+ColorbarBase._reset_locator_formatter_scale               doc    5L
+ColorbarBase._reset_locator_formatter_scale#if:isinstance(self.norm, colors.LogNorm) and self._use_auto_colorbar_locator()/call:self.ax.set_xscale lead   2L
+ColorbarBase.update_ticks                                 doc    4L
+ColorbarBase.update_ticks#assign:locator, formatter       lead   2L
+ColorbarBase.set_ticks                                    doc    13L
+ColorbarBase.get_ticks                                    doc    1L
+ColorbarBase.get_ticks#if:self._manual_tick_data_values is None/else/return lead   2L
+ColorbarBase.set_ticklabels                               doc    6L
+ColorbarBase.minorticks_on                                doc    4L
+ColorbarBase.minorticks_off                               doc    3L
+ColorbarBase._config_axes                                 doc    3L
+ColorbarBase.set_label                                    doc    1L
+ColorbarBase._outline                                     doc    4L
+ColorbarBase._edges                                       doc    3L
+ColorbarBase._edges#if:self.orientation == 'vertical'     lead   2L
+ColorbarBase._add_solids                                  doc    4L
+ColorbarBase._add_solids#assign:col/arg:*args             post   1L
+ColorbarBase.add_lines                                    doc    9L
+ColorbarBase._ticker                                      doc    4L
+ColorbarBase._process_values                              doc    5L
+ColorbarBase._process_values#if:isinstance(self.norm, colors.NoNorm) lead   2L
+ColorbarBase._process_values#if:isinstance(self.norm, colors.NoNorm)/else/if:isinstance(self.norm, (colors.PowerNorm, colors.LogNorm))/if:self._extend_lower() lead   2L
+ColorbarBase._find_range                                  doc    4L
+ColorbarBase._central_N                                   doc    1L
+ColorbarBase._extended_N                                  doc    4L
+ColorbarBase._get_extension_lengths                       doc    5L
+ColorbarBase._get_extension_lengths#assign:extendlength   lead   1L
+ColorbarBase._get_extension_lengths#if:isinstance(frac, str)/if:frac.lower() == 'auto'/assign:extendlength[:] lead   1L
+ColorbarBase._get_extension_lengths#if:isinstance(frac, str)/if:frac.lower() == 'auto'/else/raise:ValueError lead   1L
+ColorbarBase._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/assign:extendlength[:] lead   1L
+ColorbarBase._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/if:np.isnan(extendlength).any() lead   2L
+ColorbarBase._get_extension_lengths#if:isinstance(frac, str)/elif:frac is not None/try/except:(TypeError, ValueError)/raise:ValueError lead   1L
+ColorbarBase._uniform_y                                   doc    4L
+ColorbarBase._proportional_y                              doc    4L
+ColorbarBase._proportional_y#if:self.extend == 'min'/assign:clen lead   1L
+ColorbarBase._proportional_y#if:self.extend == 'min'/elif:self.extend == 'max'/assign:clen lead   1L
+ColorbarBase._proportional_y#if:self.extend == 'min'/elif:self.extend == 'both'/assign:clen lead   1L
+ColorbarBase._mesh                                        doc    6L
+ColorbarBase._mesh#param:self                             post   4L
+ColorbarBase._locate                                      doc    4L
+ColorbarBase._locate#if:isinstance(self.norm, (colors.NoNorm, colors.BoundaryNorm))/else/assign:b lead   2L
+ColorbarBase._locate#if:b[0] == b[1]                      lead   3L
+ColorbarBase.remove                                       doc    3L
+Colorbar                                                  doc    11L
+Colorbar.__init__#if:mappable.get_array() is not None     lead   2L
+Colorbar.on_mappable_changed                              doc    7L
+Colorbar.add_lines                                        doc    7L
+Colorbar.add_lines#call:ColorbarBase.add_lines            lead   7L
+Colorbar.update_normal                                    doc    13L
+Colorbar.update_bruteforce                                doc    8L
+Colorbar.update_bruteforce#call:self.ax.cla               lead   4L
+Colorbar.outline                                          lead   1L
+Colorbar.update_bruteforce#if:isinstance(self.mappable, contour.ContourSet)/if:not CS.filled post   3L
+Colorbar.update_bruteforce#if:isinstance(self.mappable, contour.ContourSet) post   4L
+Colorbar.remove                                           doc    4L
+Colorbar.remove#try~2/except:AttributeError/assign:pos    lead   1L
+Colorbar.remove#try~2/else/call:ax.set_subplotspec        lead   1L
+make_axes                                                 doc    20L
+make_axes#if:location is None and orientation is None     lead   1L
+make_axes#if:location is None                             lead   2L
+make_axes#assign:default_location_settings/key:bottom/key:pad trail  1L
+make_axes#assign:kw['orientation']                        lead   2L
+make_axes#assign:parents                                  lead   3L
+make_axes#try                                             lead   1L
+make_axes#assign:pad0                                     lead   1L
+make_axes#assign:parents_bbox                             lead   1L
+make_axes#if:location in ('left', 'right')/else/assign:aspect lead   1L
+make_axes#assign:shrinking_trans                          lead   2L
+make_axes#for:ax in parents                               lead   1L
+make_axes#if:not using_constrained_layout                 lead   2L
+make_axes#if:not using_constrained_layout/assign:lb       lead   1L
+make_axes#if:not using_constrained_layout/call:cax.set_aspect lead   1L
+make_axes#if:not using_constrained_layout/else/if:not parents_iterable/assign:ax lead   1L
+make_axes#if:not using_constrained_layout/else/if:not parents_iterable/else trail  1L
+make_axes#if:not using_constrained_layout/else/if:not parents_iterable/assign:lb, lbpos post   3L
+make_axes_gridspec                                        doc    32L
+make_axes_gridspec#assign:pad_s                           lead   1L
+make_axes_gridspec#assign:gs                              lead   3L
+ColorbarPatch                                             doc    9L
+ColorbarPatch.solids_patches                              lead   3L
+ColorbarPatch._add_solids                                 doc    4L
+ColorbarPatch._add_solids#assign:hatches                  lead   1L
+ColorbarPatch._add_solids#for:i in range(len(X) - 1)/if:self.orientation == 'horizontal'/assign:xy lead   1L
+colorbar_factory                                          doc    7L
+colorbar_factory#if:isinstance(mappable, contour.ContourSet) and any(hatch is not None for hatch in mappable.hatches) lead   2L

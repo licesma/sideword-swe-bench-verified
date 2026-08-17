@@ -1,0 +1,17 @@
+sideword/1  lib/matplotlib/markers.py  16 records  ~2400 tok
+<module>                                                  doc   146L
+<module>#assign:(TICKLEFT, TICKRIGHT, TICKUP, TICKDOWN, CARETLEFT, CARETRIGHT, CARETUP, CARETDOWN, CARETLEFTBASE, CARETRIGHTBASE, CARETUPBASE, CARETDOWNBASE) lead  1L
+MarkerStyle.filled_markers                                lead  2L
+MarkerStyle._point_size_reduction                         lead  1L
+MarkerStyle.__init__                                      doc   17L
+MarkerStyle.set_fillstyle                                 doc   7L
+MarkerStyle._set_mathtext_path                            doc   5L
+MarkerStyle._set_mathtext_path#assign:text                lead  2L
+MarkerStyle._set_circle#if:not self._half_fill()/else/if:fs == 'bottom' lead  1L
+MarkerStyle._set_pixel#assign:self._transform             lead  9L
+MarkerStyle._triangle_path_u                              lead  1L
+MarkerStyle._set_square#if:not self._half_fill()/else/if:fs == 'bottom' lead  3L
+MarkerStyle._set_hexagon1#if:not self._half_fill()/else/assign:x lead  1L
+MarkerStyle._set_hexagon2#if:not self._half_fill()/else/assign:x, y lead  1L
+MarkerStyle._set_plus_filled#if:not self._half_fill()/else/if:fs == 'top' lead  1L
+MarkerStyle._set_x_filled#if:not self._half_fill()/else/if:fs == 'top' lead  1L

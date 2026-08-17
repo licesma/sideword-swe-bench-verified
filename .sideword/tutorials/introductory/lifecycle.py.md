@@ -1,0 +1,197 @@
+---
+style: plain
+---
+
+## <module> {doc}
+
+=======================
+The Lifecycle of a Plot
+=======================
+
+This tutorial aims to show the beginning, middle, and end of a single
+visualization using Matplotlib. We'll begin with some raw data and
+end by saving a figure of a customized visualization. Along the way we'll try
+to highlight some neat features and best-practices using Matplotlib.
+
+.. currentmodule:: matplotlib
+
+.. note::
+
+    This tutorial is based off of
+    `this excellent blog post <http://pbpython.com/effective-matplotlib.html>`_
+    by Chris Moffitt. It was transformed into this tutorial by Chris Holdgraf.
+
+A note on the Object-Oriented API vs Pyplot
+===========================================
+
+Matplotlib has two interfaces. The first is an object-oriented (OO)
+interface. In this case, we utilize an instance of :class:`axes.Axes`
+in order to render visualizations on an instance of :class:`figure.Figure`.
+
+The second is based on MATLAB and uses a state-based interface. This is
+encapsulated in the :mod:`pyplot` module. See the :doc:`pyplot tutorials
+</tutorials/introductory/pyplot>` for a more in-depth look at the pyplot
+interface.
+
+Most of the terms are straightforward but the main thing to remember
+is that:
+
+* The Figure is the final image that may contain 1 or more Axes.
+* The Axes represent an individual plot (don't confuse this with the word
+  "axis", which refers to the x/y axis of a plot).
+
+We call methods that do the plotting directly from the Axes, which gives
+us much more flexibility and power in customizing our plot.
+
+.. note::
+
+   In general, try to use the object-oriented interface over the pyplot
+   interface.
+
+Our data
+========
+
+We'll use the data from the post from which this tutorial was derived.
+It contains sales information for a number of companies.
+
+
+## <module>#assign:fig, ax~1 {lead}
+\##############################################################################
+Getting started
+===============
+
+This data is naturally visualized as a barplot, with one bar per
+group. To do this with the object-oriented approach, we'll first generate
+an instance of :class:`figure.Figure` and
+:class:`axes.Axes`. The Figure is like a canvas, and the Axes
+is a part of that canvas on which we will make a particular visualization.
+
+.. note::
+
+   Figures can have multiple axes on them. For information on how to do this,
+   see the :doc:`Tight Layout tutorial
+   </tutorials/intermediate/tight_layout_guide>`.
+
+## <module>#assign:fig, ax~2 {lead}
+\##############################################################################
+Now that we have an Axes instance, we can plot on top of it.
+
+## <module>#call:print~1 {lead}
+\##############################################################################
+Controlling the style
+=====================
+
+There are many styles available in Matplotlib in order to let you tailor
+your visualization to your needs. To see a list of styles, we can use
+:mod:`pyplot.style`.
+
+## <module>#call:plt.style.use {lead}
+\##############################################################################
+You can activate a style with the following:
+
+## <module>#assign:fig, ax~3 {lead}
+\##############################################################################
+Now let's remake the above plot to see how it looks:
+
+## <module>#assign:fig, ax~4 {lead}
+\##############################################################################
+The style controls many things, such as color, linewidths, backgrounds,
+etc.
+
+Customizing the plot
+====================
+
+Now we've got a plot with the general look that we want, so let's fine-tune
+it so that it's ready for print. First let's rotate the labels on the x-axis
+so that they show up more clearly. We can gain access to these labels
+with the :meth:`axes.Axes.get_xticklabels` method:
+
+## <module>#assign:fig, ax~5 {lead}
+\##############################################################################
+If we'd like to set the property of many items at once, it's useful to use
+the :func:`pyplot.setp` function. This will take a list (or many lists) of
+Matplotlib objects, and attempt to set some style element of each one.
+
+## <module>#call:plt.rcParams.update {lead}
+\##############################################################################
+It looks like this cut off some of the labels on the bottom. We can
+tell Matplotlib to automatically make room for elements in the figures
+that we create. To do this we'll set the ``autolayout`` value of our
+rcParams. For more information on controlling the style, layout, and
+other features of plots with rcParams, see
+:doc:`/tutorials/introductory/customizing`.
+
+## <module>#assign:fig, ax~7 {lead}
+\##############################################################################
+Next, we'll add labels to the plot. To do this with the OO interface,
+we can use the :meth:`axes.Axes.set` method to set properties of this
+Axes object.
+
+## <module>#assign:fig, ax~8 {lead}
+\##############################################################################
+We can also adjust the size of this plot using the :func:`pyplot.subplots`
+function. We can do this with the ``figsize`` kwarg.
+
+.. note::
+
+   While indexing in NumPy follows the form (row, column), the figsize
+   kwarg follows the form (width, height). This follows conventions in
+   visualization, which unfortunately are different from those of linear
+   algebra.
+
+## currency {lead}
+\##############################################################################
+For labels, we can specify custom formatting guidelines in the form of
+functions by using the :class:`ticker.FuncFormatter` class. Below we'll
+define a function that takes an integer as input, and returns a string
+as an output.
+
+## currency {doc}
+The two args are the value and tick position
+
+## <module>#assign:fig, ax~9 {lead}
+\##############################################################################
+We can then apply this formatter to the labels on our plot. To do this,
+we'll use the ``xaxis`` attribute of our axis. This lets you perform
+actions on a specific axis on our plot.
+
+## <module>#assign:fig, ax~10 {lead}
+\##############################################################################
+Combining multiple visualizations
+=================================
+
+It is possible to draw multiple plot elements on the same instance of
+:class:`axes.Axes`. To do this we simply need to call another one of
+the plot methods on that axes object.
+
+## <module>#call:ax.axvline {lead}
+Add a vertical line, here we set the style in the function call
+
+## <module>#for:group in [3, 5, 8] {lead}
+Annotate new companies
+
+## <module>#call:ax.title.set {lead}
+Now we'll move our title up since it's getting a little cramped
+
+## <module>#call:print~2 {lead}
+\##############################################################################
+Saving our plot
+===============
+
+Now that we're happy with the outcome of our plot, we want to save it to
+disk. There are many file formats we can save to in Matplotlib. To see
+a list of available options, use:
+
+## <module>#call:print~2/arg:fig.canvas.get_supported_filetypes() {post}
+\##############################################################################
+We can then use the :meth:`figure.Figure.savefig` in order to save the figure
+to disk. Note that there are several useful flags we'll show below:
+
+* ``transparent=True`` makes the background of the saved figure transparent
+  if the format supports it.
+* ``dpi=80`` controls the resolution (dots per square inch) of the output.
+* ``bbox_inches="tight"`` fits the bounds of the figure to our plot.
+
+## <module> {post}
+Uncomment this line to save the figure.
+fig.savefig('sales.png', transparent=False, dpi=80, bbox_inches="tight")

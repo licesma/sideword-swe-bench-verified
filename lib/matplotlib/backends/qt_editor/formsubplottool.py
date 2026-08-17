@@ -44,7 +44,6 @@ class UiSubplotTool(QtWidgets.QDialog):
 
         widget = QtWidgets.QPushButton("Export values")
         self._widgets["Export values"] = widget
-        # Don't trigger on <enter>, which is used to input values.
         widget.setAutoDefault(False)
         left.addWidget(widget)
 

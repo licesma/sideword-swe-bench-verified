@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/backends/backend_wxagg.py  6 records  ~280 tok
+FigureCanvasWxAgg                                         doc   9L
+FigureCanvasWxAgg.draw                                    doc   3L
+FigureCanvasWxAgg.blit                                    doc   4L
+_convert_agg_to_wx_bitmap                                 doc   5L
+_convert_agg_to_wx_bitmap#if:bbox is None/return          lead  1L
+_convert_agg_to_wx_bitmap#if:bbox is None/else/assign:l, b, width, height lead  1L

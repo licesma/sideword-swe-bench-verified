@@ -1,10 +1,3 @@
-"""
-===================
-Anatomy of a figure
-===================
-
-This figure shows the name of several matplotlib elements composing a figure
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -68,59 +61,45 @@ def text(x, y, text):
             ha='center', va='top', weight='bold', color='blue')
 
 
-# Minor tick
 circle(0.50, -0.10)
 text(0.50, -0.32, "Minor tick label")
 
-# Major tick
 circle(-0.03, 4.00)
 text(0.03, 3.80, "Major tick")
 
-# Minor tick
 circle(0.00, 3.50)
 text(0.00, 3.30, "Minor tick")
 
-# Major tick label
 circle(-0.15, 3.00)
 text(-0.15, 2.80, "Major tick label")
 
-# X Label
 circle(1.80, -0.27)
 text(1.80, -0.45, "X axis label")
 
-# Y Label
 circle(-0.27, 1.80)
 text(-0.27, 1.6, "Y axis label")
 
-# Title
 circle(1.60, 4.13)
 text(1.60, 3.93, "Title")
 
-# Blue plot
 circle(1.75, 2.80)
 text(1.75, 2.60, "Line\n(line plot)")
 
-# Red plot
 circle(1.20, 0.60)
 text(1.20, 0.40, "Line\n(line plot)")
 
-# Scatter plot
 circle(3.20, 1.75)
 text(3.20, 1.55, "Markers\n(scatter plot)")
 
-# Grid
 circle(3.00, 3.00)
 text(3.00, 2.80, "Grid")
 
-# Legend
 circle(3.70, 3.80)
 text(3.70, 3.60, "Legend")
 
-# Axes
 circle(0.5, 0.5)
 text(0.5, 0.3, "Axes")
 
-# Figure
 circle(-0.3, 0.65)
 text(-0.3, 0.45, "Figure")
 

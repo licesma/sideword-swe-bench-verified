@@ -1,12 +1,3 @@
-"""
-====================
-Trifinder Event Demo
-====================
-
-Example showing the use of a TriFinder object.  As the mouse is moved over the
-triangulation, the triangle under the cursor is highlighted and the index of
-the triangle is displayed in the plot title.
-"""
 import matplotlib.pyplot as plt
 from matplotlib.tri import Triangulation
 from matplotlib.patches import Polygon
@@ -33,7 +24,6 @@ def motion_notify(event):
     event.canvas.draw()
 
 
-# Create a Triangulation.
 n_angles = 16
 n_radii = 5
 min_radius = 0.25
@@ -48,13 +38,11 @@ triang.set_mask(np.hypot(x[triang.triangles].mean(axis=1),
                          y[triang.triangles].mean(axis=1))
                 < min_radius)
 
-# Use the triangulation's default TriFinder object.
 trifinder = triang.get_trifinder()
 
-# Setup plot and callbacks.
 plt.subplot(111, aspect='equal')
 plt.triplot(triang, 'bo-')
-polygon = Polygon([[0, 0], [0, 0]], facecolor='y')  # dummy data for xs,ys
+polygon = Polygon([[0, 0], [0, 0]], facecolor='y')
 update_polygon(-1)
 plt.gca().add_patch(polygon)
 plt.gcf().canvas.mpl_connect('motion_notify_event', motion_notify)

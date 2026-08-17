@@ -1,0 +1,49 @@
+sideword/1  lib/matplotlib/backends/backend_svg.py  48 records  ~2250 tok
+escape_cdata                                              lead~1  8L
+escape_cdata                                              lead~2  27L
+short_float_fmt                                           doc     4L
+XMLWriter                                                 doc     5L
+XMLWriter.__open                                          trail   1L
+XMLWriter.__flush#if:self.__open                          lead    1L
+XMLWriter.start                                           doc     18L
+XMLWriter.comment                                         doc     8L
+XMLWriter.data                                            doc     8L
+XMLWriter.end                                             doc     10L
+XMLWriter.close                                           doc     9L
+XMLWriter.element                                         doc     5L
+XMLWriter.flush                                           doc     1L
+XMLWriter.flush#pass                                      trail   1L
+RendererSVG.image_dpi                                     trail   1L
+RendererSVG._get_hatch                                    doc     3L
+RendererSVG._get_style_dict                               doc     1L
+RendererSVG.open_group#if:gid                             lead    1L
+RendererSVG.close_group#call:self.writer.end              lead    1L
+RendererSVG.option_image_nocomposite#return               lead    1L
+RendererSVG.draw_path#assign:trans_and_flip               lead    1L
+RendererSVG.draw_markers#param:self                       post    1L
+RendererSVG.draw_path_collection#assign:len_path          lead    5L
+RendererSVG.draw_gouraud_triangle#param:self              post    10L
+RendererSVG.draw_gouraud_triangle#if:not self._has_gouraud/call:writer.start~2 lead    1L
+RendererSVG.draw_gouraud_triangle#if:avg_color[-1] == 0.0 lead    1L
+RendererSVG.draw_gouraud_triangle#assign:dpath~1          lead    1L
+RendererSVG.option_scale_image#return                     lead    1L
+RendererSVG.draw_image#param:self                         post    1L
+RendererSVG.draw_image#if:clipid is not None~1/call:self.writer.start lead    3L
+RendererSVG._draw_text_as_path                            doc     18L
+RendererSVG._draw_text_as_path#if:not ismath/else/if:glyph_map_new lead    2L
+RendererSVG._draw_text_as_path#if:not ismath/else/if:glyph_map_new/for:char_id, glyph_path in glyph_map_new.items()/if:not len(glyph_path[0]) lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/assign:style['font-size'] lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:transform lead~1  2L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:transform lead~2  1L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:angle_rad lead    3L
+RendererSVG._draw_text_as_text#if:not ismath/else/call:writer.start~1 lead    2L
+RendererSVG._draw_text_as_text#if:not ismath/else/assign:spans lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/else/for:font, fontsize, thetext, new_x, new_y, metrics in svg_glyphs/if:thetext == 32/assign:thetext trail   1L
+RendererSVG._draw_text_as_text#if:not ismath/else/for:style, chars in spans.items()/if:len({y for x, y, t in chars}) == 1 trail   1L
+RendererSVG.draw_tex#call:self._draw_text_as_path         lead    1L
+RendererSVG.draw_text#param:self                          post    1L
+RendererSVG.draw_text#if:clipid is not None~1/call:self.writer.start lead    2L
+RendererSVG.flipy#return                                  lead    1L
+RendererSVG.get_canvas_width_height#return                lead    1L
+RendererSVG.get_text_width_height_descent#return          lead    1L
+FigureCanvasSVG.print_svg#with:cbook.open_file_cm(filename, "w", encoding="utf-8")/if:detach lead    2L

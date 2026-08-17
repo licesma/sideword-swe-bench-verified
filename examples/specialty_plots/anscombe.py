@@ -1,14 +1,3 @@
-"""
-==================
-Anscombe's Quartet
-==================
-
-"""
-"""
-Edward Tufte uses this example from Anscombe to show 4 datasets of x
-and y that have the same mean, standard deviation, and regression
-line, but which are qualitatively different.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -40,7 +29,6 @@ for ax, label in zip(axs.flat, ['I', 'II', 'III', 'IV']):
     ax.label_outer()
     ax.text(3, 12, label, fontsize=20)
 
-# verify the stats
 pairs = (x, y1), (x, y2), (x, y3), (x4, y4)
 for x, y in pairs:
     print('mean=%1.2f, std=%1.2f, r=%1.2f' % (np.mean(y), np.std(y),
